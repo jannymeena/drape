@@ -144,9 +144,11 @@ Future<ProviderContainer> _pumpSetup(WidgetTester tester, _Backend backend) asyn
   return container;
 }
 
+/// "Skip for now" assigns the starter wardrobe and ends registration.
 Future<void> _startWithStarterWardrobe(WidgetTester tester) async {
-  final button = find.text('START WITH A STARTER WARDROBE');
+  final button = find.text('Skip for now');
   await tester.ensureVisible(button);
+  await tester.pumpAndSettle(); // lay out at the new scroll offset
   await tester.tap(button);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
@@ -158,8 +160,11 @@ void main() {
       '"unlock real wardrobe mode" card', (tester) async {
     final container = await _pumpSetup(tester, _Backend());
 
-    // The setup screen cached the pre-assignment counts: no starter items.
-    expect(container.read(wardrobeCapacityProvider).value?.activeStarterItems, 0);
+    // Counts cached before the assign: no starter items.
+    expect(
+      (await container.read(wardrobeCapacityProvider.future)).activeStarterItems,
+      0,
+    );
 
     await _startWithStarterWardrobe(tester);
 

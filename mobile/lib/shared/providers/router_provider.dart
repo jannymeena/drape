@@ -30,6 +30,10 @@ import '../../modules/onboarding/screens/splash_screen.dart';
 import '../../modules/onboarding/screens/thigh_measurement_screen.dart';
 import '../../modules/onboarding/screens/waist_measurement_screen.dart';
 import '../../modules/onboarding/screens/wardrobe_setup_screen.dart';
+import '../../modules/onboarding/wardrobe_seed/seed_add_item_screen.dart';
+import '../../modules/onboarding/wardrobe_seed/seed_batch_screen.dart';
+import '../../modules/onboarding/wardrobe_seed/seed_scan_screen.dart';
+import '../../modules/wardrobe/image_pick.dart';
 import '../../modules/onboarding/shape_finder/shape_intro_screen.dart';
 import '../../modules/onboarding/shape_finder/shape_measure_screen.dart';
 import '../../modules/onboarding/shape_finder/shape_photo_tips_screen.dart';
@@ -326,23 +330,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: WardrobeSetupScreen.name,
         builder: (_, _) => const WardrobeSetupScreen(),
         routes: [
-          // Reuse the wardrobe-module screens during onboarding. Distinct names
-          // so they stay outside the main shell and pop back to wardrobe setup.
+          // Build My Wardrobe's own add flows (Stitch "Add your clothes").
+          // They pop back here; the Wardrobe tab keeps its own screens.
           GoRoute(
-            path: 'scan',
-            name: 'onboarding_wardrobe_scan',
-            builder: (_, _) => const ScannerScreen(),
+            path: SeedScanScreen.path,
+            name: SeedScanScreen.name,
+            builder: (_, _) => const SeedScanScreen(),
           ),
           GoRoute(
-            path: 'batch-upload',
-            name: 'onboarding_wardrobe_batch_upload',
-            builder: (_, _) => const BatchUploadScreen(),
+            path: SeedBatchScreen.path,
+            name: SeedBatchScreen.name,
+            builder: (_, state) => SeedBatchScreen(
+              initial: state.extra is List<PickedImage>
+                  ? state.extra! as List<PickedImage>
+                  : const [],
+            ),
           ),
           GoRoute(
-            path: 'manual-entry',
-            name: 'onboarding_wardrobe_manual_entry',
-            builder: (_, state) => wardrobe_manual.ManualEntryScreen(
-              itemId: state.uri.queryParameters['id'],
+            path: SeedAddItemScreen.path,
+            name: SeedAddItemScreen.name,
+            builder: (_, state) => SeedAddItemScreen(
+              initialPhoto:
+                  state.extra is PickedImage ? state.extra! as PickedImage : null,
             ),
           ),
         ],

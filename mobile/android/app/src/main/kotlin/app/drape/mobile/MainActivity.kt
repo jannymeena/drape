@@ -7,5 +7,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         PoseDetectorChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        GarmentClassifierChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 }
