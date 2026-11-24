@@ -1,19 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../wardrobe/image_pick.dart';
 import '../../wardrobe/models/scan_detection.dart';
 import '../../wardrobe/models/wardrobe_item.dart';
 import '../../wardrobe/models/wardrobe_mutations.dart';
 import '../../wardrobe/wardrobe_service.dart';
-import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_choice_card.dart';
 import 'seed_flow.dart';
 import 'seed_progress.dart';
 import 'seed_scan_screen.dart';
+import 'seed_target_card.dart';
 import 'seed_ui.dart';
 import 'seed_verify_sheet.dart';
 
@@ -21,10 +25,24 @@ enum _Status { queued, analyzing, saving, added, check, duplicate, issue }
 
 /// One picked photo and where it is in the pipeline.
 class _Tile {
-  _Tile(this.image, this.number, {this.item, this.detection, _Status? status})
-    : status = status ?? _Status.queued;
+  /// A photo from the camera roll, as picked: shown at once, prepared for
+  /// upload ([image]) when its turn to scan comes.
+  _Tile.file(XFile this.file, this.number) : status = _Status.queued;
 
-  final PickedImage image;
+  /// A photo that's already upload-ready (the live scan's).
+  _Tile.picked(
+    PickedImage this.image,
+    this.number, {
+    this.item,
+    this.detection,
+    _Status? status,
+  }) : file = null,
+       status = status ?? _Status.queued;
+
+  final XFile? file;
+
+  /// The downscaled JPEG that's scanned and uploaded; null until prepared.
+  PickedImage? image;
 
   /// 1-based photo number, for "photo #7" in the banner.
   final int number;
@@ -60,8 +78,9 @@ class SeedBatchScreen extends ConsumerStatefulWidget {
 
   const SeedBatchScreen({super.key, this.initial = const []});
 
-  /// Photos already picked on the hub.
-  final List<PickedImage> initial;
+  /// Photos already picked on the hub, not yet prepared — the screen opens
+  /// at once and prepares each one in turn.
+  final List<XFile> initial;
 
   @override
   ConsumerState<SeedBatchScreen> createState() => _SeedBatchScreenState();
@@ -82,12 +101,12 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _run());
   }
 
-  void _append(List<PickedImage> images) {
+  void _append(List<XFile> files) {
     var n = _tiles.isEmpty
         ? 0
         : _tiles.map((t) => t.number).reduce((a, b) => a > b ? a : b);
-    for (final image in images) {
-      _tiles.add(_Tile(image, ++n));
+    for (final file in files) {
+      _tiles.add(_Tile.file(file, ++n));
     }
   }
 
@@ -148,9 +167,25 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
       final next = _tiles.where((t) => t.status == _Status.queued).firstOrNull;
       if (next == null) break;
       setState(() => next.status = _Status.analyzing);
+      // Downscale + re-encode now, not at pick time, so the grid opened
+      // straight away. Kept on the tile for the upload and the sheets.
+      if (next.image == null) {
+        try {
+          next.image = await ref.read(seedPhotoPrepProvider)(next.file!);
+        } on Exception {
+          if (!mounted) return;
+          setState(() {
+            next
+              ..status = _Status.issue
+              ..error = "We couldn't open that photo.";
+          });
+          continue;
+        }
+        if (!mounted) return;
+      }
       final ScanItemResult result;
       try {
-        result = await service.scanItem(next.image);
+        result = await service.scanItem(next.image!);
       } on ApiException catch (e) {
         if (!mounted) return;
         setState(() {
@@ -239,31 +274,23 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
   }
 
   Future<void> _addMore() async {
-    final choice = await showSeedSheet<String>(
+    final choice = await AppBottomSheet.show<String>(
       context,
-      (ctx) => SafeArea(
-        top: false,
+      builder: (ctx) => AppBottomSheet(
+        title: 'Add more',
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SeedGrabber(),
-            ListTile(
-              leading: const Icon(
-                Icons.photo_camera_outlined,
-                color: AppColors.espressoDark,
-              ),
-              title: const Text('Scan with camera'),
+            _SheetOption(
+              icon: Icons.photo_camera_outlined,
+              label: 'Scan with camera',
               onTap: () => Navigator.of(ctx).pop('camera'),
             ),
-            ListTile(
-              leading: const Icon(
-                Icons.photo_library_outlined,
-                color: AppColors.espressoDark,
-              ),
-              title: const Text('Choose photos'),
+            _SheetOption(
+              icon: Icons.photo_library_outlined,
+              label: 'Choose photos',
               onTap: () => Navigator.of(ctx).pop('photos'),
             ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -280,7 +307,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
             : _tiles.map((t) => t.number).reduce((a, b) => a > b ? a : b);
         for (final s in scanned) {
           _tiles.add(
-            _Tile(
+            _Tile.picked(
               s.image,
               ++n,
               item: s.item,
@@ -333,7 +360,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
     final item = tile.item!;
     final result = await showSeedVerifySheet(
       context,
-      imageBytes: tile.image.bytes,
+      imageBytes: tile.image?.bytes,
       name: item.name,
       category: item.category,
       color: item.colorName ?? tile.detection?.color ?? '',
@@ -388,7 +415,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
     final d = tile.detection!;
     final result = await showSeedVerifySheet(
       context,
-      imageBytes: tile.image.bytes,
+      imageBytes: tile.image?.bytes,
       name: d.suggestedName,
       category: d.category,
       color: d.color,
@@ -417,58 +444,39 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
   }
 
   Future<void> _resolveIssue(_Tile tile) async {
-    final choice = await showSeedSheet<String>(
+    final choice = await AppBottomSheet.show<String>(
       context,
-      (ctx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SeedGrabber(),
-              Text(
-                "Couldn't read photo #${tile.number}",
-                style: SeedText.title(context),
+      builder: (ctx) => AppBottomSheet(
+        title: "Couldn't read photo #${tile.number}",
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tile.error ?? 'Something went wrong.',
+              textAlign: TextAlign.center,
+              style: SeedText.subtitle(ctx),
+            ),
+            const SizedBox(height: 8),
+            if (!tile.capped)
+              _SheetOption(
+                icon: Icons.refresh,
+                label: 'Try again',
+                onTap: () => Navigator.of(ctx).pop('retry'),
               ),
-              const SizedBox(height: 4),
-              Text(
-                tile.error ?? 'Something went wrong.',
-                style: SeedText.subtitle(ctx),
+            if (!tile.capped)
+              _SheetOption(
+                icon: Icons.edit_outlined,
+                label: 'Add it by hand',
+                onTap: () => Navigator.of(ctx).pop('manual'),
               ),
-              const SizedBox(height: 8),
-              if (!tile.capped)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.refresh,
-                    color: AppColors.espressoDark,
-                  ),
-                  title: const Text('Try again'),
-                  onTap: () => Navigator.of(ctx).pop('retry'),
-                ),
-              if (!tile.capped)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.edit_outlined,
-                    color: AppColors.espressoDark,
-                  ),
-                  title: const Text('Add it by hand'),
-                  onTap: () => Navigator.of(ctx).pop('manual'),
-                ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.delete_outline,
-                  color: AppColors.taupe,
-                ),
-                title: const Text('Remove photo'),
-                onTap: () => Navigator.of(ctx).pop('remove'),
-              ),
-            ],
-          ),
+            _SheetOption(
+              icon: Icons.delete_outline,
+              label: 'Remove photo',
+              muted: true,
+              onTap: () => Navigator.of(ctx).pop('remove'),
+            ),
+          ],
         ),
       ),
     );
@@ -494,7 +502,9 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
     }
   }
 
-  Future<void> _skip() async {
+  /// "Continue with starter wardrobe" (as on the hub): assign the
+  /// starter wardrobe and finish onboarding with whatever was added.
+  Future<void> _continueWithStarter() async {
     setState(() => _finishing = true);
     final ok = await SeedFlow.skip(context, ref);
     if (!ok && mounted) setState(() => _finishing = false);
@@ -519,34 +529,18 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SeedHeader(
-              pill: 'Wardrobe seed',
-              progress: progress.total / seedGoal,
-              trailing: Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(
-                    'Done',
-                    style: SeedText.option(
-                      context,
-                    ).copyWith(fontSize: 13, color: AppColors.espressoDark),
-                  ),
-                ),
-              ),
+            SeedTitledHeader(
+              title: 'Adding Your Clothes',
+              onBack: () => context.pop(),
             ),
             Expanded(
               child: CustomScrollView(
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     sliver: SliverList.list(
                       children: [
-                        Text(
-                          'Adding your clothes',
-                          style: SeedText.title(context),
-                        ),
-                        const SizedBox(height: 16),
+                        _SummaryCard(progress: progress),
                         _Banner(
                           running: _running,
                           paused: _paused,
@@ -559,15 +553,6 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
                           onResume: _run,
                           onRetry: _retryIssues,
                           onKeepBoth: _keepFirstDuplicate,
-                        ),
-                        _SummaryCard(
-                          progress: progress,
-                          running: _running,
-                          ready: ready,
-                          batchSize: _tiles.length,
-                          issues: issues.length,
-                          duplicates: duplicates.length,
-                          onAdd: _addMore,
                         ),
                         const SizedBox(height: 24),
                         Row(
@@ -628,7 +613,6 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
               finishing: _finishing,
               issues: issues,
               duplicates: duplicates,
-              onSkip: _skip,
               onReviewIssue: () => _resolveIssue(issues.first),
               onResolveDuplicate: () => _resolveDuplicate(duplicates.first),
               onImport: _pickPhotos,
@@ -636,6 +620,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
                 setState(() => _finishing = true);
                 await SeedFlow.finish(context, ref);
               },
+              onStarter: _continueWithStarter,
             ),
           ],
         ),
@@ -729,7 +714,7 @@ class _Banner extends StatelessWidget {
     if (b == null) return const SizedBox.shrink();
     final (icon, title, desc, action, onAction) = b;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: 12),
       child: Container(
         padding: const EdgeInsets.fromLTRB(15, 12, 8, 12),
         decoration: seedCard(color: AppColors.ivoryDim),
@@ -764,128 +749,34 @@ class _Banner extends StatelessWidget {
   }
 }
 
+/// The seed's progress card with its headline. The headline follows only
+/// the 15-item seed ("Almost there. Add 2 more tops."); reading, retries and
+/// duplicates are reported by the banner under it.
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.progress,
-    required this.running,
-    required this.ready,
-    required this.batchSize,
-    required this.issues,
-    required this.duplicates,
-    required this.onAdd,
-  });
+  const _SummaryCard({required this.progress});
 
   final SeedProgress progress;
-  final bool running;
-  final int ready;
-  final int batchSize;
-  final int issues;
-  final int duplicates;
-  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final String headline;
+    final headline = progress.headline;
     final String sub;
-    if (running) {
-      headline = 'Curating your wardrobe…';
-      sub = 'Our digital atelier is identifying items and fabrics.';
-    } else if (issues > 0) {
-      headline =
-          'Check $issues ${issues == 1 ? 'photo' : 'photos'} for accuracy';
-      sub = 'A quick review will guarantee pristine outfit pairings.';
-    } else if (duplicates > 0) {
-      headline = 'Potential duplicate found';
-      sub = 'Keep your closet tidy by combining identical uploads.';
-    } else if (progress.total == 0) {
-      headline = progress.headline;
+    if (progress.total == 0) {
       sub = 'Import 15 photos from your library or shoot quick flat-lays.';
+    } else if (progress.complete) {
+      sub = 'Your first outfits will come from your own closet.';
     } else {
-      headline = progress.headline;
-      sub = progress.complete
-          ? 'Your first outfits will come from your own closet.'
-          : 'Add 15 pieces to unlock your daily atelier styling edits.';
+      sub = 'Add 15 pieces to unlock your daily atelier styling edits.';
     }
-    final ringValue = running
-        ? (batchSize == 0 ? 0.0 : ready / batchSize)
-        : progress.total / seedGoal;
-    final ringLabel = running
-        ? '$ready/$batchSize'
-        : '${progress.total}/$seedGoal';
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: seedCard(),
-      child: Column(
+    return SeedTargetCard(
+      progress: progress,
+      header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              SeedRing(
-                value: ringValue,
-                size: 76,
-                stroke: 5,
-                child: Text(ringLabel, style: seedSerif(18)),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(headline, style: SeedText.cardTitle(context)),
-                    const SizedBox(height: 4),
-                    Text(sub, style: SeedText.detail(context)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              children: [
-                for (final t in seedTargets) ...[
-                  _TargetChip(
-                    target: t,
-                    count: progress.countOf(t.category),
-                    onTap: onAdd,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
-          ),
+          Text(headline, style: SeedText.cardTitle(context)),
+          const SizedBox(height: 4),
+          Text(sub, style: SeedText.detail(context)),
         ],
-      ),
-    );
-  }
-}
-
-class _TargetChip extends StatelessWidget {
-  const _TargetChip({
-    required this.target,
-    required this.count,
-    required this.onTap,
-  });
-
-  final SeedTarget target;
-  final int count;
-  final VoidCallback onTap;
-
-  /// A `BlueprintChip`: picked (espresso) once the target is met.
-  @override
-  Widget build(BuildContext context) {
-    final met = count >= target.target;
-    return BlueprintChip(
-      label: '${target.label} $count/${target.target}',
-      selected: met,
-      onTap: onTap,
-      leading: Icon(
-        met ? Icons.check : Icons.add,
-        size: 14,
-        color: met ? AppColors.white : AppColors.espresso,
       ),
     );
   }
@@ -958,11 +849,7 @@ class _TileView extends StatelessWidget {
             children: [
               Opacity(
                 opacity: busy ? 0.25 : 1,
-                child: Image.memory(
-                  tile.image.bytes,
-                  fit: BoxFit.cover,
-                  gaplessPlayback: true,
-                ),
+                child: _Thumb(tile: tile),
               ),
               if (busy)
                 Container(
@@ -1108,11 +995,6 @@ class _AddMoreTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text('Add more', style: SeedText.option(context)),
-                Text(
-                  'Camera or Photos',
-                  textAlign: TextAlign.center,
-                  style: SeedText.detail(context),
-                ),
               ],
             ),
           ),
@@ -1129,11 +1011,11 @@ class _Footer extends StatelessWidget {
     required this.finishing,
     required this.issues,
     required this.duplicates,
-    required this.onSkip,
     required this.onReviewIssue,
     required this.onResolveDuplicate,
     required this.onImport,
     required this.onContinue,
+    required this.onStarter,
   });
 
   final SeedProgress progress;
@@ -1141,11 +1023,13 @@ class _Footer extends StatelessWidget {
   final bool finishing;
   final List<_Tile> issues;
   final List<_Tile> duplicates;
-  final VoidCallback onSkip;
   final VoidCallback onReviewIssue;
   final VoidCallback onResolveDuplicate;
   final VoidCallback onImport;
   final VoidCallback onContinue;
+
+  /// Finish now, filling the gaps with the starter wardrobe.
+  final VoidCallback onStarter;
 
   @override
   Widget build(BuildContext context) {
@@ -1161,7 +1045,7 @@ class _Footer extends StatelessWidget {
           'Review $reviewable ${reviewable == 1 ? 'item' : 'items'} to proceed';
       onPressed = onReviewIssue;
     } else if (duplicates.isNotEmpty) {
-      label = 'Resolve duplicate (${progress.total} of $seedGoal)';
+      label = 'Resolve duplicate';
       onPressed = onResolveDuplicate;
     } else if (progress.total == 0) {
       label = 'Import first $seedGoal photos';
@@ -1176,15 +1060,74 @@ class _Footer extends StatelessWidget {
       onPressed = onContinue;
     }
     return SeedBottomBar(
+      // Short of 15, the user can still finish: what they've added plus the
+      // starter wardrobe (shop pieces, retired as real items arrive).
       above: progress.complete
           ? null
-          : SeedSkipLink(onPressed: finishing ? null : onSkip),
+          : SeedSkipLink(
+              label: 'Continue with starter wardrobe',
+              onPressed: finishing ? null : onStarter,
+            ),
       button: SeedPrimaryButton(
         label: label,
         icon: icon,
         busy: finishing,
         onPressed: finishing ? null : onPressed,
       ),
+    );
+  }
+}
+
+/// A tile's photo: the prepared JPEG once there is one, the picked file
+/// (decoded small) before that.
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.tile});
+
+  final _Tile tile;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = tile.image;
+    final file = tile.file;
+    final ImageProvider provider = image != null
+        ? MemoryImage(image.bytes)
+        : ResizeImage(FileImage(File(file!.path)), width: 360);
+    return Image(
+      image: provider,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.ivoryWarm),
+    );
+  }
+}
+
+/// A row in a sheet's option list: icon + label, the blueprint option type.
+class _SheetOption extends StatelessWidget {
+  const _SheetOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.muted = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = muted ? AppColors.taupe : AppColors.espressoDark;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: color),
+      title: Text(
+        label,
+        style: SeedText.option(
+          context,
+        ).copyWith(color: muted ? AppColors.taupe : AppColors.ink),
+      ),
+      onTap: onTap,
     );
   }
 }

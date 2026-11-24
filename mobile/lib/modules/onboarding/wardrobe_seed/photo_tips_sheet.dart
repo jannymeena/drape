@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'seed_ui.dart';
 
 enum PhotoTipsChoice { choosePhotos, scan }
@@ -12,9 +13,9 @@ enum PhotoTipsChoice { choosePhotos, scan }
 Future<PhotoTipsChoice?> showPhotoTipsSheet(
   BuildContext context, {
   bool photosDenied = false,
-}) => showSeedSheet<PhotoTipsChoice>(
+}) => AppBottomSheet.show<PhotoTipsChoice>(
   context,
-  (_) => _PhotoTipsSheet(photosDenied: photosDenied),
+  builder: (_) => _PhotoTipsSheet(photosDenied: photosDenied),
 );
 
 class _PhotoTipsSheet extends StatelessWidget {
@@ -24,155 +25,141 @@ class _PhotoTipsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SeedGrabber(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                tooltip: 'Close',
-                icon: const Icon(Icons.close, color: AppColors.inkSoft),
-                onPressed: () => Navigator.of(context).pop(),
+    return AppBottomSheet(
+      title: 'For the best results',
+      // Taller than the default 80%: the tips are what the sheet is for.
+      heightFactor: 0.9,
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SeedPrimaryButton(
+            label: 'Choose photos',
+            leadingIcon: Icons.photo_library_outlined,
+            onPressed: () =>
+                Navigator.of(context).pop(PhotoTipsChoice.choosePhotos),
+          ),
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).pop(PhotoTipsChoice.scan),
+            icon: const Icon(
+              Icons.center_focus_weak,
+              size: 18,
+              color: AppColors.espressoDark,
+            ),
+            label: Text(
+              'Scan instead',
+              style: SeedText.option(
+                context,
+              ).copyWith(color: AppColors.espressoDark),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Clear photos help our auto-tagging detect cuts, colors, and '
+            'seasons accurately in seconds.',
+            style: SeedText.subtitle(context),
+          ),
+          const SizedBox(height: 20),
+          const Row(
+            // Top-aligned: a caption that wraps mustn't lift its photo.
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _Example('tops', 'Camel Knit', Color(0xFFE9D6BC)),
               ),
-            ),
-            Text('For the best results', style: SeedText.title(context)),
-            const SizedBox(height: 8),
-            Text(
-              'Clear photos help our auto-tagging detect cuts, colors, and '
-              'seasons accurately in seconds.',
-              style: SeedText.subtitle(context),
-            ),
-            const SizedBox(height: 20),
-            const Row(
+              SizedBox(width: 10),
+              Expanded(
+                child: _Example(
+                  'outerwear',
+                  'Structured Trench',
+                  Color(0xFFEDE3D3),
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: _Example('shoes', 'Chelsea Boots', Color(0xFFE4D5C6)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const _Tip(
+            icon: Icons.checkroom_outlined,
+            title: 'One item per photo',
+            body:
+                'Capturing a single garment at a time prevents mixed tags '
+                'and incorrect categorization.',
+          ),
+          const _Tip(
+            icon: Icons.crop_free,
+            title: 'Lay it flat or hang it, plain background',
+            body:
+                'A clean bed, floor, or neutral wall provides the crisp '
+                'contrast our model needs.',
+          ),
+          const _Tip(
+            icon: Icons.wb_sunny_outlined,
+            title: 'Good light, no filters',
+            body:
+                'Daylight reveals the true undertone and texture. Avoid '
+                'harsh tungsten or flash glare.',
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: seedCard(color: AppColors.ivoryDim),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                const Icon(Icons.lock_outline, size: 16, color: AppColors.sage),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: _Example('tops', 'Camel Knit', Color(0xFFE9D6BC)),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: _Example(
-                    'outerwear',
-                    'Structured Trench',
-                    Color(0xFFEDE3D3),
+                  child: Text(
+                    'Photos of your clothes are stored securely in Canada. '
+                    'Please leave people out of the shot.',
+                    style: SeedText.detail(context),
                   ),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: _Example('shoes', 'Chelsea Boots', Color(0xFFE4D5C6)),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            const _Tip(
-              icon: Icons.checkroom_outlined,
-              title: 'One item per photo',
-              body:
-                  'Capturing a single garment at a time prevents mixed tags '
-                  'and incorrect categorization.',
-            ),
-            const _Tip(
-              icon: Icons.crop_free,
-              title: 'Lay it flat or hang it, plain background',
-              body:
-                  'A clean bed, floor, or neutral wall provides the crisp '
-                  'contrast our model needs.',
-            ),
-            const _Tip(
-              icon: Icons.wb_sunny_outlined,
-              title: 'Good light, no filters',
-              body:
-                  'Daylight reveals the true undertone and texture. Avoid '
-                  'harsh tungsten or flash glare.',
-            ),
-            const SizedBox(height: 4),
+          ),
+          if (photosDenied) ...[
+            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(15),
-              decoration: seedCard(color: AppColors.ivoryDim),
+              padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+              decoration: BoxDecoration(
+                color: AppColors.errorContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(
-                    Icons.lock_outline,
-                    size: 16,
-                    color: AppColors.sage,
+                    Icons.no_photography_outlined,
+                    size: 18,
+                    color: AppColors.onErrorContainer,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Photos of your clothes are stored securely in Canada. '
-                      'Please leave people out of the shot.',
-                      style: SeedText.detail(context),
+                      'Photos are off. Turn them on in Settings.',
+                      style: SeedText.detail(
+                        context,
+                      ).copyWith(color: AppColors.onErrorContainer),
                     ),
+                  ),
+                  TextButton(
+                    // Geolocator's settings deep link opens this app's page
+                    // in system Settings on both platforms.
+                    onPressed: Geolocator.openAppSettings,
+                    child: const Text('Settings'),
                   ),
                 ],
               ),
             ),
-            if (photosDenied) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                decoration: BoxDecoration(
-                  color: AppColors.errorContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.no_photography_outlined,
-                      size: 18,
-                      color: AppColors.onErrorContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Photos are off. Turn them on in Settings.',
-                        style: SeedText.detail(
-                          context,
-                        ).copyWith(color: AppColors.onErrorContainer),
-                      ),
-                    ),
-                    TextButton(
-                      // Geolocator's settings deep link opens this app's page
-                      // in system Settings on both platforms.
-                      onPressed: Geolocator.openAppSettings,
-                      child: const Text('Settings'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            SeedPrimaryButton(
-              label: 'Choose photos',
-              leadingIcon: Icons.photo_library_outlined,
-              onPressed: () =>
-                  Navigator.of(context).pop(PhotoTipsChoice.choosePhotos),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: () =>
-                    Navigator.of(context).pop(PhotoTipsChoice.scan),
-                icon: const Icon(
-                  Icons.center_focus_weak,
-                  size: 18,
-                  color: AppColors.espressoDark,
-                ),
-                label: Text(
-                  'Scan instead',
-                  style: SeedText.option(
-                    context,
-                  ).copyWith(color: AppColors.espressoDark),
-                ),
-              ),
-            ),
           ],
-        ),
+        ],
       ),
     );
   }

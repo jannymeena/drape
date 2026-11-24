@@ -144,9 +144,9 @@ Future<ProviderContainer> _pumpSetup(WidgetTester tester, _Backend backend) asyn
   return container;
 }
 
-/// "Skip for now" assigns the starter wardrobe and ends registration.
+/// "Continue with starter wardrobe" assigns the starter wardrobe and ends registration.
 Future<void> _startWithStarterWardrobe(WidgetTester tester) async {
-  final button = find.text('Skip for now');
+  final button = find.text('Continue with starter wardrobe');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle(); // lay out at the new scroll offset
   await tester.tap(button);

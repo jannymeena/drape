@@ -1,38 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'seed_progress.dart';
 import 'seed_ui.dart';
 
 /// "Why 15 items?" (Stitch `why_15_items_bottom_sheet`): the target mix and
 /// why it stops at 15.
 Future<void> showWhyFifteenSheet(BuildContext context) =>
-    showSeedSheet<void>(context, (_) => const _WhyFifteenSheet());
+    AppBottomSheet.show<void>(
+      context,
+      builder: (_) => const _WhyFifteenSheet(),
+    );
 
 class _WhyFifteenSheet extends StatelessWidget {
   const _WhyFifteenSheet();
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    return AppBottomSheet(
+      title: 'Why 15 items?',
+      actions: SeedPrimaryButton(
+        label: 'Got it',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SeedGrabber(),
-          Row(
-            children: [
-              Expanded(
-                child: Text('Why 15 items?', style: SeedText.title(context)),
-              ),
-              IconButton(
-                tooltip: 'Close',
-                icon: const Icon(Icons.close, color: AppColors.inkSoft),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
           Text(
             'An outfit needs a top, a bottom and shoes. With the mix below we '
             "can make 60+ different outfits, so your suggestions don't repeat.",
@@ -111,11 +105,6 @@ class _WhyFifteenSheet extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-          SeedPrimaryButton(
-            label: 'Got it',
-            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),

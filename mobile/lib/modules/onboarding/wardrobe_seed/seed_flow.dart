@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/services/session_store.dart';
@@ -43,7 +44,7 @@ class SeedFlow {
     if (context.mounted) context.goNamed(TodayDashboardScreen.name);
   }
 
-  /// "Skip for now": outfit ideas use a starter wardrobe (shop products for
+  /// "Continue with starter wardrobe": outfit ideas use a starter wardrobe (shop products for
   /// the user's shopping style, retired as real items arrive) plus whatever
   /// they've added. Returns false (and says why) if the assign failed.
   static Future<bool> skip(BuildContext context, WidgetRef ref) async {
@@ -52,16 +53,27 @@ class SeedFlow {
           .read(onboardingControllerProvider.notifier)
           .assignStarterWardrobe();
       if (!context.mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Added ${result.displayCount} starter pieces to your wardrobe.',
+      // An empty starter wardrobe is fine (the catalog is still being
+      // tagged; the worker fills it in) — just don't announce "0 pieces".
+      if (result.displayCount > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Added ${result.displayCount} starter pieces to your wardrobe.',
+            ),
           ),
-        ),
-      );
+        );
+      }
       await finish(context, ref);
       return true;
     } on ApiException catch (e) {
+      // 503 = an older backend refusing a thin catalog (catalog_not_ready).
+      // The starter wardrobe isn't the user's to wait for: go to Today, which
+      // copes with nothing to dress them in yet.
+      if (e.statusCode == 503) {
+        if (context.mounted) await finish(context, ref);
+        return true;
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
@@ -116,15 +128,17 @@ Future<WardrobeItem> seedCreateItem(
   return item;
 }
 
-/// Multi-pick from the camera roll, capped at [max]. Null when the library
-/// is off (the picker reported no access) so the caller can say so.
-Future<List<PickedImage>?> seedPickPhotos(
+/// Multi-pick from the camera roll, capped at [max]. The photos come back
+/// as picked (not yet downscaled) so the batch grid opens at once; it
+/// prepares each one with [seedPhotoPrepProvider] just before scanning it.
+/// Null when the library is off (the picker reported no access).
+Future<List<XFile>?> seedPickPhotos(
   BuildContext context, {
   int max = seedGoal,
 }) async {
-  final List<PickedImage> picked;
+  final List<XFile> picked;
   try {
-    picked = await pickWardrobeImages();
+    picked = await pickWardrobeImageFiles();
   } on PlatformException catch (e) {
     if (e.code.contains('access_denied')) return null;
     rethrow;
@@ -139,6 +153,11 @@ Future<List<PickedImage>?> seedPickPhotos(
   }
   return picked;
 }
+
+/// Turns a picked file into an upload-ready JPEG (≤1024px, q85).
+final seedPhotoPrepProvider = Provider<Future<PickedImage> Function(XFile)>(
+  (_) => preparePickedImage,
+);
 
 /// What to tell the user when a scan fails — never the server's text, which
 /// for an AI failure can be the provider's raw error.

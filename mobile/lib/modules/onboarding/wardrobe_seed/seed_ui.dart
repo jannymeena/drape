@@ -481,39 +481,6 @@ class SeedSwatch extends StatelessWidget {
   }
 }
 
-/// The sheet grabber bar.
-class SeedGrabber extends StatelessWidget {
-  const SeedGrabber({super.key});
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      width: 40,
-      height: 4,
-      margin: const EdgeInsets.only(top: 10, bottom: 8),
-      decoration: BoxDecoration(
-        color: AppColors.sand,
-        borderRadius: BorderRadius.circular(2),
-      ),
-    ),
-  );
-}
-
-/// Opens a Build My Wardrobe bottom sheet: ivory, 28dp top corners, scrim.
-Future<T?> showSeedSheet<T>(BuildContext context, WidgetBuilder builder) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: AppColors.ivory,
-    barrierColor: AppColors.espressoDeep.withValues(alpha: 0.45),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: builder,
-  );
-}
-
 // ─── Garment icons ───────────────────────────────────────────────────
 
 /// Line icons for the seed categories (Material Icons has no t-shirt,

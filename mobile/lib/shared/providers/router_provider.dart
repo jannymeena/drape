@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../../debug/theme_gallery_screen.dart';
 import '../../modules/auth/screens/forgot_password_screen.dart';
@@ -341,8 +342,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: SeedBatchScreen.path,
             name: SeedBatchScreen.name,
             builder: (_, state) => SeedBatchScreen(
-              initial: state.extra is List<PickedImage>
-                  ? state.extra! as List<PickedImage>
+              initial: state.extra is List<XFile>
+                  ? state.extra! as List<XFile>
                   : const [],
             ),
           ),
@@ -350,8 +351,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: SeedAddItemScreen.path,
             name: SeedAddItemScreen.name,
             builder: (_, state) => SeedAddItemScreen(
-              initialPhoto:
-                  state.extra is PickedImage ? state.extra! as PickedImage : null,
+              initialPhoto: state.extra is PickedImage
+                  ? state.extra! as PickedImage
+                  : null,
             ),
           ),
         ],

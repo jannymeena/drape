@@ -66,14 +66,18 @@ Future<PickedImage?> pickWardrobeImage(BuildContext context) async {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.camera_alt_outlined,
-                color: AppColors.espresso),
+            leading: const Icon(
+              Icons.camera_alt_outlined,
+              color: AppColors.espresso,
+            ),
             title: const Text('Take Photo'),
             onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined,
-                color: AppColors.espresso),
+            leading: const Icon(
+              Icons.photo_library_outlined,
+              color: AppColors.espresso,
+            ),
             title: const Text('Choose from Library'),
             onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
           ),
@@ -94,14 +98,20 @@ Future<PickedImage?> pickWardrobeImage(BuildContext context) async {
 /// Multi-pick from the gallery (batch upload). Returns an empty list if the
 /// user cancels.
 Future<List<PickedImage>> pickWardrobeImages() async {
-  final files = await ImagePicker().pickMultiImage(
-    maxWidth: 2000,
-    imageQuality: 85,
-  );
   final picked = <PickedImage>[];
-  for (final f in files) {
-    final p = await _toPicked(f);
-    if (p != null) picked.add(p);
+  for (final f in await pickWardrobeImageFiles()) {
+    picked.add(await preparePickedImage(f));
   }
   return picked;
 }
+
+/// Multi-pick from the gallery without preparing the photos, so a screen can
+/// show them at once and prepare each one ([preparePickedImage]) when it's
+/// needed. Empty if the user cancels.
+Future<List<XFile>> pickWardrobeImageFiles() =>
+    ImagePicker().pickMultiImage(maxWidth: 2000, imageQuality: 85);
+
+/// Reads, downscales and re-encodes one picked file for upload (the same
+/// pass [pickWardrobeImage] applies).
+Future<PickedImage> preparePickedImage(XFile file) async =>
+    (await _toPicked(file))!;

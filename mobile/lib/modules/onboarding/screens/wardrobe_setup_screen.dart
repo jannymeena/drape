@@ -10,6 +10,7 @@ import '../wardrobe_seed/seed_batch_screen.dart';
 import '../wardrobe_seed/seed_flow.dart';
 import '../wardrobe_seed/seed_progress.dart';
 import '../wardrobe_seed/seed_scan_screen.dart';
+import '../wardrobe_seed/seed_target_card.dart';
 import '../wardrobe_seed/seed_ui.dart';
 import '../wardrobe_seed/why_fifteen_sheet.dart';
 import '../widgets/blueprint_choice_card.dart';
@@ -23,7 +24,7 @@ import 'blueprint_reveal_screen.dart';
 ///     photo scanned and saved one by one)
 ///   * Scan an item → `SeedScanScreen` (live viewfinder)
 ///   * Add one manually → `SeedAddItemScreen`
-/// "Skip for now" assigns the starter wardrobe (shop products for the user's
+/// "Continue with starter wardrobe" assigns the starter wardrobe (shop products for the user's
 /// shopping style, retired as real items arrive) and ends onboarding; at 15+
 /// items "Continue" ends it without one.
 class WardrobeSetupScreen extends ConsumerStatefulWidget {
@@ -121,7 +122,10 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                               style: SeedText.subtitle(context),
                             ),
                             const SizedBox(height: 16),
-                            _TargetCard(progress: progress),
+                            SeedTargetCard(
+                              progress: progress,
+                              footer: const _WhyStrip(),
+                            ),
                             const SizedBox(height: 28),
                             _ActionCard(
                               icon: Icons.photo_library_outlined,
@@ -174,7 +178,10 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                                     textAlign: TextAlign.center,
                                     style: SeedText.detail(context),
                                   ),
-                                  SeedSkipLink(onPressed: busy ? null : _skip),
+                                  SeedSkipLink(
+                                    label: 'Continue with starter wardrobe',
+                                    onPressed: busy ? null : _skip,
+                                  ),
                                 ],
                               ),
                             ),
@@ -186,7 +193,7 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                 button: SeedPrimaryButton(
                   label: 'Continue',
                   busy: busy,
-                  // Enabled at 15 items; before that, "Skip for now" above.
+                  // Enabled at 15 items; before that, "Continue with starter wardrobe".
                   onPressed: progress.complete ? _continue : null,
                 ),
               ),
@@ -307,175 +314,46 @@ class _RecommendedPill extends StatelessWidget {
   );
 }
 
-/// The 0/15 ring plus per-category bars, with "Why this target mix?".
-class _TargetCard extends StatelessWidget {
-  const _TargetCard({required this.progress});
-
-  final SeedProgress progress;
+/// The hub's footer strip on the progress card: opens "Why 15 items?".
+class _WhyStrip extends StatelessWidget {
+  const _WhyStrip();
 
   @override
   Widget build(BuildContext context) {
-    // The card lists the four big categories; Dresses (1) is in the sheet.
-    final rows = seedTargets.where((t) => t.category != 'dresses');
-    return Container(
-      // The border is painted over the content: as a background it sat under
-      // the "Why this target mix?" strip, so the bottom corners vanished.
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: BlueprintChoiceCard.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Row(
-              children: [
-                Container(
-                  width: 112,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.ivoryDim,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      SeedRing(
-                        value: progress.total / seedGoal,
-                        size: 76,
-                        stroke: 5,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${progress.total}/$seedGoal',
-                              style: seedSerif(20),
-                            ),
-                            Text('ITEMS', style: seedLabel(context)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.eco,
-                            size: 12,
-                            color: AppColors.sage,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              'Starter base',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: SeedText.caption(
-                                context,
-                              ).copyWith(color: AppColors.sage),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    children: [
-                      for (final t in rows)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: _TargetRow(
-                            target: t,
-                            count: progress.countOf(t.category),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Material(
-            color: AppColors.ivoryDim,
-            child: InkWell(
-              onTap: () => showWhyFifteenSheet(context),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(15, 12, 15, 12),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      size: 16,
-                      color: AppColors.espressoDark,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Why this target mix?',
-                        style: SeedText.option(
-                          context,
-                        ).copyWith(fontSize: 13, color: AppColors.espressoDark),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Unlocks 12+ daily outfits',
-                        textAlign: TextAlign.end,
-                        style: SeedText.detail(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TargetRow extends StatelessWidget {
-  const _TargetRow({required this.target, required this.count});
-
-  final SeedTarget target;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = count > target.target ? target.target : count;
-    return Column(
-      children: [
-        Row(
-          children: [
-            SeedGarmentIcon(target.category, size: 16),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                target.label,
-                style: SeedText.body(context).copyWith(color: AppColors.ink),
-              ),
-            ),
-            Text(
-              '$count/${target.target}',
-              style: SeedText.caption(context).copyWith(
+    return Material(
+      color: AppColors.ivoryDim,
+      child: InkWell(
+        onTap: () => showWhyFifteenSheet(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(15, 12, 15, 12),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 16,
                 color: AppColors.espressoDark,
-                fontWeight: FontWeight.w600,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Why this target mix?',
+                  style: SeedText.option(
+                    context,
+                  ).copyWith(fontSize: 13, color: AppColors.espressoDark),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Unlocks 12+ daily outfits',
+                  textAlign: TextAlign.end,
+                  style: SeedText.detail(context),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 6),
-        SeedBar(value: shown / target.target, done: count >= target.target),
-      ],
+      ),
     );
   }
 }

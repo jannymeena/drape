@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'seed_progress.dart';
 import 'seed_ui.dart';
@@ -41,9 +42,9 @@ Future<SeedVerifyResult?> showSeedVerifySheet(
   required String color,
   int? confidence,
   String? duplicateOf,
-}) => showSeedSheet<SeedVerifyResult>(
+}) => AppBottomSheet.show<SeedVerifyResult>(
   context,
-  (_) => _SeedVerifySheet(
+  builder: (_) => _SeedVerifySheet(
     imageBytes: imageBytes,
     name: name,
     category: category,
@@ -106,193 +107,151 @@ class _SeedVerifySheetState extends State<_SeedVerifySheet> {
     final sub = duplicate != null
         ? 'Keep both, or remove this photo to keep your closet tidy.'
         : 'Confirm or adjust before adding to your wardrobe mix.';
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SeedGrabber(),
-              Row(
+    return AppBottomSheet(
+      title: duplicate != null ? 'Possible duplicate' : 'Identified piece',
+      heightFactor: 0.9,
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton.icon(
+            onPressed: () =>
+                Navigator.of(context).pop(const SeedVerifyRemoved()),
+            icon: const Icon(
+              Icons.delete_outline,
+              size: 18,
+              color: AppColors.taupe,
+            ),
+            label: Text(
+              'Remove item',
+              style: SeedText.option(
+                context,
+              ).copyWith(fontSize: 13, color: AppColors.taupe),
+            ),
+          ),
+          const SizedBox(height: 4),
+          SeedPrimaryButton(
+            label: duplicate != null ? 'Keep both' : 'Looks right',
+            icon: Icons.arrow_forward,
+            onPressed: _confirm,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.imageBytes != null)
+            Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.bottomCenter,
                 children: [
                   Container(
-                    width: 8,
-                    height: 8,
+                    width: 150,
+                    height: 180,
                     decoration: BoxDecoration(
-                      color: duplicate != null
-                          ? AppColors.goldSoft
-                          : AppColors.sage,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: seedShadow,
                     ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.memory(widget.imageBytes!, fit: BoxFit.cover),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      duplicate != null
-                          ? 'POSSIBLE DUPLICATE'
-                          : 'IDENTIFIED PIECE',
-                      style: seedLabel(
-                        context,
-                        color: duplicate != null
-                            ? AppColors.goldDark
-                            : AppColors.sage,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    icon: const Icon(Icons.close, color: AppColors.inkSoft),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              if (widget.imageBytes != null)
-                Center(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.bottomCenter,
-                    children: [
-                      Container(
-                        width: 150,
-                        height: 180,
+                  if (widget.confidence != null && duplicate == null)
+                    Positioned(
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: seedShadow,
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(999),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.memory(
-                          widget.imageBytes!,
-                          fit: BoxFit.cover,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.auto_awesome,
+                              size: 13,
+                              color: AppColors.sage,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${widget.confidence}% Match',
+                              style: SeedText.caption(
+                                context,
+                              ).copyWith(color: AppColors.ink),
+                            ),
+                          ],
                         ),
                       ),
-                      if (widget.confidence != null && duplicate == null)
-                        Positioned(
-                          bottom: 10,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome,
-                                  size: 13,
-                                  color: AppColors.sage,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${widget.confidence}% Match',
-                                  style: SeedText.caption(
-                                    context,
-                                  ).copyWith(color: AppColors.ink),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 16),
-              Text(
-                headline,
-                textAlign: TextAlign.center,
-                style: SeedText.title(context),
-              ),
-              const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  sub,
-                  textAlign: TextAlign.center,
-                  style: SeedText.subtitle(context),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text('NAME', style: seedLabel(context)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _name,
-                textCapitalization: TextCapitalization.sentences,
-                style: BlueprintText.option(context),
-                decoration: seedInput(
-                  context,
-                  suffixIcon: const Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                    color: AppColors.inkSoft,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text('CATEGORY', style: seedLabel(context)),
-              const SizedBox(height: 10),
-              SeedCategoryChips(
-                selected: _category,
-                onSelect: (c) => setState(() => _category = c),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('DETECTED COLOUR', style: seedLabel(context)),
-                  ),
-                  Text(
-                    seedColourFor(_color).label,
-                    style: SeedText.caption(
-                      context,
-                    ).copyWith(color: AppColors.ink),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (final s in _swatches)
-                    SeedSwatch(
-                      colour: s,
-                      size: 38,
-                      selected: s.name == _color,
-                      onTap: () => setState(() => _color = s.name),
                     ),
                 ],
               ),
-              const SizedBox(height: 20),
-              SeedPrimaryButton(
-                label: duplicate != null ? 'Keep both' : 'Looks right',
-                icon: Icons.arrow_forward,
-                onPressed: _confirm,
+            ),
+          const SizedBox(height: 16),
+          Text(
+            headline,
+            textAlign: TextAlign.center,
+            style: SeedText.title(context).copyWith(fontSize: 22),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              sub,
+              textAlign: TextAlign.center,
+              style: SeedText.subtitle(context),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text('NAME', style: seedLabel(context)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _name,
+            textCapitalization: TextCapitalization.sentences,
+            style: BlueprintText.option(context),
+            decoration: seedInput(
+              context,
+              suffixIcon: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: AppColors.inkSoft,
               ),
-              const SizedBox(height: 4),
-              Center(
-                child: TextButton.icon(
-                  onPressed: () =>
-                      Navigator.of(context).pop(const SeedVerifyRemoved()),
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    size: 18,
-                    color: AppColors.taupe,
-                  ),
-                  label: Text(
-                    'Remove item',
-                    style: SeedText.option(
-                      context,
-                    ).copyWith(fontSize: 13, color: AppColors.taupe),
-                  ),
-                ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text('CATEGORY', style: seedLabel(context)),
+          const SizedBox(height: 10),
+          SeedCategoryChips(
+            selected: _category,
+            onSelect: (c) => setState(() => _category = c),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Text('DETECTED COLOUR', style: seedLabel(context)),
+              ),
+              Text(
+                seedColourFor(_color).label,
+                style: SeedText.caption(context).copyWith(color: AppColors.ink),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final s in _swatches)
+                SeedSwatch(
+                  colour: s,
+                  size: 38,
+                  selected: s.name == _color,
+                  onTap: () => setState(() => _color = s.name),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

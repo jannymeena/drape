@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:mobile/modules/onboarding/screens/wardrobe_setup_screen.dart';
 import 'package:mobile/modules/onboarding/wardrobe_seed/seed_add_item_screen.dart';
 import 'package:mobile/modules/onboarding/wardrobe_seed/seed_batch_screen.dart';
+import 'package:mobile/modules/onboarding/wardrobe_seed/seed_flow.dart';
 import 'package:mobile/modules/onboarding/wardrobe_seed/seed_progress.dart';
 import 'package:mobile/modules/wardrobe/image_pick.dart';
 import 'package:mobile/modules/wardrobe/models/scan_detection.dart';
@@ -108,7 +110,12 @@ Future<void> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [wardrobeServiceProvider.overrideWithValue(service)],
+      overrides: [
+        wardrobeServiceProvider.overrideWithValue(service),
+        // Picked files are prepared off the fake clock in the app (an
+        // isolate); here every file "prepares" to the same tiny JPEG.
+        seedPhotoPrepProvider.overrideWithValue((_) async => _photo()),
+      ],
       child: MaterialApp.router(routerConfig: router),
     ),
   );
@@ -222,7 +229,7 @@ void main() {
     await _pump(tester, service, const WardrobeSetupScreen());
     expect(find.text('3/15'), findsOneWidget);
     expect(find.text('3/5'), findsOneWidget); // tops row
-    expect(find.text('Skip for now'), findsOneWidget);
+    expect(find.text('Continue with starter wardrobe'), findsOneWidget);
     expect(_continueEnabled(tester), isFalse); // shown, but not until 15
 
     service.items = _mix({
@@ -239,7 +246,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('15/15'), findsOneWidget);
     expect(_continueEnabled(tester), isTrue);
-    expect(find.text('Skip for now'), findsNothing);
+    expect(find.text('Continue with starter wardrobe'), findsNothing);
   });
 
   testWidgets('Add an item needs a name and a category before it saves', (
@@ -290,7 +297,11 @@ void main() {
         confidence: 96,
       ),
     );
-    await _pump(tester, service, SeedBatchScreen(initial: [_photo()]));
+    await _pump(
+      tester,
+      service,
+      SeedBatchScreen(initial: [XFile('/no/such/shirt.jpg')]),
+    );
 
     expect(service.scans, 1);
     expect(service.created.single.addedVia, 'batch_upload');
@@ -320,7 +331,11 @@ void main() {
         confidence: 96,
       ),
     );
-    await _pump(tester, service, SeedBatchScreen(initial: [_photo()]));
+    await _pump(
+      tester,
+      service,
+      SeedBatchScreen(initial: [XFile('/no/such/shirt.jpg')]),
+    );
 
     expect(service.created, isEmpty);
     expect(find.text('Duplicate'), findsOneWidget);
