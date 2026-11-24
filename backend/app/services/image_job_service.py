@@ -203,12 +203,17 @@ def requeue_stale(db: Session) -> int:
 
 
 def claim_next(db: Session) -> ImageJob | None:
-    """The oldest job that's due, marked running — or None. SKIP LOCKED, so
-    several workers never take the same one."""
+    """The newest job that's due, marked running — or None. SKIP LOCKED, so
+    several workers never take the same one.
+
+    Newest first because the wardrobe grid is newest first: after a batch
+    add, the shots land top-down, starting with what the user sees, instead
+    of filling in from the bottom of the grid. A retry waiting out its
+    backoff is simply not due yet; once due it queues behind fresher work."""
     job = db.scalars(
         select(ImageJob)
         .where(ImageJob.status == "pending", ImageJob.next_attempt_at <= _now())
-        .order_by(ImageJob.next_attempt_at, ImageJob.created_at)
+        .order_by(ImageJob.created_at.desc())
         .limit(1)
         .with_for_update(skip_locked=True)
     ).first()

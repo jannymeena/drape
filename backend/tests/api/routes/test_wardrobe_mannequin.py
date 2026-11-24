@@ -152,6 +152,18 @@ def test_the_upload_returns_without_waiting_for_images(
     assert body["images_pending"] is True
 
 
+def test_the_newest_upload_is_worked_first(authed_client, db, garment_images):
+    """The grid is newest first, so the queue is too: after adding several
+    items, shots land from the top of the wardrobe down."""
+    older = make_wardrobe_item(db, authed_client.test_user)
+    newer = make_wardrobe_item(db, authed_client.test_user)
+    _upload(authed_client, older.id)
+    _upload(authed_client, newer.id)
+
+    first = image_job_service.claim_next(db)
+    assert first is not None and first.item_id == newer.id
+
+
 async def test_the_item_says_when_its_images_have_landed(
     authed_client, db, garment_images, image_storage
 ):
