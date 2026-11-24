@@ -33,8 +33,6 @@ router = APIRouter(prefix="/starter-wardrobe", tags=["starter-wardrobe"])
 def _translate(err: StarterWardrobeError) -> HTTPException:
     if err.code == "not_assigned":
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(err))
-    if err.code == "catalog_not_ready":
-        return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(err))
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err))
 
 

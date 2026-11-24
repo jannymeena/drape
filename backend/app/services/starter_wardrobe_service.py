@@ -227,9 +227,11 @@ def assign(
       - Prior assignment, >=1 real -> no-op; return existing assignment.
         (The catalog keeps it current — `refresh`.)
 
-    Raises StarterWardrobeError("catalog_not_ready") while too few products
-    are tagged for the user's genders to dress anyone (right after a fresh
-    catalog sync — the worker tags them within minutes).
+    Never refuses because the catalog is thin (right after a fresh sync, or
+    while AI tagging is down): the assignment is created with whatever is
+    tagged — possibly nothing — and stays active, so the catalog worker's
+    `refresh_all` adds pieces as they're tagged. Only Today's outfit can't be
+    built until then; finishing onboarding mustn't wait on the catalog.
 
     Returns (assignment, materialized_items, swapped). `materialized_items` is
     empty on the no-op path; `swapped` reports whether the assignment row was
@@ -247,9 +249,10 @@ def assign(
 
     picked = catalog_service.tagged_products(db, user=user)
     if not _catalog_is_ready(picked):
-        raise StarterWardrobeError(
-            "catalog_not_ready",
-            "The starter wardrobe is still being prepared — try again in a few minutes.",
+        _log.warning(
+            "starter_wardrobe.assign.catalog_thin",
+            user_id=str(user.id),
+            tagged=len(picked),
         )
 
     if existing is not None:

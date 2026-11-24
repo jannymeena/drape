@@ -120,12 +120,29 @@ def test_refresh_leaves_an_inactive_starter_alone(authed_client, db):
     assert len(_starter_items(db, user)) == before
 
 
-def test_assign_503_until_products_are_tagged(authed_client, db):
+def test_assign_succeeds_before_products_are_tagged_and_fills_in_later(
+    authed_client, db
+):
+    """A thin catalog (fresh sync, AI tagging down) mustn't block finishing
+    onboarding: the starter wardrobe is assigned empty and the catalog
+    worker's refresh adds pieces once they're tagged."""
+    tagged_at = db.scalars(select(Product.tagged_at)).first()
     db.query(Product).update({Product.tagged_at: None})
     db.commit()
+    user = authed_client.test_user
+
     r = authed_client.post("/api/v1/starter-wardrobe/assign", json={})
-    assert r.status_code == 503
-    assert _starter_items(db, authed_client.test_user) == []
+    assert r.status_code == 200, r.text
+    assert _starter_items(db, user) == []
+    assignment = db.scalar(
+        select(UserStarterWardrobe).where(UserStarterWardrobe.user_id == user.id)
+    )
+    assert assignment is not None and assignment.is_active
+
+    db.query(Product).update({Product.tagged_at: tagged_at})
+    db.commit()
+    assert starter_wardrobe_service.refresh_all(db) == 1
+    assert len(_starter_items(db, user)) > 0
 
 
 def test_assign_materializes_items_into_wardrobe(authed_client, db):
@@ -261,3 +278,28 @@ def test_retired_starter_items_are_still_reachable_when_asked_for(authed_client)
     ).json()
     assert listed["total"] > 0
     assert all(i["is_starter_wardrobe"] for i in listed["items"])
+
+
+def test_starter_mode_lists_own_pieces_before_starter_pieces(authed_client, db):
+    """Starter mode shows both: the user's own items first, then the starter
+    ones — even when a starter piece is newer."""
+    user = authed_client.test_user
+    make_wardrobe_item(db, user, name="My shirt")
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+
+    items = authed_client.get("/api/v1/wardrobe?limit=200").json()["items"]
+    flags = [i["is_starter_wardrobe"] for i in items]
+    assert flags[0] is False and True in flags
+    assert flags == sorted(flags), "every own piece comes before every starter one"
+
+
+def test_wardrobe_mode_never_lists_starter_pieces(authed_client, db):
+    """Without an active starter wardrobe (never assigned) the listing is the
+    user's own pieces only — even if stray starter rows exist."""
+    user = authed_client.test_user
+    make_wardrobe_item(db, user, name="My shirt")
+    make_wardrobe_item(db, user, name="Stray starter", is_starter_wardrobe=True)
+
+    listed = authed_client.get("/api/v1/wardrobe?limit=200").json()
+    assert [i["name"] for i in listed["items"]] == ["My shirt"]
+    assert listed["total"] == 1
