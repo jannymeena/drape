@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
+import structlog
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
@@ -35,6 +36,8 @@ from app.services.providers.garment_image.base import GarmentImageProvider
 from app.services.providers.image.base import ImageStorageProvider
 from app.services.scanner_service import MAX_BATCH_SIZE, ScannerError, suggest_manual_entry
 from app.services.wardrobe_service import WardrobeError
+
+_log = structlog.get_logger("wardrobe.routes")
 
 _ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 _MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MiB
@@ -254,17 +257,20 @@ async def batch_upload(
 
 
 def _translate_scanner_error(err: ScannerError) -> HTTPException:
+    # The internal detail (provider exception text, model output) goes to the
+    # log; the response carries only `public_message`.
+    _log.info("scanner.rejected", code=err.code, detail=str(err))
     if err.code == "not_a_garment":
         # The AI affirmatively says there's no clothing item — a client-side
         # input problem (400), not a downstream failure.
         return HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": "not_a_garment", "message": str(err)},
+            detail={"error": "not_a_garment", "message": err.public_message},
         )
     if err.code == "low_confidence":
         detail: dict = {
             "error": "low_confidence",
-            "message": str(err),
+            "message": err.public_message,
             "suggest_manual_entry": True,
         }
         if err.detection is not None:
@@ -274,7 +280,7 @@ def _translate_scanner_error(err: ScannerError) -> HTTPException:
     # use. 502 signals "downstream dependency", not a client error.
     return HTTPException(
         status_code=status.HTTP_502_BAD_GATEWAY,
-        detail={"error": err.code, "message": str(err)},
+        detail={"error": err.code, "message": err.public_message},
     )
 
 

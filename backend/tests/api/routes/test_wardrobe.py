@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.services.providers.ai.base import AIProviderError
 from tests.factories import make_wardrobe_item
 
 
@@ -245,7 +246,33 @@ def test_scan_item_not_a_garment_returns_typed_400(authed_client, canned_ai):
     assert r.status_code == 400, r.text
     detail = r.json()["detail"]
     assert detail["error"] == "not_a_garment"
-    assert "flowers" in detail["message"]
+    # The user gets fixed copy; the model's own reason stays in the log.
+    assert detail["message"].startswith("No garment detected")
+    assert "flowers" not in detail["message"]
+
+
+def test_scan_item_ai_failure_hides_the_provider_error(authed_client, canned_ai):
+    """An AI call failure is a 502 with generic copy — the provider's
+    exception text (model names, request ids, overload notices) never
+    reaches the client."""
+
+    async def _boom(image_bytes, prompt, *, media_type="image/jpeg",
+                    model=None, max_tokens=1024):
+        raise AIProviderError(
+            "ai_call_failed", "anthropic.InternalServerError: Overloaded (req_123)"
+        )
+
+    canned_ai.analyze_image = _boom
+    r = authed_client.post(
+        "/api/v1/wardrobe/scan-item",
+        files={"file": ("shirt.png", _TINY_PNG, "image/png")},
+    )
+    assert r.status_code == 502, r.text
+    detail = r.json()["detail"]
+    assert detail["error"] == "ai_call_failed"
+    assert detail["message"] == "We couldn't read this photo. Please try again."
+    assert "anthropic" not in r.text.lower()
+    assert "req_123" not in r.text
 
 
 def test_scan_item_rejects_unsupported_content_type(authed_client):

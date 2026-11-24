@@ -89,6 +89,23 @@ class ScannerError(Exception):
         self.code = code
         self.detection = detection
 
+    @property
+    def public_message(self) -> str:
+        """What the user is told. `str(self)` is the internal detail (the
+        provider's exception text, the model's raw reason) — for logs only,
+        never for the response."""
+        return _PUBLIC_MESSAGES.get(self.code, str(self))
+
+
+# User-facing copy per code. `batch_too_large` keeps its own message (it
+# carries the limit and nothing internal).
+_PUBLIC_MESSAGES = {
+    "not_a_garment": "No garment detected. Point the camera at one piece of clothing.",
+    "low_confidence": "We couldn't identify this item clearly. Try better light, or add it by hand.",
+    "parse_failed": "We couldn't read this photo. Please try again.",
+    "ai_call_failed": "We couldn't read this photo. Please try again.",
+}
+
 
 def _parse_detection(text: str) -> ScanDetection:
     """Best-effort JSON extraction + Pydantic validation. Raises ScannerError
@@ -200,14 +217,14 @@ async def scan_batch(
                         detection=exc.detection,
                         suggest_manual_entry=True,
                         error_code="low_confidence",
-                        message=str(exc),
+                        message=exc.public_message,
                     )
                 return BatchUploadItem(
                     index=index,
                     filename=filename,
                     status="error",
                     error_code=exc.code,
-                    message=str(exc),
+                    message=exc.public_message,
                 )
         return BatchUploadItem(
             index=index,
