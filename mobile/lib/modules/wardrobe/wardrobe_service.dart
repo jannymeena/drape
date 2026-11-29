@@ -280,6 +280,19 @@ const imagesPendingPollInterval = Duration(seconds: 4);
 /// endpoint exposing it today), defaulting to free if that read fails.
 /// Banners read these instead of the loaded grid, so they stay put across
 /// chip switches. Invalidate after create/delete to refresh.
+/// Makes the calling provider refetch when the wardrobe-wide item count
+/// changes (every add/remove flow refreshes [wardrobeCapacityProvider]).
+/// Only a change between two loaded counts counts — the count arriving for
+/// the first time doesn't trigger a second fetch.
+void refetchOnWardrobeCountChange(Ref ref) {
+  ref.listen<int?>(
+    wardrobeCapacityProvider.select((c) => c.valueOrNull?.used),
+    (prev, next) {
+      if (prev != null && next != null && prev != next) ref.invalidateSelf();
+    },
+  );
+}
+
 final wardrobeCapacityProvider = FutureProvider<WardrobeCapacity>((ref) async {
   ref.watch(sessionEpochProvider);
   final service = ref.read(wardrobeServiceProvider);

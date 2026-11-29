@@ -5,6 +5,7 @@ import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import '../../shared/providers/session_epoch.dart';
 import '../wardrobe/image_pick.dart';
+import '../wardrobe/wardrobe_service.dart';
 import 'models/shop.dart';
 
 /// Backend `/shop/*` endpoints (items 7a–7e). 429s carry the paywall `plans`
@@ -185,7 +186,12 @@ final shopFeedProvider = FutureProvider.autoDispose<ShopFeed>((ref) {
   return ref.read(shopServiceProvider).getFeed();
 });
 
+/// The wardrobe's category gaps. Refetches whenever the wardrobe-wide count
+/// changes — every add/remove flow refreshes [wardrobeCapacityProvider] —
+/// so Today's "Fill a gap" card (kept alive with its tab) never outlives the
+/// pieces that fill it.
 final gapAnalysisProvider = FutureProvider.autoDispose<GapAnalysis>((ref) {
+  refetchOnWardrobeCountChange(ref);
   return ref.read(shopServiceProvider).gapAnalysis();
 });
 

@@ -12,7 +12,7 @@ import '../wardrobe_service.dart';
 /// count changes (every add/remove flow refreshes [wardrobeCapacityProvider]).
 final starterSeedProgressProvider = FutureProvider<SeedProgress>((ref) async {
   ref.watch(sessionEpochProvider);
-  ref.watch(wardrobeCapacityProvider.select((c) => c.valueOrNull?.used));
+  refetchOnWardrobeCountChange(ref);
   // Same query as the seed flow's list: one page covers a seeding wardrobe.
   final result = await ref
       .read(wardrobeServiceProvider)

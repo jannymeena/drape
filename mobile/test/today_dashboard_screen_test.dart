@@ -909,4 +909,76 @@ void main() {
       );
     },
   );
+
+  // Adding an item (scanner / batch / manual) only refreshes
+  // wardrobeCapacityProvider; the gap card must follow it.
+  testWidgets('the gap card refreshes after the missing pieces are added', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    var shoes = 0;
+    final shop = _CountingShopService(() => shoes);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          wardrobeCapacityProvider.overrideWith(
+            (ref) async =>
+                WardrobeCapacity(used: shoes, isPro: false, visibleTotal: 14),
+          ),
+          starterSeedProgressProvider.overrideWith(
+            (ref) async => const SeedProgress({}),
+          ),
+          notificationsProvider.overrideWith(
+            (ref) => NotificationsController(const []),
+          ),
+          dayPlansServiceProvider.overrideWithValue(FakeDayPlansService()),
+          shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),
+          shopServiceProvider.overrideWithValue(shop),
+          todayServiceProvider.overrideWithValue(_StubService(_frame())),
+          dashboardCacheProvider.overrideWithValue(_NullCache()),
+          onboardingStatusProvider.overrideWith((ref) async => _status()),
+        ],
+        child: const MaterialApp(home: TodayDashboardScreen()),
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Fill a gap: shoes'), findsOneWidget);
+    expect(shop.gapCalls, 1);
+
+    // The user adds 3 pairs of shoes; the add flow refreshes the count.
+    shoes = 3;
+    ProviderScope.containerOf(
+      tester.element(find.byType(TodayDashboardScreen)),
+    ).invalidate(wardrobeCapacityProvider);
+    await _settle(tester);
+
+    expect(shop.gapCalls, 2);
+    expect(find.text('Fill a gap: shoes'), findsNothing);
+  });
+}
+
+class _CountingShopService extends ShopService {
+  _CountingShopService(this.shoes) : super(Dio());
+  final int Function() shoes;
+  int gapCalls = 0;
+
+  @override
+  Future<GapAnalysis> gapAnalysis() async {
+    gapCalls++;
+    final have = shoes();
+    return GapAnalysis(
+      isTeaser: false,
+      gaps: [
+        if (have < 3)
+          GapItem(
+            category: 'shoes',
+            have: have,
+            recommended: 3,
+            reason: 'You have $have shoes.',
+            outfitsUnlocked: 6,
+          ),
+      ],
+    );
+  }
 }
