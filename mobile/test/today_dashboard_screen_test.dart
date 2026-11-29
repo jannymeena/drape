@@ -345,7 +345,7 @@ void main() {
       await _settle(tester);
       expect(find.byType(StarterSeedCard), findsOneWidget);
       expect(find.text('Enable wardrobe mode'), findsOneWidget);
-      expect(find.text('6/15'), findsOneWidget);
+      expect(find.text('6/14'), findsOneWidget);
       expect(find.text('2/5'), findsOneWidget);
       // Bottoms met its target, so it leaves the card.
       expect(find.text('Bottoms'), findsNothing);

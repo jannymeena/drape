@@ -20,6 +20,29 @@ final starterSeedProgressProvider = FutureProvider<SeedProgress>((ref) async {
   return SeedProgress.of(result.items.map((i) => i.category));
 });
 
+/// What retires the starter wardrobe ("Enable wardrobe mode"): the user's
+/// own pieces meeting each of these — the backend's `REAL_WARDROBE_TARGETS`
+/// (the Build My Wardrobe mix less its one dress). Not a blind count.
+final realWardrobeTargets = seedTargets
+    .where((t) => t.category != 'dresses')
+    .toList();
+
+extension RealWardrobeProgress on SeedProgress {
+  /// Pieces that count towards the targets: each category up to its target
+  /// (ten tops count as five).
+  int get towardRealWardrobe => realWardrobeTargets.fold(
+    0,
+    (sum, t) => sum + (countOf(t.category).clamp(0, t.target)),
+  );
+
+  int get realWardrobeGoal =>
+      realWardrobeTargets.fold(0, (sum, t) => sum + t.target);
+
+  /// Every target met — the backend has switched to wardrobe mode.
+  bool get realWardrobeReady =>
+      realWardrobeTargets.every((t) => countOf(t.category) >= t.target);
+}
+
 /// The Wardrobe tab's starter-transition card: the Build My Wardrobe
 /// progress (15-item ring + per-category bars over the user's real items) in
 /// a compact layout, dressed in the starter banner's warm gold palette. The
@@ -40,8 +63,7 @@ class StarterSeedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A met target leaves the card entirely; only the gaps are listed.
-    final rows = seedTargets
-        .where((t) => t.category != 'dresses')
+    final rows = realWardrobeTargets
         .where((t) => progress.countOf(t.category) < t.target)
         .toList();
     final radius = BorderRadius.circular(12);
@@ -72,7 +94,8 @@ class StarterSeedCard extends StatelessWidget {
               Row(
                 children: [
                   SeedRing(
-                    value: progress.total / seedGoal,
+                    value:
+                        progress.towardRealWardrobe / progress.realWardrobeGoal,
                     size: 64,
                     stroke: 4,
                     color: _gold,
@@ -80,7 +103,8 @@ class StarterSeedCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${progress.total}/$seedGoal',
+                          '${progress.towardRealWardrobe}/'
+                          '${progress.realWardrobeGoal}',
                           style: seedSerif(16),
                         ),
                         Text('ITEMS', style: seedLabel(context)),

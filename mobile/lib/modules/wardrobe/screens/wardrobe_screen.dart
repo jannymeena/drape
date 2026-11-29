@@ -241,7 +241,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final capacity = ref.watch(wardrobeCapacityProvider).valueOrNull;
     if (capacity == null || capacity.activeStarterItems == 0) return const [];
     final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
-    if (progress == null || progress.complete) return const [];
+    if (progress == null || progress.realWardrobeReady) return const [];
     return [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
