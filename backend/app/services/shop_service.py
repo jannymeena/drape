@@ -37,6 +37,7 @@ from app.db.models import (
 from app.services import (
     catalog_service,
     measurements_service,
+    starter_wardrobe_service,
     stylist_prompt,
     trend_service,
     usage_service,
@@ -489,13 +490,29 @@ def buy_check_history(db: Session, *, user: User) -> list[BuyDontBuyResult]:
 # 7d — gap analysis (deterministic heuristic; no AI spend)
 # ---------------------------------------------------------------------------
 
-# What a "complete" versatile wardrobe roughly needs per category, and which
-# categories each one combines with (drives the outfit-unlock estimate).
-_GAP_TARGETS: dict[str, int] = {
-    "tops": 5,
-    "bottoms": 4,
-    "shoes": 3,
-    "outerwear": 2,
+# What a "complete" versatile wardrobe roughly needs per category — the same
+# mix that retires the starter wardrobe — and which categories each one
+# combines with (drives the outfit-unlock estimate).
+_GAP_TARGETS = starter_wardrobe_service.REAL_WARDROBE_TARGETS
+# Why each category is worth filling — shown on Today's "Fill a gap" card
+# and the gap screen, after how many the user has.
+_GAP_WHY: dict[str, str] = {
+    "tops": (
+        "Tops set the tone of a look and get worn the most, so a few more "
+        "keep your outfits from repeating."
+    ),
+    "bottoms": (
+        "Bottoms anchor every outfit — one neutral pair goes with nearly "
+        "every top you own."
+    ),
+    "shoes": (
+        "Every outfit needs shoes: a casual pair, a smart pair and one for "
+        "bad weather carry you through most days."
+    ),
+    "outerwear": (
+        "An outer layer carries your looks through cold and rain days, and "
+        "dresses up a simple outfit."
+    ),
 }
 _COMBINES_WITH: dict[str, tuple[str, ...]] = {
     "tops": ("bottoms", "shoes"),
@@ -533,8 +550,8 @@ def gap_analysis(db: Session, *, user: User) -> list[dict]:
                 "have": have,
                 "recommended": target,
                 "reason": (
-                    f"You have {have} {category} — a versatile wardrobe works "
-                    f"best with at least {target}."
+                    f"You have {have} of the {target} {category} most weeks "
+                    f"need. {_GAP_WHY[category]}"
                 ),
                 "outfits_unlocked": unlocked,
             }

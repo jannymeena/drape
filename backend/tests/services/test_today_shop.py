@@ -101,7 +101,9 @@ def test_what_todays_plan_is_missing_comes_first(db, make_user):
     assert roles[: len(state.missing_roles)] == state.missing_roles[:3]
 
 
-def test_then_the_wardrobes_gaps(db, make_user):
+def test_the_wardrobes_gaps_stay_out_of_the_row(db, make_user):
+    """Shop the look is about today's look; the wardrobe's general gaps are
+    the separate "Fill a gap" card."""
     user = make_user()
     make_catalog(db)
     make_today_plan(db, user)
@@ -111,10 +113,7 @@ def test_then_the_wardrobes_gaps(db, make_user):
     ]
     make_outfit(db, user, items=items, slot=0, day_occasion="work_day", dress_level="business")
     shop = _picks(db, user)
-    assert shop.kind == "gap" and shop.title == "Missing from your wardrobe"
-    gap_categories = {"tops", "bottoms", "shoes", "outerwear"}
-    assert {p.category for p in shop.products} <= gap_categories
-    assert len({p.category for p in shop.products}) == 3  # one per gap in turn
+    assert shop.kind == "pairs"  # what goes with the look, not the gaps
 
 
 def _todays_look(db, user, *pieces):
@@ -186,15 +185,48 @@ def test_no_outer_layer_upgrades_on_a_hot_day(db, make_user):
         ("bottoms", "black", "smart_casual"),
         ("outerwear", "grey", "smart_casual"),
     )
-    assert _picks(db, user, _weather("clear", 30.0)).kind != "pairs"
+    outfit = outfit_service.today_outfits_state(db, user=user).outfits[0]
+    look = today_shop_service._Look.of(today_shop_service.payload_to_outfit_items(outfit.items))
+    pool = db.scalars(select(Product)).all()
+    groups = today_shop_service._pairings(pool, look, ["sun", "heat"], outer=True)
+    assert groups and all(p.role != "outerwear" for g in groups for p in g)
 
 
-def test_mild_weather_and_no_outer_layer_is_not_missing(db, make_user):
+def test_mild_weather_pairs_an_outer_layer_an_accessory_and_shoes(db, make_user):
+    """Nothing missing on a mild day: the row is what goes with the look —
+    one outer layer, one accessory, one pair of shoes."""
     user = make_user()
     make_catalog(db)
     _full_wardrobe(db, user)
     _todays_look(db, user, ("tops", "white", "casual"), ("bottoms", "blue", "casual"))
-    assert _picks(db, user).kind != "missing"
+    shop = _picks(db, user)
+    assert shop.kind == "pairs" and shop.title == "Pairs with today's look"
+    assert sorted(p.role for p in shop.products) == ["accessory", "outerwear", "shoes"]
+
+
+def test_whats_missing_is_topped_up_with_pairings(db, make_user):
+    user = make_user()
+    make_catalog(db)
+    _full_wardrobe(db, user)
+    _todays_look(db, user, ("tops", "white", "casual"), ("bottoms", "blue", "casual"))
+    shop = _picks(db, user, _weather("cloudy", 4.0))
+    assert shop.kind == "missing"
+    roles = [p.role for p in shop.products]
+    assert roles[0] == "outerwear"  # the warm layer the look lacks
+    assert roles.count("outerwear") == 1  # no second coat among the pairings
+    assert {"accessory", "shoes"} & set(roles[1:])
+
+
+def test_pairings_skip_what_clashes_with_the_look(db, make_user):
+    look = today_shop_service._Look(
+        roles=frozenset({"top", "bottom"}),
+        formality="formal",
+        colours=frozenset({"navy", "pink"}),
+    )
+    clash = Product(role="accessory", formality="casual", color_name="green")
+    fits = Product(role="accessory", formality="formal", color_name="black")
+    groups = today_shop_service._pairings([clash, fits], look, [], outer=True)
+    assert groups == [[fits]]
 
 
 @pytest.mark.parametrize(
@@ -268,3 +300,20 @@ def test_tagging_keeps_only_known_weather(db):
     assert row.weather == ["cold", "rain"]
     catalog_service._apply_tags(row, {"role": "outerwear"})
     assert row.weather == []
+
+
+def test_gaps_count_own_pieces_and_say_why(db, make_user):
+    """The wardrobe's gaps (Today's "Fill a gap" card) count only the user's
+    own pieces — starter stand-ins don't fill a gap — and say why filling it
+    is worth it."""
+    from app.services import shop_service
+
+    user = make_user()
+    for i in range(3):
+        make_wardrobe_item(db, user, name=f"Starter shoe {i}", category="shoes", is_starter_wardrobe=True)
+    make_wardrobe_item(db, user, name="Shirt", category="tops")
+    make_wardrobe_item(db, user, name="Jeans", category="bottoms")
+    shoes = next(g for g in shop_service.gap_analysis(db, user=user) if g["category"] == "shoes")
+    assert shoes["have"] == 0
+    assert shoes["reason"].startswith("You have 0 of the 3 shoes most weeks need.")
+    assert "Every outfit needs shoes" in shoes["reason"]

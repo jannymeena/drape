@@ -177,8 +177,9 @@ def _now() -> datetime:
 
 
 def wardrobe_mode(db: Session, *, user: User) -> str:
-    """`starter` while the user's starter wardrobe is active (until they own
-    `AUTO_DEACTIVATE_REAL_ITEMS` pieces, or turn it off), else `wardrobe`."""
+    """`starter` while the user's starter wardrobe is active (until their own
+    pieces meet `REAL_WARDROBE_TARGETS`, or they turn it off), else
+    `wardrobe`."""
     assignment = starter_wardrobe_service.get_assignment(db, user_id=user.id)
     return MODE_STARTER if assignment is not None and assignment.is_active else MODE_WARDROBE
 

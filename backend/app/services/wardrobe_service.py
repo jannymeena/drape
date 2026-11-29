@@ -85,9 +85,9 @@ def list_for_user(
     base = select(WardrobeItem).where(WardrobeItem.user_id == user.id)
     # Starter items are listed only in starter mode — while the starter
     # wardrobe is active, the same test Today uses (`outfit_service.
-    # wardrobe_mode`). In wardrobe mode (retired at AUTO_DEACTIVATE_REAL_ITEMS
-    # real items, turned off, or never assigned) the user sees only their own
-    # pieces: doc 3 §Banner States 3, "user now sees 100% real wardrobe". The
+    # wardrobe_mode`). In wardrobe mode (retired once the user's own
+    # pieces meet REAL_WARDROBE_TARGETS, turned off, or never assigned) the
+    # user sees only their own pieces: doc 3 §Banner States 3, "user now sees 100% real wardrobe". The
     # rows are kept rather than deleted so the transition counts stay
     # auditable and a re-assign can revive them; this is the one place that
     # decides whether they're visible.

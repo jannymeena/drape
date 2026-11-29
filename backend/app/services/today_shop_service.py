@@ -6,19 +6,17 @@ In order, until three are picked:
 1. **The look** (starter mode): up to three pieces of today's starter
    outfit, picked at random (stable for the day) — the outfit is the thing
    to shop, and nothing else is added. With no look yet, the weather /
-   occasion picks (5) stand in.
+   occasion picks (4) stand in.
 2. **Missing** (own wardrobe): what today's look lacks —
    - the roles today's plan couldn't be styled without (`missing_roles`,
      e.g. a top for a formal event), or
    - what today's weather calls for that the generated look doesn't have:
      rain or cold and no outer layer → a rain-ready / warm outer layer.
-3. **Pairs** (own wardrobe, look has an outer layer, not a hot day): outer
-   layers that suit the look better — the look's formality, colours that go
-   with its pieces, warm enough for the cold, rain-ready for the rain.
-4. **Gaps** (own wardrobe): the wardrobe's category gaps
-   (`shop_service.gap_analysis`, e.g. 0 of 3 shoes). One product per
-   category in turn.
-5. **Related**: products for today's weather (`weather_needs`: rain → rain
+3. **Pairs** (own wardrobe): what goes with the look — an outer layer (not
+   on a hot day; warm enough for the cold, rain-ready for the rain; a closer
+   match when the look already has one), an accessory, shoes — one of each
+   in turn, in the look's formality and colours that go with its pieces.
+4. **Related**: products for today's weather (`weather_needs`: rain → rain
    wear, sun → caps and hats, cold → coats, beanies, scarves, heat → light
    pieces); with no particular weather, accessories for today's occasion;
    else anything.
@@ -28,6 +26,9 @@ go with it (formality, then colour — neutrals and the look's own colours go
 with anything; a second accent colour doesn't), then occasion and weather;
 everywhere else by occasion and weather. Ties are broken by a per-user,
 per-day shuffle, so the row changes day to day but not between opens.
+
+The row is only ever about today's look — the wardrobe's general gaps are
+Today's separate "Fill a gap" card (wardrobe mode only).
 
 `kind` says which rule picked the first product; the client shows the
 matching heading.
@@ -46,7 +47,7 @@ from sqlalchemy.orm import Session
 from app.core.localtime import user_today
 from app.db.models import Product, User
 from app.schemas.outfit import OutfitItem, payload_to_outfit_items
-from app.services import catalog_service, outfit_service, shop_service
+from app.services import catalog_service, outfit_service
 
 MAX_PICKS = 3
 
@@ -59,7 +60,6 @@ _TITLES = {
     "look": "Shop today's look",
     "missing": "To complete today's look",
     "pairs": "Pairs with today's look",
-    "gap": "Missing from your wardrobe",
     "rain": "For today's rain",
     "sun": "For the sun today",
     "cold": "For the cold today",
@@ -96,7 +96,7 @@ def weather_needs(weather: Optional[_Weather]) -> list[str]:
 
 @dataclass(frozen=True)
 class TodayShop:
-    kind: str  # look | missing | pairs | gap | rain | sun | cold | heat | occasion | picks
+    kind: str  # look | missing | pairs | rain | sun | cold | heat | occasion | picks
     title: str
     products: list[Product]
 
@@ -253,28 +253,40 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
                 products, look=look, user=user, day=day, occasion=occasion, needs=needs
             )
 
-        groups: list[list[Product]] = []
+        # Stages in order, one piece per kind in each; each fills what's left
+        # of the row, and `kind` is the first that picked something.
+        stages: list[tuple[str, list[list[Product]]]] = []
         if not state.wardrobe_ready and state.missing_roles:
             # 2a. Today's plan couldn't be styled without these.
-            kind = "missing"
-            groups = [ranked(p for p in pool if p.role == role) for role in state.missing_roles]
-        elif look is not None and (weather_groups := _weather_gaps(pool, look, needs)):
+            stages.append(
+                ("missing", [ranked(p for p in pool if p.role == role) for role in state.missing_roles])
+            )
+        elif look is not None:
             # 2b. The look lacks what today's weather calls for.
-            kind = "missing"
-            groups = [for_look(g) for g in weather_groups]
-        elif look is not None and (better := _better_outer_layers(pool, look, needs)):
-            # 3. Outer layers that suit the look better.
-            kind = "pairs"
-            groups = [for_look(better)]
-        elif gaps := shop_service.gap_analysis(db, user=user):
-            # 4. The wardrobe's category gaps.
-            kind = "gap"
-            groups = [ranked(p for p in pool if p.category == g["category"]) for g in gaps]
-        picks = _round_robin(groups, taken=taken, limit=MAX_PICKS)
-        if not picks:
-            kind = None
+            weather_groups = _weather_gaps(pool, look, needs)
+            if weather_groups:
+                stages.append(("missing", [for_look(g) for g in weather_groups]))
+            # 3. What goes with the look: an outer layer (unless 2b already
+            # brought one), an accessory, shoes.
+            stages.append(
+                (
+                    "pairs",
+                    [
+                        for_look(g)
+                        for g in _pairings(pool, look, needs, outer=not weather_groups)
+                    ],
+                )
+            )
+        for stage_kind, groups in stages:
+            # One piece per kind: the row shows a coat and what goes with it,
+            # not three coats.
+            room = min(MAX_PICKS - len(picks), len(groups))
+            more = _round_robin(groups, taken=taken, limit=room)
+            picks.extend(more)
+            if more and kind is None:
+                kind = stage_kind
 
-    # 5. Related: today's weather, else the occasion's accessories, else anything.
+    # 4. Related: today's weather, else the occasion's accessories, else anything.
     if len(picks) < MAX_PICKS:
         related_kind, related = _related(pool, needs=needs, occasion=occasion)
         more = [p for p in ranked(related) if p.id not in taken][: MAX_PICKS - len(picks)]
@@ -318,21 +330,40 @@ def _weather_gaps(pool: list[Product], look: _Look, needs: list[str]) -> list[li
     return groups
 
 
-def _better_outer_layers(pool: list[Product], look: _Look, needs: list[str]) -> list[Product]:
-    """Outer layers that suit a look that already has one: its formality,
-    colours that go with it, warm enough for the cold, rain-ready for the
-    rain. None on a hot day."""
-    if "outerwear" not in look.roles or "heat" in needs:
-        return []
-    return [
-        p
-        for p in pool
-        if p.role == "outerwear"
-        and look.formality_fit(p) == 2
-        and look.colour_fit(p) == 2
-        and ("cold" not in needs or p.warmth in _WARM_ENOUGH)
-        and ("rain" not in needs or "rain" in (p.weather or []))
-    ]
+def _pairings(
+    pool: list[Product], look: _Look, needs: list[str], *, outer: bool
+) -> list[list[Product]]:
+    """What goes with the look, one group per kind — an outer layer, an
+    accessory, shoes — each in the look's formality (or one step off) and
+    colours that don't clash with it.
+
+    The outer layer: none on a hot day; warm enough for the cold, rain-ready
+    for the rain; when the look already has one, only a closer match (same
+    formality, a colour that goes) is worth suggesting."""
+
+    def goes_with(p: Product) -> bool:
+        return look.formality_fit(p) >= 1 and look.colour_fit(p) >= 1
+
+    groups: list[list[Product]] = []
+    if outer and "heat" not in needs:
+        has_outer = "outerwear" in look.roles
+        groups.append(
+            [
+                p
+                for p in pool
+                if p.role == "outerwear"
+                and goes_with(p)
+                and ("cold" not in needs or p.warmth in _WARM_ENOUGH)
+                and ("rain" not in needs or "rain" in (p.weather or []))
+                and (
+                    not has_outer
+                    or (look.formality_fit(p) == 2 and look.colour_fit(p) == 2)
+                )
+            ]
+        )
+    groups.append([p for p in pool if p.role == "accessory" and goes_with(p)])
+    groups.append([p for p in pool if p.role == "shoes" and goes_with(p)])
+    return [g for g in groups if g]
 
 
 def _for_look(

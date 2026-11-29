@@ -14,9 +14,9 @@ whose product left the feed, and copies re-tagged fields onto the rest.
 
 While the assignment is active the user is in starter mode: outfits come
 only from these pieces (one look a day on Today, to shop), never mixed with
-their own. The transition-tracking row counts real vs starter items; at
-AUTO_DEACTIVATE_REAL_ITEMS the starter assignment auto-deactivates and
-outfits switch to the user's own pieces.
+their own. The transition-tracking row counts real vs starter items; once
+the user's own pieces meet every REAL_WARDROBE_TARGETS category the starter
+assignment auto-deactivates and outfits switch to the user's own pieces.
 """
 from __future__ import annotations
 
@@ -40,15 +40,17 @@ from app.services import catalog_service
 _log = structlog.get_logger("starter_wardrobe")
 
 
-# Threshold at which a user's starter wardrobe auto-deactivates.
-#
-# 10, not 15. The handoff docs disagree — CTO doc 2 (Today tab) says 15, doc 3
-# (Wardrobe tab) says 10 — and 10 is the number every other part of the system
-# already uses: the client banner counts down to it ("n/10 ITEMS TO UNLOCK REAL
-# WARDROBE MODE") and doc 3's banner logic hides at `real_items >= 10`
-# (outfit generation used to switch to real-only at 10). Deactivating at 15
-# meant the app promised a threshold it then refused to honour.
-AUTO_DEACTIVATE_REAL_ITEMS = 10
+# What the user's own pieces must cover before the starter wardrobe retires
+# ("Enable wardrobe mode"): enough of each kind to style a look on its own —
+# not a blind count, ten tops don't make an outfit. The same mix the app's
+# Build My Wardrobe card counts towards (mobile `seedTargets`, less the one
+# dress) and the gap analysis measures.
+REAL_WARDROBE_TARGETS: dict[str, int] = {
+    "tops": 5,
+    "bottoms": 4,
+    "shoes": 3,
+    "outerwear": 2,
+}
 
 
 class StarterWardrobeError(Exception):
@@ -89,6 +91,24 @@ def real_item_count(db: Session, *, user_id: UUID) -> int:
         )
         or 0
     )
+
+
+def real_counts_by_category(db: Session, *, user_id: UUID) -> dict[str, int]:
+    """The user's own (non-starter) pieces per category."""
+    rows = db.execute(
+        select(WardrobeItem.category, func.count(WardrobeItem.id))
+        .where(
+            WardrobeItem.user_id == user_id,
+            WardrobeItem.is_starter_wardrobe.is_(False),
+        )
+        .group_by(WardrobeItem.category)
+    ).all()
+    return {category: int(n) for category, n in rows}
+
+
+def real_wardrobe_ready(counts: dict[str, int]) -> bool:
+    """Every REAL_WARDROBE_TARGETS category is met."""
+    return all(counts.get(c, 0) >= n for c, n in REAL_WARDROBE_TARGETS.items())
 
 
 def _starter_item_count(db: Session, *, user_id: UUID) -> int:
@@ -184,7 +204,8 @@ def recompute_transition(
 
     Called from wardrobe_service.create_item / delete_item via the
     `on_wardrobe_change` hook (Phase 5d) and from `assign` here. Also
-    auto-deactivates the active starter wardrobe at AUTO_DEACTIVATE_REAL_ITEMS.
+    auto-deactivates the active starter wardrobe once the user's own pieces
+    meet every REAL_WARDROBE_TARGETS category.
     """
     row = get_or_create_transition_row(db, user_id=user.id)
     real = real_item_count(db, user_id=user.id)
@@ -201,7 +222,8 @@ def recompute_transition(
     row.blending_ratio = round(ratio, 2)
     row.last_updated = _now()
 
-    if real >= AUTO_DEACTIVATE_REAL_ITEMS:
+    counts = real_counts_by_category(db, user_id=user.id)
+    if real_wardrobe_ready(counts):
         assignment = get_assignment(db, user_id=user.id)
         if assignment is not None and assignment.is_active:
             assignment.is_active = False
@@ -211,6 +233,7 @@ def recompute_transition(
                 "starter_wardrobe.auto_deactivated",
                 user_id=str(user.id),
                 real_items=real,
+                by_category=counts,
             )
     return row
 

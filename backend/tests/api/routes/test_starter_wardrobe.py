@@ -205,18 +205,14 @@ def test_deactivate_without_assignment_returns_404(authed_client):
     assert r.status_code == 404
 
 
-def test_auto_deactivate_at_the_threshold_the_app_promises(authed_client, db):
+def test_auto_deactivates_once_every_category_target_is_met(authed_client, db):
     """recompute_transition (called by `wardrobe_service.create_item`) flips
-    is_active=false once real items reach AUTO_DEACTIVATE_REAL_ITEMS. Going
-    through the API exercises the full hook chain; using `make_wardrobe_item`
-    directly would bypass it.
-
-    Regression: this used to be 15 while the client banner counted down to 10
-    ("n/10 ITEMS TO UNLOCK REAL WARDROBE MODE") and `_blend_pool` switched to
-    real-only at 10 — so a user who hit the number the UI asked for kept their
-    starter wardrobe anyway.
-    """
-    assert starter_wardrobe_service.AUTO_DEACTIVATE_REAL_ITEMS == 10
+    is_active=false only once the user's own pieces meet every
+    REAL_WARDROBE_TARGETS category — not at a blind count: a pile of tops
+    doesn't make an outfit. Going through the API exercises the full hook
+    chain; `make_wardrobe_item` would bypass it."""
+    targets = starter_wardrobe_service.REAL_WARDROBE_TARGETS
+    assert targets == {"tops": 5, "bottoms": 4, "shoes": 3, "outerwear": 2}
 
     authed_client.post("/api/v1/starter-wardrobe/assign", json={})
     user = authed_client.test_user
@@ -228,20 +224,25 @@ def test_auto_deactivate_at_the_threshold_the_app_promises(authed_client, db):
         db.refresh(row)
         return row
 
-    for i in range(starter_wardrobe_service.AUTO_DEACTIVATE_REAL_ITEMS - 1):
-        r = authed_client.post(
-            "/api/v1/wardrobe/items",
-            json={"name": f"Real {i}", "category": "tops"},
-        )
-        assert r.status_code == 201, r.text
-    # One short: still active, so the banner still has something to count.
+    def add(category, n):
+        for i in range(n):
+            r = authed_client.post(
+                "/api/v1/wardrobe/items", json={"name": f"{category} {i}", "category": category}
+            )
+            assert r.status_code == 201, r.text
+
+    # Plenty of pieces, but all one kind: still starter mode.
+    add("tops", 15)
     assert assignment().is_active is True
 
-    r = authed_client.post(
-        "/api/v1/wardrobe/items", json={"name": "Real last", "category": "tops"}
-    )
-    assert r.status_code == 201, r.text
+    # Every category but one at its target: still starter mode.
+    add("bottoms", targets["bottoms"])
+    add("shoes", targets["shoes"])
+    add("outerwear", targets["outerwear"] - 1)
+    assert assignment().is_active is True
 
+    # The last one in: wardrobe mode.
+    add("outerwear", 1)
     assert assignment().is_active is False
     assert assignment().deactivation_reason == "user_has_enough_items"
 
