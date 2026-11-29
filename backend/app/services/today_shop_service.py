@@ -3,8 +3,10 @@ why they were picked — no AI call, from the products' tags.
 
 In order, until three are picked:
 
-1. **The look** (starter mode): the pieces of today's starter outfit — the
-   outfit is the thing to shop.
+1. **The look** (starter mode): up to three pieces of today's starter
+   outfit, picked at random (stable for the day) — the outfit is the thing
+   to shop, and nothing else is added. With no look yet, the weather /
+   occasion picks (5) stand in.
 2. **Missing** (own wardrobe): what today's look lacks —
    - the roles today's plan couldn't be styled without (`missing_roles`,
      e.g. a top for a formal event), or
@@ -210,7 +212,6 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
     needs = weather_needs(weather)
     day = user_today(user)
     pool = catalog_service.tagged_products(db, user=user)
-    by_id = {p.id: p for p in pool}
 
     def ranked(products: Iterable[Product]) -> list[Product]:
         return _ranked(products, user=user, day=day, occasion=occasion, needs=needs)
@@ -220,14 +221,26 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
     kind: Optional[str] = None
 
     if state.mode == outfit_service.MODE_STARTER:
-        # 1. Starter mode: today's outfit is the look to shop.
-        for outfit in state.outfits:
-            for item in payload_to_outfit_items(outfit.items):
-                p = by_id.get(item.product_id) if item.product_id else None
-                if p is not None and p.id not in taken and len(picks) < MAX_PICKS:
-                    picks.append(p)
-                    taken.add(p.id)
-        kind = "look" if picks else None
+        # 1. Starter mode: today's look is the thing to shop — up to three of
+        # its pieces, picked at random (stable for the day). Nothing else:
+        # what the starter look lacks is the affiliate catalog's to fill.
+        # By id, not from the tagged pool: a piece of the look is shoppable
+        # whether or not the catalog has tagged it yet — while the feed
+        # still carries it.
+        ids = list(
+            dict.fromkeys(
+                item.product_id
+                for outfit in state.outfits
+                for item in payload_to_outfit_items(outfit.items)
+                if item.product_id
+            )
+        )
+        pieces = [
+            p for p in (db.get(Product, i) for i in ids) if p is not None and p.is_active
+        ]
+        picks = sorted(pieces, key=lambda p: _daily_order(user, day, p))[:MAX_PICKS]
+        if picks:
+            return TodayShop(kind="look", title=_TITLES["look"], products=picks)
     else:
         look = (
             _Look.of(payload_to_outfit_items(state.outfits[0].items))

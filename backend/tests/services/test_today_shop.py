@@ -47,23 +47,46 @@ def test_weather_needs(condition, feels, needs):
     assert today_shop_service.weather_needs(None) == []
 
 
-def test_starter_mode_shops_todays_look(db, make_user):
-    user = make_user()
+def _starter_look(db, user, n):
+    """Today's starter look of `n` starter pieces; returns their product ids."""
     make_catalog(db)
     starter_wardrobe_service.assign(db, user=user)
     make_today_plan(db, user)
     items = db.scalars(
-        select(WardrobeItem).where(WardrobeItem.user_id == user.id).limit(2)
+        select(WardrobeItem).where(WardrobeItem.user_id == user.id).limit(n)
     ).all()
     outfit = make_outfit(db, user, slot=0, day_occasion="work_day", dress_level="business")
     outfit.items = outfit_items_to_payload([outfit_service._to_outfit_item(i) for i in items])
     outfit.using_starter_wardrobe = True
     db.commit()
+    return [i.product_id for i in items]
 
-    shop = _picks(db, user)
+
+def test_starter_mode_shops_three_pieces_of_todays_look(db, make_user):
+    user = make_user()
+    look = _starter_look(db, user, 5)
+    shop = _picks(db, user, _weather("rain", 4.0))
     assert shop.kind == "look" and shop.title == "Shop today's look"
-    assert [p.id for p in shop.products[:2]] == [i.product_id for i in items]
-    assert len(shop.products) == 3  # topped up with a related piece
+    ids = [p.id for p in shop.products]
+    assert len(ids) == 3 and set(ids) <= set(look)
+    assert [p.id for p in _picks(db, user).products] == ids  # stable for the day
+
+
+def test_starter_mode_adds_nothing_beyond_the_look(db, make_user):
+    user = make_user()
+    look = _starter_look(db, user, 2)
+    shop = _picks(db, user, _weather("rain", 4.0))
+    assert shop.kind == "look"
+    assert sorted(p.id for p in shop.products) == sorted(look)
+
+
+def test_starter_mode_shops_untagged_pieces_of_the_look(db, make_user):
+    user = make_user()
+    look = _starter_look(db, user, 2)
+    for pid in look:
+        db.get(Product, pid).tagged_at = None
+    db.commit()
+    assert sorted(p.id for p in _picks(db, user).products) == sorted(look)
 
 
 def test_what_todays_plan_is_missing_comes_first(db, make_user):
