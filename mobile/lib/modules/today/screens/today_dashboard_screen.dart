@@ -20,8 +20,8 @@ import '../../profile/screens/edit_measurements_screen.dart';
 import '../../shop/models/shop.dart';
 import '../../shop/screens/gap_analysis_screen.dart';
 import '../../shop/shop_service.dart';
-import '../../wardrobe/screens/wardrobe_screen.dart';
-import '../../wardrobe/wardrobe_service.dart';
+import '../../wardrobe/widgets/add_to_wardrobe_sheet.dart';
+import '../../wardrobe/widgets/starter_seed_card.dart';
 import '../day_plans_controller.dart';
 import '../models/day_plan.dart';
 import '../models/log_outfit_result.dart';
@@ -41,7 +41,6 @@ import '../widgets/plan_day_sheet.dart';
 import '../widgets/plan_today_card.dart';
 import '../widgets/resume_banner.dart';
 import '../widgets/shop_the_look_sheet.dart';
-import '../widgets/starter_wardrobe_banner.dart';
 import '../widgets/today_shop_section.dart';
 import '../widgets/usage_meter.dart';
 import '../widgets/weather_chip.dart';
@@ -465,25 +464,26 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     ];
   }
 
-  /// "Unlock real wardrobe mode": while Today styles from the starter
-  /// wardrobe (until the user owns 10 pieces, or turns it off), so the look
-  /// is made of pieces to shop, never their own. Not dismissible; progress
-  /// is the Wardrobe tab's own-item count (left out while that loads).
+  /// "Enable wardrobe mode": while Today styles from the starter wardrobe
+  /// (backend `wardrobe_mode`), the Wardrobe tab's seed card — 15-item ring
+  /// and the categories still short of target. Not dismissible; left out
+  /// while the counts load. Tapping it opens the add sheet.
   List<Widget> _starterBanner(TodayDashboard dashboard) {
     if (dashboard.wardrobeMode != WardrobeMode.starter) return const [];
-    final real = ref.watch(wardrobeCapacityProvider).valueOrNull?.used;
+    final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
+    if (progress == null) return const [];
     return [
       const SizedBox(height: 20),
       AnalyticsScreenView(
         event: AnalyticsEvents.starterWardrobeBannerShown,
         properties: const {'source': 'starter'},
-        child: StarterWardrobeBanner(
-          realItems: real,
-          onAdd: () {
+        child: StarterSeedCard(
+          progress: progress,
+          onTap: () {
             ref
                 .read(analyticsProvider)
                 .capture(AnalyticsEvents.starterWardrobeAddItemsTapped);
-            context.goNamed(WardrobeScreen.name);
+            showAddToWardrobeSheet(context, ref);
           },
         ),
       ),

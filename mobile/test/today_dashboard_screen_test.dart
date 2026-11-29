@@ -25,9 +25,10 @@ import 'package:mobile/modules/today/widgets/outfit_garment_grid.dart';
 import 'package:mobile/modules/today/widgets/plan_day_sheet.dart';
 import 'package:mobile/modules/today/widgets/plan_today_card.dart';
 import 'package:mobile/modules/today/widgets/resume_banner.dart';
-import 'package:mobile/modules/today/widgets/starter_wardrobe_banner.dart';
 import 'package:mobile/modules/wardrobe/models/wardrobe_mutations.dart';
+import 'package:mobile/modules/onboarding/wardrobe_seed/seed_progress.dart';
 import 'package:mobile/modules/wardrobe/wardrobe_service.dart';
+import 'package:mobile/modules/wardrobe/widgets/starter_seed_card.dart';
 import 'package:mobile/shared/models/api_error.dart';
 import 'package:mobile/shared/providers/network_provider.dart';
 import 'package:mobile/shared/services/dashboard_cache.dart';
@@ -158,10 +159,12 @@ Widget _host(
   List<DayPlan> plans = const [],
   List<AppNotification> notifications = const [],
   WardrobeCapacity? capacity,
+  SeedProgress seed = const SeedProgress({}),
 }) => ProviderScope(
   overrides: [
     if (capacity != null)
       wardrobeCapacityProvider.overrideWith((ref) async => capacity),
+    starterSeedProgressProvider.overrideWith((ref) async => seed),
     notificationsProvider.overrideWith(
       (ref) => NotificationsController(notifications),
     ),
@@ -320,10 +323,10 @@ void main() {
         ),
       );
       await _settle(tester);
-      expect(find.byType(StarterWardrobeBanner), findsNothing);
+      expect(find.byType(StarterSeedCard), findsNothing);
     });
 
-    testWidgets('starter mode: the banner counts toward real wardrobe mode', (
+    testWidgets('starter mode: the seed card lists the categories still short', (
       tester,
     ) async {
       _tallSurface(tester);
@@ -332,15 +335,20 @@ void main() {
         _host(
           _StubService(_frame(wardrobeMode: 'starter')),
           capacity: const WardrobeCapacity(
-            used: 2,
+            used: 6,
             isPro: false,
             visibleTotal: 14,
           ),
+          seed: const SeedProgress({'tops': 2, 'bottoms': 4}),
         ),
       );
       await _settle(tester);
-      expect(find.byType(StarterWardrobeBanner), findsOneWidget);
-      expect(find.text('2/10 ITEMS TO UNLOCK REAL WARDROBE MODE'), findsOneWidget);
+      expect(find.byType(StarterSeedCard), findsOneWidget);
+      expect(find.text('Enable wardrobe mode'), findsOneWidget);
+      expect(find.text('6/15'), findsOneWidget);
+      expect(find.text('2/5'), findsOneWidget);
+      // Bottoms met its target, so it leaves the card.
+      expect(find.text('Bottoms'), findsNothing);
     });
 
     testWidgets('a look of cut-outs lies as a flat-lay', (tester) async {

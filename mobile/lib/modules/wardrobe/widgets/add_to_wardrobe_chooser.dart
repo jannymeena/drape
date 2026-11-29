@@ -4,7 +4,12 @@ import '../../../shared/theme/app_colors.dart';
 
 enum AddToWardrobeChoice { upload, scan, manual }
 
+/// The body of the "How would you like to add?" sheet — open it inside an
+/// [AppBottomSheet] titled [AddToWardrobeChooser.title], which supplies the
+/// grabber, title and scrolling.
 class AddToWardrobeChooser extends StatelessWidget {
+  static const title = 'How would you like to add?';
+
   /// Free-tier capacity. Both null → the capacity banner is hidden (SP1, where
   /// the tier-gated cap isn't sourced yet); SP2 wires real values.
   final int? used;
@@ -12,33 +17,23 @@ class AddToWardrobeChooser extends StatelessWidget {
   final ValueChanged<AddToWardrobeChoice> onChoice;
   final VoidCallback? onUpgrade;
 
-  /// Scroll controller supplied by the host (e.g. a `DraggableScrollableSheet`)
-  /// so dragging the sheet scrolls this list. The chooser is already a
-  /// scrollable [ListView], so it must NOT be wrapped in another scroll view.
-  final ScrollController? controller;
-
   const AddToWardrobeChooser({
     super.key,
     this.used,
     this.remaining,
     required this.onChoice,
     this.onUpgrade,
-    this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      controller: controller,
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'How would you like to add?',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: 6),
-        Text(
           'The more items you add, the better your daily outfits.',
+          textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         if (used != null && remaining != null) ...[
@@ -110,16 +105,6 @@ class AddToWardrobeChooser extends StatelessWidget {
           title: 'Add Manually',
           body: 'Detail every stitch, fabric, and origin.',
           onTap: () => onChoice(AddToWardrobeChoice.manual),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: const [
-            Expanded(child: _PerkPill(icon: Icons.lock_outline, label: 'Private to you')),
-            SizedBox(width: 8),
-            Expanded(child: _PerkPill(icon: Icons.auto_awesome, label: 'AI auto-tags each item')),
-            SizedBox(width: 8),
-            Expanded(child: _PerkPill(icon: Icons.delete_outline, label: 'Delete anytime')),
-          ],
         ),
       ],
     );
@@ -216,38 +201,6 @@ class _BestForBadge extends StatelessWidget {
               letterSpacing: 1.2,
               fontWeight: FontWeight.w700,
             ),
-      ),
-    );
-  }
-}
-
-class _PerkPill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _PerkPill({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.ivory,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.sage, size: 16),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.inkSoft,
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-        ],
       ),
     );
   }

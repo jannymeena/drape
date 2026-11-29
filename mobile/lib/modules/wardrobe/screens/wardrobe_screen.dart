@@ -13,17 +13,14 @@ import '../models/wardrobe_item.dart';
 import '../wardrobe_backgrounds.dart';
 import '../wardrobe_controller.dart';
 import '../wardrobe_service.dart';
-import '../widgets/add_to_wardrobe_chooser.dart';
+import '../widgets/add_to_wardrobe_sheet.dart';
 import '../widgets/capacity_warning_banner.dart';
 import '../widgets/category_filter_chips.dart';
 import '../widgets/item_card.dart';
 import '../widgets/low_count_warning_banner.dart';
 import '../widgets/starter_seed_card.dart';
 import '../widgets/wardrobe_empty_state.dart';
-import '../../onboarding/wardrobe_seed/seed_progress.dart';
-import 'batch_upload_screen.dart';
 import 'item_detail_screen.dart';
-import 'manual_entry_screen.dart' as wardrobe_manual;
 import 'scanner_screen.dart';
 import 'weekly_recap_screen.dart';
 import '../../../shared/widgets/zoura_header.dart';
@@ -52,15 +49,6 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(wardrobeControllerProvider);
     final controller = ref.read(wardrobeControllerProvider.notifier);
-    // Adds/removes on this tab refresh the capacity count; the starter card's
-    // per-category counts read their own list, so refetch it on a change.
-    ref.listen(wardrobeCapacityProvider, (prev, next) {
-      final before = prev?.valueOrNull?.used;
-      final after = next.valueOrNull?.used;
-      if (before != null && after != null && before != after) {
-        ref.invalidate(seedWardrobeProvider);
-      }
-    });
 
     return Scaffold(
       backgroundColor: AppColors.ivory,
@@ -75,7 +63,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () {
-                  ref.invalidate(seedWardrobeProvider);
+                  ref.invalidate(starterSeedProgressProvider);
                   return controller.load();
                 },
                 child: ListView(
@@ -252,10 +240,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   List<Widget> _buildStarterBanner() {
     final capacity = ref.watch(wardrobeCapacityProvider).valueOrNull;
     if (capacity == null || capacity.activeStarterItems == 0) return const [];
-    final items = ref.watch(seedWardrobeProvider).valueOrNull;
-    if (items == null) return const [];
-    final progress = SeedProgress.of(items.map((i) => i.category));
-    if (progress.complete) return const [];
+    final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
+    if (progress == null || progress.complete) return const [];
     return [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -349,65 +335,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       );
 
   void _openAddSheet() {
-    final analytics = ref.read(analyticsProvider);
-    analytics.capture(AnalyticsEvents.wardrobeFabTapped);
-    analytics.capture(AnalyticsEvents.addWardrobeChooserOpened);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.ivory,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.85,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (_, scrollController) => Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.sand,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Expanded(
-                // The chooser is itself a ListView — drive it with the sheet's
-                // controller directly. Wrapping it in another scroll view gives
-                // the inner list unbounded height and throws on open.
-                child: AddToWardrobeChooser(
-                    controller: scrollController,
-                    // Capacity (used/remaining) deferred to SP2.
-                    onUpgrade: () => context.goNamed(ComparePlansScreen.name),
-                    onChoice: (choice) {
-                      analytics.capture(
-                        AnalyticsEvents.addMethodSelected,
-                        {'method': choice.name},
-                      );
-                      Navigator.of(ctx).pop();
-                      switch (choice) {
-                        case AddToWardrobeChoice.upload:
-                          context.goNamed(BatchUploadScreen.name);
-                        case AddToWardrobeChoice.scan:
-                          context.goNamed(ScannerScreen.name);
-                        case AddToWardrobeChoice.manual:
-                          context.goNamed(
-                            wardrobe_manual.ManualEntryScreen.name,
-                          );
-                      }
-                    },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    ref.read(analyticsProvider).capture(AnalyticsEvents.wardrobeFabTapped);
+    showAddToWardrobeSheet(context, ref);
   }
 }
 

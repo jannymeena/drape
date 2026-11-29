@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../onboarding/wardrobe_seed/seed_progress.dart';
 import '../../onboarding/wardrobe_seed/seed_ui.dart';
+import '../../../shared/providers/session_epoch.dart';
+import '../wardrobe_service.dart';
+
+/// Seed progress over the user's real (non-starter) items, for the starter
+/// cards on Today and the Wardrobe tab. Refetches whenever the wardrobe-wide
+/// count changes (every add/remove flow refreshes [wardrobeCapacityProvider]).
+final starterSeedProgressProvider = FutureProvider<SeedProgress>((ref) async {
+  ref.watch(sessionEpochProvider);
+  ref.watch(wardrobeCapacityProvider.select((c) => c.valueOrNull?.used));
+  // Same query as the seed flow's list: one page covers a seeding wardrobe.
+  final result = await ref
+      .read(wardrobeServiceProvider)
+      .getItems(isStarter: false, limit: 200);
+  return SeedProgress.of(result.items.map((i) => i.category));
+});
 
 /// The Wardrobe tab's starter-transition card: the Build My Wardrobe
 /// progress (15-item ring + per-category bars over the user's real items) in
