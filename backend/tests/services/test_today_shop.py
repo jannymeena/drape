@@ -1,6 +1,7 @@
 """Today's "Shop the look" (today_shop_service): the starter look's pieces,
-else what today's plan or the wardrobe is missing, then pieces for today's
-weather or occasion."""
+else what today's plan or look is missing, outer layers that pair better
+with the look, the wardrobe's gaps, then pieces for today's weather or
+occasion."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -93,6 +94,101 @@ def test_then_the_wardrobes_gaps(db, make_user):
     assert len({p.category for p in shop.products}) == 3  # one per gap in turn
 
 
+def _todays_look(db, user, *pieces):
+    """Today's first look from (category, colour, formality) pieces."""
+    make_today_plan(db, user)
+    items = [
+        make_wardrobe_item(
+            db, user, name=f"{c} {i}", category=c, color_name=colour, formality=formality
+        )
+        for i, (c, colour, formality) in enumerate(pieces)
+    ]
+    make_outfit(db, user, items=items, slot=0, day_occasion="work_day", dress_level="business")
+
+
+def test_rain_and_no_outer_layer_in_the_look_is_missing(db, make_user):
+    user = make_user()
+    rows = make_catalog(db)
+    mac = next(p for p in rows if p.role == "outerwear" and p.gender == "women" and p.warmth == "mid")
+    mac.weather = ["rain"]
+    db.commit()
+    _full_wardrobe(db, user)
+    _todays_look(db, user, ("tops", "white", "casual"), ("bottoms", "blue", "casual"))
+    shop = _picks(db, user, _weather("rain", 14.0))
+    assert shop.kind == "missing" and shop.title == "To complete today's look"
+    assert shop.products[0].id == mac.id
+
+
+def test_cold_and_no_outer_layer_gets_a_warm_one_that_suits_the_look(db, make_user):
+    user = make_user()
+    make_catalog(db)
+    _full_wardrobe(db, user)
+    _todays_look(
+        db, user, ("tops", "navy", "smart_casual"), ("bottoms", "black", "smart_casual")
+    )
+    shop = _picks(db, user, _weather("cloudy", 4.0))
+    assert shop.kind == "missing"
+    first = shop.products[0]
+    # The catalog's warm outer layers: a smart-casual camel coat and a casual
+    # black jacket — the look is smart casual.
+    assert first.role == "outerwear" and first.formality == "smart_casual"
+    assert first.warmth in ("mid", "heavy")
+
+
+def test_a_look_with_an_outer_layer_gets_ones_that_pair_better(db, make_user):
+    user = make_user()
+    make_catalog(db)
+    _full_wardrobe(db, user)
+    _todays_look(
+        db,
+        user,
+        ("tops", "navy", "smart_casual"),
+        ("bottoms", "black", "smart_casual"),
+        ("outerwear", "grey", "casual"),
+    )
+    shop = _picks(db, user, _weather("cloudy", 4.0))
+    assert shop.kind == "pairs" and shop.title == "Pairs with today's look"
+    pairs = [p for p in shop.products if p.role == "outerwear"]
+    assert pairs and all(p.formality == "smart_casual" for p in pairs)
+
+
+def test_no_outer_layer_upgrades_on_a_hot_day(db, make_user):
+    user = make_user()
+    make_catalog(db)
+    _full_wardrobe(db, user)
+    _todays_look(
+        db,
+        user,
+        ("tops", "navy", "smart_casual"),
+        ("bottoms", "black", "smart_casual"),
+        ("outerwear", "grey", "smart_casual"),
+    )
+    assert _picks(db, user, _weather("clear", 30.0)).kind != "pairs"
+
+
+def test_mild_weather_and_no_outer_layer_is_not_missing(db, make_user):
+    user = make_user()
+    make_catalog(db)
+    _full_wardrobe(db, user)
+    _todays_look(db, user, ("tops", "white", "casual"), ("bottoms", "blue", "casual"))
+    assert _picks(db, user).kind != "missing"
+
+
+@pytest.mark.parametrize(
+    ("look", "colour", "fit"),
+    [
+        ({"navy", "black"}, "camel", 2),  # a neutral goes with anything
+        ({"navy", "pink"}, "baby pink", 2),  # echoes the look's accent
+        ({"navy", "black"}, "red", 1),  # one accent on an all-neutral look
+        ({"navy", "pink"}, "green", 0),  # a second accent clashes
+        ({"navy"}, None, 1),  # unknown
+    ],
+)
+def test_colour_fit(look, colour, fit):
+    shape = today_shop_service._Look(roles=frozenset(), formality=None, colours=frozenset(look))
+    assert shape.colour_fit(Product(color_name=colour)) == fit
+
+
 def test_a_full_wardrobe_gets_weather_pieces(db, make_user):
     user = make_user()
     rows = make_catalog(db)
@@ -130,7 +226,9 @@ def test_route_returns_the_picks_and_why(authed_client, db):
     r = authed_client.get("/api/v1/today/shop")
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["kind"] in ("missing", "gap", "picks", "occasion", "rain", "sun", "cold", "heat")
+    assert body["kind"] in (
+        "missing", "pairs", "gap", "picks", "occasion", "rain", "sun", "cold", "heat"
+    )
     assert body["title"]
     assert 1 <= len(body["products"]) <= 3
     assert {"id", "name", "image_url", "product_url", "price_cents"} <= body["products"][0].keys()

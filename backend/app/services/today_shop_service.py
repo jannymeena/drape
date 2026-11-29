@@ -5,18 +5,27 @@ In order, until three are picked:
 
 1. **The look** (starter mode): the pieces of today's starter outfit — the
    outfit is the thing to shop.
-2. **Missing** (own wardrobe): what today's plan couldn't be styled
-   without (`missing_roles`, e.g. a top for a formal event); when today's
-   looks are fine, the wardrobe's category gaps (`shop_service.gap_analysis`,
-   e.g. 0 of 3 shoes). One product per missing role or category in turn.
-3. **Related**: products for today's weather (`weather_needs`: rain → rain
+2. **Missing** (own wardrobe): what today's look lacks —
+   - the roles today's plan couldn't be styled without (`missing_roles`,
+     e.g. a top for a formal event), or
+   - what today's weather calls for that the generated look doesn't have:
+     rain or cold and no outer layer → a rain-ready / warm outer layer.
+3. **Pairs** (own wardrobe, look has an outer layer, not a hot day): outer
+   layers that suit the look better — the look's formality, colours that go
+   with its pieces, warm enough for the cold, rain-ready for the rain.
+4. **Gaps** (own wardrobe): the wardrobe's category gaps
+   (`shop_service.gap_analysis`, e.g. 0 of 3 shoes). One product per
+   category in turn.
+5. **Related**: products for today's weather (`weather_needs`: rain → rain
    wear, sun → caps and hats, cold → coats, beanies, scarves, heat → light
    pieces); with no particular weather, accessories for today's occasion;
    else anything.
 
-Within a group, products that suit today's occasion and weather come
-first, and ties are broken by a per-user, per-day shuffle, so the row
-changes day to day but not between opens.
+"Today's look" is the first look shown. Picks for it rank by how well they
+go with it (formality, then colour — neutrals and the look's own colours go
+with anything; a second accent colour doesn't), then occasion and weather;
+everywhere else by occasion and weather. Ties are broken by a per-user,
+per-day shuffle, so the row changes day to day but not between opens.
 
 `kind` says which rule picked the first product; the client shows the
 matching heading.
@@ -24,6 +33,7 @@ matching heading.
 from __future__ import annotations
 
 import hashlib
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from typing import Iterable, Optional, Protocol
@@ -33,7 +43,7 @@ from sqlalchemy.orm import Session
 
 from app.core.localtime import user_today
 from app.db.models import Product, User
-from app.schemas.outfit import payload_to_outfit_items
+from app.schemas.outfit import OutfitItem, payload_to_outfit_items
 from app.services import catalog_service, outfit_service, shop_service
 
 MAX_PICKS = 3
@@ -46,6 +56,7 @@ _SUN_AT_OR_ABOVE = 16.0
 _TITLES = {
     "look": "Shop today's look",
     "missing": "To complete today's look",
+    "pairs": "Pairs with today's look",
     "gap": "Missing from your wardrobe",
     "rain": "For today's rain",
     "sun": "For the sun today",
@@ -83,9 +94,77 @@ def weather_needs(weather: Optional[_Weather]) -> list[str]:
 
 @dataclass(frozen=True)
 class TodayShop:
-    kind: str  # look | missing | gap | rain | sun | cold | heat | occasion | picks
+    kind: str  # look | missing | pairs | gap | rain | sun | cold | heat | occasion | picks
     title: str
     products: list[Product]
+
+
+# ---------------------------------------------------------------------------
+# How well a product goes with today's look
+# ---------------------------------------------------------------------------
+
+# Colour families, matched as substrings of a colour name ("baby pink" →
+# pink, "grey marl" → grey). Neutrals go with anything.
+_NEUTRALS = (
+    "black", "white", "grey", "charcoal", "navy", "cream", "ivory", "beige",
+    "stone", "taupe", "khaki", "camel", "brown", "chocolate", "mocha", "tan",
+    "denim", "stonewash", "slate", "silver", "ecru", "oatmeal", "sand", "nude",
+)
+_ACCENTS = (
+    "pink", "red", "burgundy", "wine", "plum", "purple", "lilac", "blue",
+    "green", "forest", "olive", "sage", "yellow", "mustard", "orange", "rust",
+    "gold", "leopard", "camo",
+)
+_FORMALITY_RANK = {"casual": 0, "smart_casual": 1, "formal": 2}
+_WARM_ENOUGH = ("mid", "heavy")
+
+
+def _colour_family(colour: Optional[str]) -> Optional[str]:
+    name = (colour or "").lower().replace("gray", "grey")
+    if not name:
+        return None
+    for family in _NEUTRALS + _ACCENTS:
+        if family in name:
+            return family
+    return name
+
+
+@dataclass(frozen=True)
+class _Look:
+    """Today's first look, as what a pick has to go with."""
+
+    roles: frozenset[str]
+    formality: Optional[str]  # the look's most common formality
+    colours: frozenset[str]  # colour families of its pieces
+
+    @classmethod
+    def of(cls, items: list[OutfitItem]) -> "_Look":
+        formalities = Counter(i.formality for i in items if i.formality in _FORMALITY_RANK)
+        return cls(
+            roles=frozenset(
+                catalog_service.ROLE_BY_CATEGORY.get(i.category, i.category) for i in items
+            ),
+            formality=formalities.most_common(1)[0][0] if formalities else None,
+            colours=frozenset(
+                f for f in (_colour_family(i.color_name) for i in items) if f is not None
+            ),
+        )
+
+    def formality_fit(self, product: Product) -> int:
+        """2 same formality, 1 one step off (or unknown), 0 two steps off."""
+        if self.formality is None or product.formality not in _FORMALITY_RANK:
+            return 1
+        return 2 - abs(_FORMALITY_RANK[self.formality] - _FORMALITY_RANK[product.formality])
+
+    def colour_fit(self, product: Product) -> int:
+        """2 a neutral or one of the look's colours, 1 an accent on an
+        all-neutral look (or unknown), 0 a second accent."""
+        family = _colour_family(product.color_name)
+        if family is None:
+            return 1
+        if family in _NEUTRALS or family in self.colours:
+            return 2
+        return 0 if self.colours - set(_NEUTRALS) else 1
 
 
 def _daily_order(user: User, day: date, product: Product) -> str:
@@ -150,19 +229,39 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
                     taken.add(p.id)
         kind = "look" if picks else None
     else:
-        # 2. Own wardrobe: what today's look needs, else the wardrobe's gaps.
+        look = (
+            _Look.of(payload_to_outfit_items(state.outfits[0].items))
+            if state.outfits
+            else None
+        )
+
+        def for_look(products: Iterable[Product]) -> list[Product]:
+            return _for_look(
+                products, look=look, user=user, day=day, occasion=occasion, needs=needs
+            )
+
         groups: list[list[Product]] = []
         if not state.wardrobe_ready and state.missing_roles:
+            # 2a. Today's plan couldn't be styled without these.
             kind = "missing"
             groups = [ranked(p for p in pool if p.role == role) for role in state.missing_roles]
+        elif look is not None and (weather_groups := _weather_gaps(pool, look, needs)):
+            # 2b. The look lacks what today's weather calls for.
+            kind = "missing"
+            groups = [for_look(g) for g in weather_groups]
+        elif look is not None and (better := _better_outer_layers(pool, look, needs)):
+            # 3. Outer layers that suit the look better.
+            kind = "pairs"
+            groups = [for_look(better)]
         elif gaps := shop_service.gap_analysis(db, user=user):
+            # 4. The wardrobe's category gaps.
             kind = "gap"
             groups = [ranked(p for p in pool if p.category == g["category"]) for g in gaps]
         picks = _round_robin(groups, taken=taken, limit=MAX_PICKS)
         if not picks:
             kind = None
 
-    # 3. Related: today's weather, else the occasion's accessories, else anything.
+    # 5. Related: today's weather, else the occasion's accessories, else anything.
     if len(picks) < MAX_PICKS:
         related_kind, related = _related(pool, needs=needs, occasion=occasion)
         more = [p for p in ranked(related) if p.id not in taken][: MAX_PICKS - len(picks)]
@@ -187,3 +286,62 @@ def _related(
         if accessories:
             return "occasion", accessories
     return "picks", list(pool)
+
+
+def _weather_gaps(pool: list[Product], look: _Look, needs: list[str]) -> list[list[Product]]:
+    """What today's weather calls for that the look doesn't have: an outer
+    layer that's rain-ready (rain) or warm enough (cold)."""
+    if "outerwear" in look.roles:
+        return []
+    groups: list[list[Product]] = []
+    if "rain" in needs:
+        rain_ready = [p for p in pool if "rain" in (p.weather or [])]
+        if rain_ready:
+            groups.append(rain_ready)
+    if "cold" in needs:
+        warm = [p for p in pool if p.role == "outerwear" and p.warmth in _WARM_ENOUGH]
+        if warm:
+            groups.append(warm)
+    return groups
+
+
+def _better_outer_layers(pool: list[Product], look: _Look, needs: list[str]) -> list[Product]:
+    """Outer layers that suit a look that already has one: its formality,
+    colours that go with it, warm enough for the cold, rain-ready for the
+    rain. None on a hot day."""
+    if "outerwear" not in look.roles or "heat" in needs:
+        return []
+    return [
+        p
+        for p in pool
+        if p.role == "outerwear"
+        and look.formality_fit(p) == 2
+        and look.colour_fit(p) == 2
+        and ("cold" not in needs or p.warmth in _WARM_ENOUGH)
+        and ("rain" not in needs or "rain" in (p.weather or []))
+    ]
+
+
+def _for_look(
+    products: Iterable[Product],
+    *,
+    look: Optional[_Look],
+    user: User,
+    day: date,
+    occasion: Optional[str],
+    needs: list[str],
+) -> list[Product]:
+    """Best with today's look first: formality, then colour, then the
+    occasion and weather; then the day's shuffle."""
+
+    def score(p: Product) -> tuple[int, int, int]:
+        fits_occasion = occasion is not None and occasion in (p.occasions or [])
+        tags = 2 * fits_occasion + len(set(p.weather or []) & set(needs))
+        if look is None:
+            return (0, 0, tags)
+        return (look.formality_fit(p), look.colour_fit(p), tags)
+
+    return sorted(
+        products,
+        key=lambda p: (tuple(-x for x in score(p)), _daily_order(user, day, p)),
+    )

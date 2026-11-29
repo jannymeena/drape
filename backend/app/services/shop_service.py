@@ -508,10 +508,14 @@ _COMBINES_WITH: dict[str, tuple[str, ...]] = {
 def gap_analysis(db: Session, *, user: User) -> list[dict]:
     """Missing-category recommendations, biggest gap first. Each gap carries an
     outfit-unlock estimate: one new item combines with what the user already
-    owns in its complementary categories."""
+    owns in its complementary categories. Only the user's own pieces count —
+    starter-wardrobe items are stand-ins, not what they own."""
     counts: dict[str, int] = {}
     for item in db.scalars(
-        select(WardrobeItem).where(WardrobeItem.user_id == user.id)
+        select(WardrobeItem).where(
+            WardrobeItem.user_id == user.id,
+            WardrobeItem.is_starter_wardrobe.is_(False),
+        )
     ).all():
         counts[item.category] = counts.get(item.category, 0) + 1
 
