@@ -19,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import BillingRecord, PaymentMethod, Subscription, User
+from app.services import store_billing_service
 from app.services.providers.payment.base import PaymentProvider, PaymentProviderError
 
 _log = structlog.get_logger("billing")
@@ -80,7 +81,8 @@ def _expire_if_due(db: Session, *, user: User, sub: Subscription) -> Subscriptio
         and sub.current_period_end <= _now()
     ):
         sub.status = "canceled"
-        user.subscription_tier = "free"
+        # Free unless an App Store / Google Play subscription is still live.
+        store_billing_service.sync_tier(db, user=user)
         db.commit()
         db.refresh(sub)
         _log.info("billing.expired", user_id=str(user.id))
@@ -398,7 +400,7 @@ def apply_stripe_event(db: Session, *, event: dict) -> str:
             return "unknown_subscription"
         user = db.get(User, sub.user_id)
         sub.status = "canceled"
-        user.subscription_tier = "free"
+        store_billing_service.sync_tier(db, user=user)
         db.commit()
         _log.info("billing.webhook.subscription_deleted", user_id=str(user.id))
         return "canceled"

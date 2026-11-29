@@ -14,6 +14,8 @@ from app.api.routes import (
     health,
     outfits,
     profile,
+    referrals,
+    iap,
     settings as settings_routes,
     starter_wardrobe,
     support,
@@ -122,6 +124,8 @@ app.include_router(health.router, prefix=settings.api_v1_prefix)
 app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(users.router, prefix=settings.api_v1_prefix)
 app.include_router(profile.router, prefix=settings.api_v1_prefix)
+app.include_router(referrals.router, prefix=settings.api_v1_prefix)
+app.include_router(iap.router, prefix=settings.api_v1_prefix)
 app.include_router(wardrobe.router, prefix=settings.api_v1_prefix)
 app.include_router(starter_wardrobe.router, prefix=settings.api_v1_prefix)
 app.include_router(today.router, prefix=settings.api_v1_prefix)

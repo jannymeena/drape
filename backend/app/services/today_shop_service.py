@@ -211,7 +211,9 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
     occasion = state.styling.occasion if state.styling else None
     needs = weather_needs(weather)
     day = user_today(user)
-    pool = catalog_service.tagged_products(db, user=user)
+    # Recommendations keep to the user's budget when they asked; the starter
+    # look's own pieces (below) don't — they are the outfit.
+    pool = catalog_service.within_budget(user, catalog_service.tagged_products(db, user=user))
 
     def ranked(products: Iterable[Product]) -> list[Product]:
         return _ranked(products, user=user, day=day, occasion=occasion, needs=needs)

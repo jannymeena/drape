@@ -27,8 +27,10 @@ from app.schemas.wardrobe import (
 )
 from app.services import (
     cutout_service,
+    entitlement_service,
     image_job_service,
     item_occasion_service,
+    referral_service,
     starter_wardrobe_service,
 )
 from app.services.providers.garment_image.base import (
@@ -148,7 +150,7 @@ def _real_item_count(db: Session, *, user_id: UUID) -> int:
 def _enforce_free_item_limit(db: Session, *, user: User) -> None:
     """Free tier caps real wardrobe items at FREE_TIER_REAL_ITEM_LIMIT. Starter
     items don't count — they exist whether the user invited them or not."""
-    if (user.subscription_tier or "free") == "pro":
+    if entitlement_service.is_pro(user):
         return
     real = _real_item_count(db, user_id=user.id)
     if real >= FREE_TIER_REAL_ITEM_LIMIT:
@@ -176,6 +178,7 @@ def create_item(
     db.add(item)
     db.flush()
     starter_wardrobe_service.recompute_transition(db, user=user)
+    referral_service.on_wardrobe_change(db, user=user)
     db.commit()
     db.refresh(item)
     _log.info(

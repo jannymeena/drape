@@ -13,6 +13,7 @@ service advances `users.onboarding_last_step`.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -236,6 +237,20 @@ class SaveProgressRequest(BaseModel):
     last_completed_step: OnboardingStep | LegacyOnboardingStep
 
 
+# Profile → "Brands and budget": what the user usually spends per item.
+BudgetBand = Literal["under_50", "50_150", "150_400", "400_plus"]
+
+
+class Sizes(BaseModel):
+    """Profile → "Sizes": the labels the user shops in (free text, e.g. "S",
+    "28", "8.5") — none required."""
+
+    tops: str | None = Field(default=None, max_length=12)
+    bottoms: str | None = Field(default=None, max_length=12)
+    dresses: str | None = Field(default=None, max_length=12)
+    shoes: str | None = Field(default=None, max_length=12)
+
+
 class StyleProfileResponse(BaseModel):
     """The step 2-7 answers, as stored in `users.style_profile`. Every field is
     optional because the blob fills in one step at a time."""
@@ -258,6 +273,82 @@ class StyleProfileResponse(BaseModel):
     accessories: Accessories | None = None
     brand_tier: BrandTier | None = None
     three_month_feelings: list[ThreeMonthFeeling] | None = None
+    # Profile-only (not asked in onboarding).
+    sizes: Sizes | None = None
+    budget_band: BudgetBand | None = None
+    budget_filter: bool | None = None
+
+
+# Answers that shape outfits and stylist advice — changing one restyles
+# today's looks. Sizes and budget only touch shopping.
+STYLING_FIELDS = frozenset(
+    {
+        "shopping_style", "age_range", "body_shape", "fit_tops", "fit_bottoms",
+        "style_aesthetics", "micro_aesthetics", "skin_shade", "undertone",
+        "color_palettes", "avoid_colors", "occupations", "occupation_other",
+        "dress_code", "day_formality", "impression_goal", "accessories",
+        "style_goals", "three_month_feelings", "personalize",
+    }
+)
+
+
+class StyleProfileUpdate(BaseModel):
+    """Profile edit sheets: any subset of the answers, one sheet at a time.
+    Same vocabularies as the Style Blueprint steps; only the fields sent are
+    written (`exclude_unset`), and null clears a skippable answer."""
+
+    shopping_style: ShoppingStyle | None = None
+    age_range: AgeRange | None = None
+    body_shape: BodyShape | None = None
+    fit_tops: TopsFit | None = None
+    fit_bottoms: BottomsFit | None = None
+    style_aesthetics: list[StyleAesthetic] | None = Field(default=None, min_length=1, max_length=8)
+    micro_aesthetics: list[MicroAesthetic] | None = Field(default=None, max_length=6)
+    skin_shade: int | None = Field(default=None, ge=1, le=10)
+    undertone: Undertone | None = None
+    color_palettes: list[ColorPalette] | None = Field(default=None, min_length=1, max_length=6)
+    avoid_colors: list[AvoidColor] | None = Field(default=None, max_length=12)
+    occupations: list[Occupation] | None = Field(default=None, min_length=1, max_length=2)
+    occupation_other: str | None = Field(default=None, max_length=40)
+    dress_code: DressCode | None = None
+    day_formality: DayFormality | None = None
+    impression_goal: ImpressionGoal | None = None
+    shopping_feelings: list[ShoppingFeeling] | None = Field(default=None, min_length=1, max_length=3)
+    accessories: Accessories | None = None
+    brand_tier: BrandTier | None = None
+    style_goals: list[StyleGoal] | None = Field(default=None, min_length=1, max_length=10)
+    three_month_feelings: list[ThreeMonthFeeling] | None = Field(default=None, min_length=1, max_length=4)
+    sizes: Sizes | None = None
+    budget_band: BudgetBand | None = None
+    budget_filter: bool | None = None
+    personalize: bool | None = None
+
+    @model_validator(mode="after")
+    def _consistent_work(self) -> "StyleProfileUpdate":
+        if self.occupations is None:
+            return self
+        if "not_working" in self.occupations and len(self.occupations) > 1:
+            raise ValueError("not_working can't be combined with an occupation")
+        if "other" in self.occupations and not (self.occupation_other or "").strip():
+            raise ValueError("occupation_other is required with other")
+        if "not_working" in self.occupations:
+            self.dress_code = None
+        return self
+
+
+class StyleProfileView(BaseModel):
+    """Everything the profile hub's About You / Your Style rows show, and
+    when each answer last changed ("Last changed Oct 12")."""
+
+    shopping_style: ShoppingStyle | None = None
+    age_range: AgeRange | None = None
+    style_goals: list[StyleGoal] | None = None
+    personalize: bool = True
+    style_profile: StyleProfileResponse = StyleProfileResponse()
+    changed_at: dict[str, datetime] = Field(default_factory=dict)
+    # True when the change restyled today's looks ("Refreshing your outfit
+    # ideas…"); only set on PATCH.
+    restyled: bool = False
 
 
 class OnboardingStatusResponse(BaseModel):

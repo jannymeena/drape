@@ -112,6 +112,19 @@ def update(
     return result
 
 
+def delete_for_user(db: Session, *, user: User) -> bool:
+    """Privacy and Data → "Delete my measurements": the encrypted row goes;
+    fit suggestions fall back to sizes and the style profile. Returns
+    whether there was anything to delete."""
+    row = _row(db, user)
+    if row is None:
+        return False
+    db.delete(row)
+    db.commit()
+    _log.info("measurements.deleted", user_id=str(user.id))
+    return True
+
+
 def _row(db: Session, user: User) -> UserMeasurements | None:
     return db.scalar(
         select(UserMeasurements).where(UserMeasurements.user_id == user.id)

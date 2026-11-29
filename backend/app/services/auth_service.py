@@ -18,6 +18,7 @@ from app.core.security import (
 from app.db.models import AuthMethod, PasswordResetToken, RefreshToken, User
 from app.schemas.auth import AuthResponse
 from app.schemas.user import Role
+from app.services import referral_service
 from app.services.profile_service import next_step as onboarding_next_step
 from app.services.providers.email.base import EmailProvider
 from app.services.providers.hash.base import PasswordHasher
@@ -78,6 +79,7 @@ def signup_email(
     display_name: str,
     agreed_to_terms: bool,
     agreed_to_privacy: bool,
+    referral_code: str | None = None,
 ) -> AuthResponse:
     if not agreed_to_terms or not agreed_to_privacy:
         raise AuthError("consent_required", "Must agree to terms and privacy policy")
@@ -98,6 +100,8 @@ def signup_email(
     except IntegrityError:
         db.rollback()
         raise AuthError("email_already_exists", "Email already registered")
+    if referral_service.claim(db, user=user, code=referral_code):
+        db.commit()
     db.refresh(user)
     _log.info("auth.signup.email", user_id=str(user.id), email_fp=_email_fp(email))
     return _build_response(db, user)
@@ -111,10 +115,15 @@ async def signup_oauth(
     id_token: str,
     agreed_to_terms: bool,
     agreed_to_privacy: bool,
+    referral_code: str | None = None,
 ) -> AuthResponse:
     if not agreed_to_terms or not agreed_to_privacy:
         raise AuthError("consent_required", "Must agree to terms and privacy policy")
     user = await _upsert_oauth_user(db, verifier=verifier, provider=provider, id_token=id_token)
+    # Only a brand-new account takes a referral (an OAuth "signup" can land
+    # on an existing one).
+    if not user.onboarding_completed and referral_service.claim(db, user=user, code=referral_code):
+        db.commit()
     _log.info("auth.signup.oauth", user_id=str(user.id), provider=provider)
     return _build_response(db, user)
 

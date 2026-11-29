@@ -60,7 +60,7 @@ from uuid import UUID
 
 import structlog
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.localtime import as_user_day, user_day_start_utc, user_today
@@ -854,15 +854,21 @@ _REPEAT_NOTE = (
 def _wearer(db: Session, *, user: User) -> dict:
     """Who the outfits are for — the onboarding answers (shopping style, age
     range, style goals and profile), body analysis, the consent-gated fit
-    summary — and the week's trend brief, as `_stylist_reply` arguments."""
+    summary — and the week's trend brief, as `_stylist_reply` arguments.
+    With personalization off, only the shopping style."""
+    # Privacy → "Personalize with my style profile" off: general
+    # suggestions — only who they shop for (to pick the right clothes).
+    personal = user.personalize
     return {
-        "style_goals": user.style_goals,
-        "body_analysis": user.profile.body_analysis if user.profile else None,
+        "style_goals": user.style_goals if personal else None,
+        "body_analysis": (user.profile.body_analysis if user.profile else None)
+        if personal
+        else None,
         # Consent-gated (§5.5.1): None unless use_measurements_for_fit.
-        "fit": measurements_service.fit_profile_for_user(db, user=user),
+        "fit": measurements_service.fit_profile_for_user(db, user=user) if personal else None,
         "shopping_style": user.shopping_style,
-        "age_range": user.age_range,
-        "style_profile": user.style_profile,
+        "age_range": user.age_range if personal else None,
+        "style_profile": user.style_profile if personal else None,
         "trends": trend_service.prompt_block(
             trend_service.briefs_for(db, shopping_style=user.shopping_style)
         ),
@@ -980,6 +986,29 @@ def todays_outfits(db: Session, *, user: User) -> list[Outfit]:
         return []
     mode = wardrobe_mode(db, user=user)
     return _shown(_plan_outfits(db, user=user, styling=styling, mode=mode), mode)
+
+
+def restyle_today(db: Session, *, user: User) -> bool:
+    """Ask for today's looks again — the style profile they were made from
+    changed. Today's shown outfits leave their slots (kept in history) and
+    the day's styling runs go, so Today restyles on its next load. Not once
+    the user has logged one of today's outfits as worn: what they wore
+    stays. Returns whether anything was reset; the caller commits."""
+    outfits = _today_outfits(db, user=user)
+    if any(o.is_logged for o in outfits):
+        return False
+    reset = False
+    for o in outfits:
+        if o.slot is not None:
+            o.slot = None
+            reset = True
+    runs = db.execute(
+        delete(DayStylingRun).where(
+            DayStylingRun.user_id == user.id,
+            DayStylingRun.plan_date == user_today(user, now_utc=_now()),
+        )
+    )
+    return reset or bool(runs.rowcount)
 
 
 def _last_run(

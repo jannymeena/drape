@@ -31,6 +31,34 @@ _WEATHERKIT_PEM = (
 )
 
 
+def _self_signed_pem() -> str:
+    """A stand-in for Apple Root CA - G3 (the store provider parses it)."""
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Test Root")])
+    now = datetime.now(timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(1)
+        .not_valid_before(now)
+        .not_valid_after(now + timedelta(days=1))
+        .sign(key, hashes.SHA256())
+    )
+    return cert.public_bytes(serialization.Encoding.PEM).decode()
+
+
+_APPLE_ROOT_PEM = _self_signed_pem()
+
+
 def _tbd_settings(**overrides) -> Settings:
     """A fully-provisioned tbd Settings; tests knock out the piece under test.
 
@@ -56,6 +84,11 @@ def _tbd_settings(**overrides) -> Settings:
         stripe_webhook_secret="whsec_x",
         stripe_price_id_pro_monthly="price_m",
         stripe_price_id_pro_yearly="price_y",
+        apple_bundle_id="style.zoura.app",
+        apple_root_ca_g3_pem=_APPLE_ROOT_PEM,
+        google_play_package="style.zoura.app",
+        google_play_service_account_json='{"client_email": "e@p.iam", "private_key": "x"}',
+        google_rtdn_token="rtdn",
         fcm_credentials_json=(
             '{"project_id": "p", "client_email": "e@p.iam", '
             '"private_key": "pem", "token_uri": "https://t"}'
@@ -297,3 +330,23 @@ def test_dev_keeps_log_push_regardless_of_flags():
         disabled_features="push",
     )
     assert type(Providers._build_push(s)).__name__ == "LogPushProvider"
+
+
+def test_iap_disabled_boots_without_store_keys_and_wires_none():
+    s = _tbd_settings(
+        disabled_features="iap",
+        apple_bundle_id=None,
+        apple_root_ca_g3_pem=None,
+        google_play_package=None,
+        google_play_service_account_json=None,
+        google_rtdn_token=None,
+    )
+    assert Providers._build_store_billing(s) is None
+
+
+def test_iap_enabled_needs_its_keys_and_wires_the_stores():
+    with pytest.raises(ValidationError, match="APPLE_ROOT_CA_G3_PEM"):
+        _tbd_settings(apple_root_ca_g3_pem=None)
+    from app.services.providers.store.real import StoreKitPlayProvider
+
+    assert isinstance(Providers._build_store_billing(_tbd_settings()), StoreKitPlayProvider)

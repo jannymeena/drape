@@ -111,6 +111,35 @@ class User(Base, TimestampMixin):
     subscription_tier: Mapped[str] = mapped_column(
         String(20), nullable=False, default="free", server_default="free"
     )
+    # Privacy and Data → "Personalize with my style profile". Off ⇒ outfits
+    # and the stylist get general suggestions (no style answers, wardrobe
+    # profile or measurements in the prompt).
+    personalize: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+    # Pro granted outside the stores (Invite & Earn: a month per 10 activated
+    # friends). Entitlement = an active store/Stripe subscription OR a grant
+    # still running.
+    pro_granted_until: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Invite & Earn. `referral_code` is this user's own code (minted on first
+    # read); `referred_by_id` who invited them; `referral_activated_at` when
+    # they became an "activated" friend (5 own wardrobe items);
+    # `referral_rewards_granted` how many months this user has been granted
+    # for their own invites (one per 10 activations).
+    referral_code: Mapped[Optional[str]] = mapped_column(
+        String(16), nullable=True, unique=True, index=True
+    )
+    referred_by_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    referral_activated_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    referral_rewards_granted: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
 
     profile: Mapped[Optional["Profile"]] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
@@ -179,6 +208,13 @@ class UserSettings(Base, TimestampMixin):
     # Appearance + units
     theme: Mapped[str] = mapped_column(String(10), nullable=False, default="light", server_default="light")
     unit_system: Mapped[str] = mapped_column(String(10), nullable=False, default="metric", server_default="metric")
+    # Preferences (profile hub): ISO currency for prices, UI language
+    # (English only for now), when the daily outfit reminder fires (local
+    # HH:MM), and weather-alert pushes. "Deal drops" is `shopping_suggestions`.
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="CAD", server_default="CAD")
+    language: Mapped[str] = mapped_column(String(5), nullable=False, default="en", server_default="en")
+    outfit_reminder_time: Mapped[str] = mapped_column(String(5), nullable=False, default="07:30", server_default="07:30")
+    weather_alerts: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
 
     # Flexible style-preferences blob (archetypes, boldness, etc.).
     style_preferences: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
@@ -665,6 +701,29 @@ class UserMeasurements(Base, TimestampMixin):
     # when users.use_measurements_for_fit consents. Recomputed on submit;
     # deleted with the row on DELETE /account (cascade).
     fit_profile: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+
+
+class StoreSubscription(Base, TimestampMixin):
+    """A Pro subscription bought through the App Store or Google Play, as last
+    verified with the store. One row per store subscription (Apple
+    `original_transaction_id` / Google purchase token); store notifications
+    and restores update it in place."""
+
+    __tablename__ = "store_subscriptions"
+    __table_args__ = (UniqueConstraint("platform", "store_id", name="uq_store_subscription"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    platform: Mapped[str] = mapped_column(String(10), nullable=False)  # apple | google
+    store_id: Mapped[str] = mapped_column(String(512), nullable=False)
+    product_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)  # active | grace | expired | revoked
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    auto_renew: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
+    in_trial: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    environment: Mapped[str] = mapped_column(String(20), nullable=False, default="production")
 
 
 class UserStarterWardrobe(Base):

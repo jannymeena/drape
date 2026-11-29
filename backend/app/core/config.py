@@ -9,7 +9,7 @@ _DEV_JWT_SECRET = "dev-only-do-not-use-in-tbd-or-prd-min-32-bytes"
 
 # Feature names DISABLED_FEATURES may reference. Grow this set as more
 # switchable features land.
-_KNOWN_FEATURES = {"apple_login", "google_login", "billing", "push", "affiliate"}
+_KNOWN_FEATURES = {"apple_login", "google_login", "billing", "push", "affiliate", "iap"}
 
 
 class Settings(BaseSettings):
@@ -59,6 +59,18 @@ class Settings(BaseSettings):
     ses_region: str | None = None
     ses_from_address: str | None = None
     password_reset_url_template: str = "zoura://zoura.style/auth/reset-password?token={token}"
+    # Invite & Earn share link; `{code}` is the inviter's referral code.
+    invite_url_template: str = "https://zoura.style/join/{code}"
+    # In-app purchases (App Store + Google Play) — required outside dev unless
+    # `iap` is disabled. APPLE_ROOT_CA_G3_PEM is Apple Root CA - G3 (PEM text,
+    # from apple.com/certificateauthority); GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+    # the service account's key JSON; GOOGLE_RTDN_TOKEN the shared secret in
+    # the Pub/Sub push URL.
+    apple_bundle_id: str | None = None
+    apple_root_ca_g3_pem: str | None = None
+    google_play_package: str | None = None
+    google_play_service_account_json: str | None = None
+    google_rtdn_token: str | None = None
     # Stripe (11c) — required outside dev unless `billing` is disabled.
     stripe_api_key: str | None = None
     stripe_webhook_secret: str | None = None  # whsec_... for /billing/webhook/stripe
@@ -238,6 +250,12 @@ class Settings(BaseSettings):
                 required["STRIPE_PRICE_ID_PRO_YEARLY"] = self.stripe_price_id_pro_yearly
             if self.feature_enabled("push"):
                 required["FCM_CREDENTIALS_JSON"] = self.fcm_credentials_json
+            if self.feature_enabled("iap"):
+                required["APPLE_BUNDLE_ID"] = self.apple_bundle_id
+                required["APPLE_ROOT_CA_G3_PEM"] = self.apple_root_ca_g3_pem
+                required["GOOGLE_PLAY_PACKAGE"] = self.google_play_package
+                required["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"] = self.google_play_service_account_json
+                required["GOOGLE_RTDN_TOKEN"] = self.google_rtdn_token
             if self.feature_enabled("affiliate"):
                 required["AWIN_PUBLISHER_ID"] = self.awin_publisher_id
                 required["AWIN_FEED_API_KEY"] = self.awin_feed_api_key

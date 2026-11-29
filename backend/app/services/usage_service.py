@@ -37,6 +37,7 @@ from app.schemas.usage import (
     UsageCounters,
     UsageResource,
 )
+from app.services import entitlement_service
 
 _log = structlog.get_logger("usage")
 
@@ -109,7 +110,7 @@ def _week_window_local(now_utc: datetime, tz: ZoneInfo) -> tuple[date, datetime,
 
 
 def _is_pro(user: User) -> bool:
-    return (user.subscription_tier or "free") == "pro"
+    return entitlement_service.is_pro(user)
 
 
 def _tier(user: User) -> SubscriptionTier:

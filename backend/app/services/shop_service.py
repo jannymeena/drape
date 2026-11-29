@@ -90,6 +90,7 @@ def get_feed(db: Session, *, user: User) -> tuple[list[Product], bool]:
             )
         ).all()
     )
+    products = catalog_service.within_budget(user, products)
     counts: dict[str, int] = {}
     for item in db.scalars(
         select(WardrobeItem).where(WardrobeItem.user_id == user.id)
@@ -182,7 +183,7 @@ def _shop_vocabulary(products: list[Product]) -> str:
 
 
 def _catalog_for(db: Session, *, user: User) -> list[Product]:
-    return list(
+    return catalog_service.within_budget(user, list(
         db.scalars(
             select(Product).where(
                 Product.is_active.is_(True),
@@ -192,7 +193,7 @@ def _catalog_for(db: Session, *, user: User) -> list[Product]:
                 ),
             )
         ).all()
-    )
+    ))
 
 
 def _advisor_system(db: Session, *, user: User, catalog: list[Product]) -> str:
@@ -201,13 +202,15 @@ def _advisor_system(db: Session, *, user: User, catalog: list[Product]) -> str:
     trends = trend_service.prompt_block(
         trend_service.briefs_for(db, shopping_style=user.shopping_style)
     )
+    # Personalization off: general advice — only who they shop for.
+    personal = user.personalize
     about = stylist_prompt.about_the_user(
         shopping_style=user.shopping_style,
-        age_range=user.age_range,
-        style_goals=user.style_goals,
-        style_profile=user.style_profile,
-        body_analysis=user.profile.body_analysis if user.profile else None,
-        fit=measurements_service.fit_profile_for_user(db, user=user),
+        age_range=user.age_range if personal else None,
+        style_goals=user.style_goals if personal else None,
+        style_profile=user.style_profile if personal else None,
+        body_analysis=(user.profile.body_analysis if user.profile else None) if personal else None,
+        fit=measurements_service.fit_profile_for_user(db, user=user) if personal else None,
     )
 
     owned = db.scalars(

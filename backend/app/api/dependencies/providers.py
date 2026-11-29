@@ -9,6 +9,7 @@ from app.services.providers.image.base import ImageStorageProvider
 from app.services.providers.oauth.base import OAuthVerifier
 from app.services.providers.affiliate.base import AffiliateProvider
 from app.services.providers.payment.base import PaymentProvider
+from app.services.providers.store.base import StoreBillingProvider
 from app.services.providers.push.base import PushProvider
 from app.services.providers.weather.base import WeatherProvider
 
@@ -51,6 +52,10 @@ def get_weather_provider() -> WeatherProvider:
 
 def get_payment_provider() -> PaymentProvider | None:
     return providers.payment
+
+
+def get_store_billing_provider() -> StoreBillingProvider | None:
+    return providers.store_billing
 
 
 def get_push_provider() -> PushProvider | None:

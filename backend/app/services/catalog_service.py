@@ -296,6 +296,21 @@ def genders_for(user: User) -> tuple[str, ...]:
     return GENDERS
 
 
+# Profile → "Brands and budget": the most a band's user usually pays per
+# item, in price cents (None = no cap).
+_BUDGET_CAP_CENTS = {"under_50": 5_000, "50_150": 15_000, "150_400": 40_000, "400_plus": None}
+
+
+def within_budget(user: User, products: list[Product]) -> list[Product]:
+    """[products] at or under the user's budget band, when they've turned on
+    "Show only items within my budget"; all of them otherwise."""
+    profile = user.style_profile or {}
+    cap = _BUDGET_CAP_CENTS.get(profile.get("budget_band") or "")
+    if not profile.get("budget_filter") or cap is None:
+        return products
+    return [p for p in products if p.price_cents <= cap]
+
+
 def tagged_products(db: Session, *, user: User) -> list[Product]:
     """Active, tagged products in the user's genders."""
     return list(

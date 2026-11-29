@@ -89,3 +89,12 @@ def get_measurements(
             detail="No measurements submitted yet",
         )
     return result
+
+
+@router.delete("/measurements", status_code=status.HTTP_204_NO_CONTENT)
+def delete_measurements(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> None:
+    """Privacy and Data → "Delete my measurements". Idempotent."""
+    measurements_service.delete_for_user(db, user=user)

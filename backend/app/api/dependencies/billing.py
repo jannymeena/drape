@@ -17,11 +17,12 @@ from fastapi import Depends, HTTPException, Request, status
 
 from app.api.dependencies.auth import get_current_user
 from app.db.models import User
+from app.services import entitlement_service
 from app.services.billing_service import PLAN_SUMMARY
 
 
 def _is_pro(user: User) -> bool:
-    return (user.subscription_tier or "free") == "pro"
+    return entitlement_service.is_pro(user)
 
 
 def require_pro(

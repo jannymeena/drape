@@ -317,3 +317,18 @@ def test_gaps_count_own_pieces_and_say_why(db, make_user):
     assert shoes["have"] == 0
     assert shoes["reason"].startswith("You have 0 of the 3 shoes most weeks need.")
     assert "Every outfit needs shoes" in shoes["reason"]
+
+
+def test_budget_filter_caps_recommendations(db, make_user):
+    from app.services import catalog_service
+
+    user = make_user()
+    rows = make_catalog(db)
+    rows[0].price_cents = 3_000
+    rows[1].price_cents = 9_000
+    db.commit()
+    assert len(catalog_service.within_budget(user, rows)) == len(rows)  # filter off
+    user.style_profile = {"budget_band": "under_50", "budget_filter": True}
+    assert catalog_service.within_budget(user, rows[:2]) == [rows[0]]
+    user.style_profile = {"budget_band": "400_plus", "budget_filter": True}
+    assert len(catalog_service.within_budget(user, rows)) == len(rows)  # no cap

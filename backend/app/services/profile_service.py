@@ -16,12 +16,14 @@ via `_merge_style_profile`; step 1 and step 8 also write the dedicated
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import structlog
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, User
-from app.services import measurements_service
+from app.services import measurements_service, outfit_service
 from app.services.providers.crypto.base import Encryptor
 from app.services.providers.image.base import ImageStorageProvider
 from app.schemas.profile import (
@@ -36,7 +38,10 @@ from app.schemas.profile import (
     StyleBlueprintPalettesRequest,
     StyleBlueprintShoppingRequest,
     StyleBlueprintWorkRequest,
+    STYLING_FIELDS,
     StyleProfileResponse,
+    StyleProfileUpdate,
+    StyleProfileView,
 )
 
 _log = structlog.get_logger("profile")
@@ -379,3 +384,144 @@ def get_status(
         measurement_steps_completed=steps_done,
         next_incomplete_step=next_incomplete,
     )
+
+
+# ---------------------------------------------------------------------------
+# Profile hub — edit one answer at a time
+# ---------------------------------------------------------------------------
+
+# Per-field "last changed" timestamps live inside the style_profile blob.
+_CHANGED_AT = "_changed_at"
+# Answers kept on the users row rather than in the blob.
+_USER_COLUMNS = frozenset({"shopping_style", "age_range", "style_goals", "personalize"})
+
+
+def style_profile_view(user: User, *, restyled: bool = False) -> StyleProfileView:
+    blob = user.style_profile or {}
+    changed = {
+        k: datetime.fromisoformat(v) for k, v in (blob.get(_CHANGED_AT) or {}).items()
+    }
+    return StyleProfileView(
+        shopping_style=user.shopping_style,
+        age_range=user.age_range,
+        style_goals=user.style_goals,
+        personalize=user.personalize,
+        style_profile=_style_profile(blob),
+        changed_at=changed,
+        restyled=restyled,
+    )
+
+
+def update_style_profile(
+    db: Session, *, user: User, payload: StyleProfileUpdate
+) -> StyleProfileView:
+    """A profile edit sheet's save: writes only the fields sent, stamps when
+    each changed, and — when an answer that shapes outfits changed —
+    restyles today's looks."""
+    values = payload.model_dump(exclude_unset=True, mode="json")
+    if not values:
+        return style_profile_view(user)
+    occupations = values.get("occupations")
+    if occupations is not None:
+        # The same clean-up as the Blueprint's work step.
+        if "not_working" in occupations:
+            values["dress_code"] = None
+        if "other" not in occupations:
+            values["occupation_other"] = None
+        elif values.get("occupation_other"):
+            values["occupation_other"] = values["occupation_other"].strip()
+
+    blob_values: dict = {}
+    for key, value in values.items():
+        if isinstance(value, list):
+            value = _dedup(value)
+        if key in _USER_COLUMNS:
+            setattr(user, key, value)
+        else:
+            blob_values[key] = value
+    now = datetime.now(timezone.utc).isoformat()
+    changed = dict((user.style_profile or {}).get(_CHANGED_AT) or {})
+    changed.update({key: now for key in values})
+    _merge_style_profile(user, {**blob_values, _CHANGED_AT: changed})
+
+    restyled = bool(STYLING_FIELDS & values.keys()) and outfit_service.restyle_today(
+        db, user=user
+    )
+    db.commit()
+    _log.info(
+        "profile.style_profile.updated",
+        user_id=str(user.id),
+        fields=sorted(values),
+        restyled=restyled,
+    )
+    return style_profile_view(user, restyled=restyled)
+
+
+# ---------------------------------------------------------------------------
+# Profile hub — profile photo (a portrait; no body analysis)
+# ---------------------------------------------------------------------------
+
+_PHOTO_PX = 512
+
+
+class PhotoError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _square_jpeg(content: bytes) -> bytes:
+    """The client crops to the circle; normalise to a 512px square JPEG
+    (centre-cropped if it isn't square), EXIF rotation applied and metadata
+    dropped."""
+    from io import BytesIO
+
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    try:
+        img = Image.open(BytesIO(content))
+        img = ImageOps.exif_transpose(img).convert("RGB")
+    except (UnidentifiedImageError, OSError) as exc:
+        raise PhotoError("bad_image", "That file isn't a photo we can read.") from exc
+    img = ImageOps.fit(img, (_PHOTO_PX, _PHOTO_PX), Image.LANCZOS)
+    out = BytesIO()
+    img.save(out, "JPEG", quality=88)
+    return out.getvalue()
+
+
+def set_photo(
+    db: Session, *, user: User, storage: ImageStorageProvider, content: bytes
+) -> str:
+    """Profile → photo: store the portrait and point the profile at it; the
+    previous one is deleted. Only stored — never analysed."""
+    url = storage.upload(
+        content=_square_jpeg(content), content_type="image/jpeg", key_hint=f"avatars/{user.id}"
+    )
+    profile = user.profile
+    if profile is None:
+        profile = Profile(user_id=user.id)
+        db.add(profile)
+    old = profile.avatar_url
+    profile.avatar_url = url
+    db.commit()
+    if old and old != url:
+        try:
+            storage.delete(url=old)
+        except Exception as exc:  # noqa: BLE001 — a leftover file isn't worth failing over
+            _log.warning("profile.photo.old_not_deleted", error=str(exc))
+    _log.info("profile.photo.set", user_id=str(user.id))
+    return url
+
+
+def remove_photo(db: Session, *, user: User, storage: ImageStorageProvider) -> None:
+    profile = user.profile
+    if profile is None or not profile.avatar_url:
+        return
+    old = profile.avatar_url
+    profile.avatar_url = None
+    db.commit()
+    try:
+        storage.delete(url=old)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("profile.photo.not_deleted", error=str(exc))
+    _log.info("profile.photo.removed", user_id=str(user.id))

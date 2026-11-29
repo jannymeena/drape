@@ -28,6 +28,8 @@ class SignupRequest(BaseModel):
     google_id_token: str | None = None
     agreed_to_terms: bool
     agreed_to_privacy: bool
+    # Invite & Earn: the inviter's code, from their link or typed in.
+    referral_code: str | None = Field(default=None, max_length=16)
 
     @model_validator(mode="after")
     def _validate(self) -> "SignupRequest":

@@ -29,6 +29,9 @@ from app.services.providers.affiliate.mock import MockAffiliateProvider
 from app.services.providers.payment.base import PaymentProvider
 from app.services.providers.payment.mock import MockPaymentProvider
 from app.services.providers.payment.stripe import StripeProvider
+from app.services.providers.store.base import StoreBillingProvider
+from app.services.providers.store.mock import MockStoreBillingProvider
+from app.services.providers.store.real import AppleVerifier, GooglePlayClient, StoreKitPlayProvider
 from app.services.providers.push.apns_fcm import ApnsFcmProvider
 from app.services.providers.push.base import PushProvider
 from app.services.providers.push.log import LogPushProvider
@@ -55,6 +58,7 @@ class Providers:
         self.background_remover: BackgroundRemover = ChromaKeyRemover()
         self.weather: WeatherProvider = self._build_weather(s)
         self.payment: PaymentProvider | None = self._build_payment(s)
+        self.store_billing: StoreBillingProvider | None = self._build_store_billing(s)
         self.push: PushProvider | None = self._build_push(s)
         self.affiliate: AffiliateProvider = self._build_affiliate(s)
         _log.info(
@@ -70,6 +74,7 @@ class Providers:
             background_remover=type(self.background_remover).__name__,
             weather=type(getattr(self.weather, "inner", self.weather)).__name__,
             payment=type(self.payment).__name__ if self.payment else None,
+            store_billing=type(self.store_billing).__name__ if self.store_billing else None,
             push=type(self.push).__name__ if self.push else None,
             affiliate=type(self.affiliate).__name__,
         )
@@ -110,6 +115,30 @@ class Providers:
         # Config validator guarantees the credentials when push is enabled.
         assert s.fcm_credentials_json
         return ApnsFcmProvider(fcm_credentials_json=s.fcm_credentials_json)
+
+    @staticmethod
+    def _build_store_billing(s: Settings) -> StoreBillingProvider | None:
+        # Dev keeps the mock unless the full key set is present (same rule as
+        # Stripe); elsewhere `iap` disabled ⇒ the routes answer 400
+        # iap_unavailable.
+        keys = (
+            s.apple_bundle_id
+            and s.apple_root_ca_g3_pem
+            and s.google_play_package
+            and s.google_play_service_account_json
+        )
+        if s.environment == "dev" and not keys:
+            return MockStoreBillingProvider()
+        if not s.feature_enabled("iap"):
+            return None
+        assert keys  # the config validator guarantees them
+        return StoreKitPlayProvider(
+            apple=AppleVerifier(bundle_id=s.apple_bundle_id, root_ca_pem=s.apple_root_ca_g3_pem),
+            google=GooglePlayClient(
+                package=s.google_play_package,
+                service_account_json=s.google_play_service_account_json,
+            ),
+        )
 
     @staticmethod
     def _build_payment(s: Settings) -> PaymentProvider | None:

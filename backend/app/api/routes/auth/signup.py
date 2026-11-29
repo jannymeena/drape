@@ -29,6 +29,7 @@ async def signup(
                 display_name=payload.display_name,
                 agreed_to_terms=payload.agreed_to_terms,
                 agreed_to_privacy=payload.agreed_to_privacy,
+                referral_code=payload.referral_code,
             )
         if verifier is None:
             raise HTTPException(
@@ -44,6 +45,7 @@ async def signup(
             id_token=id_token,
             agreed_to_terms=payload.agreed_to_terms,
             agreed_to_privacy=payload.agreed_to_privacy,
+            referral_code=payload.referral_code,
         )
     except AuthError as e:
         if e.code in ("email_already_exists", "consent_required", "oauth_unavailable"):
