@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
-import 'settings_screen.dart';
+import 'profile_hub_screen.dart';
 
 class BugReportSuccessScreen extends StatelessWidget {
   static const path = 'report-bug/success';
@@ -88,7 +88,7 @@ class BugReportSuccessScreen extends StatelessWidget {
                   color: AppColors.espresso,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
-                    onTap: () => context.goNamed(SettingsScreen.name),
+                    onTap: () => context.goNamed(ProfileHubScreen.name),
                     borderRadius: BorderRadius.circular(12),
                     child: const SizedBox(
                       height: 56,

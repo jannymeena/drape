@@ -8,6 +8,7 @@ import '../../modules/auth/screens/forgot_password_screen.dart';
 import '../../modules/auth/screens/login_screen.dart';
 import '../../modules/auth/screens/reset_password_screen.dart';
 import '../../modules/auth/screens/sign_up_screen.dart';
+import '../../modules/auth/pending_referral.dart';
 import '../../modules/auth/screens/welcome_screen.dart';
 import '../../modules/onboarding/screens/avatar_reveal_screen.dart';
 import '../../modules/onboarding/screens/blueprint_aesthetics_screen.dart';
@@ -44,32 +45,22 @@ import '../../modules/onboarding/shape_finder/shape_photo_error_screen.dart';
 import '../../modules/onboarding/shape_finder/shape_result_screen.dart';
 import '../../modules/onboarding/shape_finder/shape_avatar_reveal_screen.dart';
 import '../../modules/onboarding/screens/weight_input_screen.dart';
-import '../../modules/profile/screens/account_settings_screen.dart';
-import '../../modules/profile/screens/appearance_settings_screen.dart';
-import '../../modules/profile/screens/billing_history_screen.dart';
 import '../../modules/profile/screens/bug_report_success_screen.dart';
-import '../../modules/profile/screens/compare_plans_screen.dart';
 import '../../modules/profile/screens/contact_us_screen.dart';
 import '../../modules/profile/screens/delete_account_screen.dart';
-import '../../modules/profile/screens/edit_measurements_screen.dart';
-import '../../modules/profile/screens/edit_profile_screen.dart';
 import '../../modules/profile/screens/email_password_settings_screen.dart';
 import '../../modules/profile/screens/export_my_data_screen.dart';
 import '../../modules/profile/screens/faqs_screen.dart';
 import '../../modules/profile/screens/feature_request_screen.dart';
 import '../../modules/profile/screens/feature_request_success_screen.dart';
-import '../../modules/profile/screens/final_cancellation_confirmation_screen.dart';
 import '../../modules/profile/screens/help_center_hub_screen.dart';
-import '../../modules/profile/screens/how_drape_uses_data_screen.dart';
 import '../../modules/profile/screens/notifications_preferences_screen.dart';
-import '../../modules/profile/screens/payment_methods_screen.dart';
-import '../../modules/profile/screens/privacy_data_screen.dart';
-import '../../modules/profile/screens/profile_intelligence_screen.dart';
+import '../../modules/profile/screens/free_vs_pro_screen.dart';
+import '../../modules/profile/screens/invite_earn_screen.dart';
+import '../../modules/profile/screens/privacy_and_data_screen.dart';
+import '../../modules/profile/screens/profile_hub_screen.dart';
+import '../../modules/profile/screens/update_measurements_screen.dart';
 import '../../modules/profile/screens/report_bug_screen.dart';
-import '../../modules/profile/screens/retention_offer_screen.dart';
-import '../../modules/profile/screens/settings_screen.dart';
-import '../../modules/profile/screens/style_preferences_screen.dart';
-import '../../modules/profile/screens/subscription_management_screen.dart';
 import '../../modules/shop/models/shop.dart';
 import '../../modules/shop/screens/ai_advisor_conversation_screen.dart';
 import '../../modules/shop/screens/ai_advisor_history_screen.dart';
@@ -127,7 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         WardrobeScreen.path,
         StylistScreen.path,
         ShopFeedScreen.path,
-        ProfileIntelligenceScreen.path,
+        ProfileHubScreen.path,
       ];
       final loc = state.matchedLocation;
       final isProtected = protectedPrefixes.any((p) => loc.startsWith(p));
@@ -149,6 +140,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: WelcomeScreen.path,
         name: WelcomeScreen.name,
         builder: (_, _) => const WelcomeScreen(),
+      ),
+      // Invite & Earn link (zoura.style/join/<code>): remember the code for
+      // the next signup, then carry on as a normal launch.
+      GoRoute(
+        path: '/join/:code',
+        redirect: (_, state) {
+          PendingReferral.remember(state.pathParameters['code'] ?? '');
+          return SessionStore.state.value
+              ? TodayDashboardScreen.path
+              : WelcomeScreen.path;
+        },
       ),
       GoRoute(
         path: SignUpScreen.path,
@@ -602,29 +604,29 @@ final routerProvider = Provider<GoRouter>((ref) {
             navigatorKey: _profileNavKey,
             routes: [
               GoRoute(
-                path: ProfileIntelligenceScreen.path,
-                name: ProfileIntelligenceScreen.name,
-                builder: (_, _) => const ProfileIntelligenceScreen(),
+                path: ProfileHubScreen.path,
+                name: ProfileHubScreen.name,
+                builder: (_, _) => const ProfileHubScreen(),
                 routes: [
                   GoRoute(
-                    path: SettingsScreen.path,
-                    name: SettingsScreen.name,
-                    builder: (_, _) => const SettingsScreen(),
+                    path: UpdateMeasurementsScreen.path,
+                    name: UpdateMeasurementsScreen.name,
+                    builder: (_, _) => const UpdateMeasurementsScreen(),
                   ),
                   GoRoute(
-                    path: AccountSettingsScreen.path,
-                    name: AccountSettingsScreen.name,
-                    builder: (_, _) => const AccountSettingsScreen(),
+                    path: PrivacyAndDataScreen.path,
+                    name: PrivacyAndDataScreen.name,
+                    builder: (_, _) => const PrivacyAndDataScreen(),
                   ),
                   GoRoute(
-                    path: EditProfileScreen.path,
-                    name: EditProfileScreen.name,
-                    builder: (_, _) => const EditProfileScreen(),
+                    path: InviteEarnScreen.path,
+                    name: InviteEarnScreen.name,
+                    builder: (_, _) => const InviteEarnScreen(),
                   ),
                   GoRoute(
-                    path: EditMeasurementsScreen.path,
-                    name: EditMeasurementsScreen.name,
-                    builder: (_, _) => const EditMeasurementsScreen(),
+                    path: FreeVsProScreen.path,
+                    name: FreeVsProScreen.name,
+                    builder: (_, _) => const FreeVsProScreen(),
                   ),
                   GoRoute(
                     path: EmailPasswordSettingsScreen.path,
@@ -632,60 +634,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const EmailPasswordSettingsScreen(),
                   ),
                   GoRoute(
-                    path: PaymentMethodsScreen.path,
-                    name: PaymentMethodsScreen.name,
-                    builder: (_, _) => const PaymentMethodsScreen(),
-                  ),
-                  GoRoute(
                     path: NotificationsPreferencesScreen.path,
                     name: NotificationsPreferencesScreen.name,
                     builder: (_, _) => const NotificationsPreferencesScreen(),
-                  ),
-                  GoRoute(
-                    path: AppearanceSettingsScreen.path,
-                    name: AppearanceSettingsScreen.name,
-                    builder: (_, _) => const AppearanceSettingsScreen(),
-                  ),
-                  GoRoute(
-                    path: StylePreferencesScreen.path,
-                    name: StylePreferencesScreen.name,
-                    builder: (_, _) => const StylePreferencesScreen(),
-                  ),
-                  GoRoute(
-                    path: SubscriptionManagementScreen.path,
-                    name: SubscriptionManagementScreen.name,
-                    builder: (_, _) => const SubscriptionManagementScreen(),
-                  ),
-                  GoRoute(
-                    path: BillingHistoryScreen.path,
-                    name: BillingHistoryScreen.name,
-                    builder: (_, _) => const BillingHistoryScreen(),
-                  ),
-                  GoRoute(
-                    path: RetentionOfferScreen.path,
-                    name: RetentionOfferScreen.name,
-                    builder: (_, _) => const RetentionOfferScreen(),
-                  ),
-                  GoRoute(
-                    path: FinalCancellationConfirmationScreen.path,
-                    name: FinalCancellationConfirmationScreen.name,
-                    builder: (_, _) =>
-                        const FinalCancellationConfirmationScreen(),
-                  ),
-                  GoRoute(
-                    path: ComparePlansScreen.path,
-                    name: ComparePlansScreen.name,
-                    builder: (_, _) => const ComparePlansScreen(),
-                  ),
-                  GoRoute(
-                    path: PrivacyDataScreen.path,
-                    name: PrivacyDataScreen.name,
-                    builder: (_, _) => const PrivacyDataScreen(),
-                  ),
-                  GoRoute(
-                    path: HowDrapeUsesDataScreen.path,
-                    name: HowDrapeUsesDataScreen.name,
-                    builder: (_, _) => const HowDrapeUsesDataScreen(),
                   ),
                   GoRoute(
                     path: ExportMyDataScreen.path,

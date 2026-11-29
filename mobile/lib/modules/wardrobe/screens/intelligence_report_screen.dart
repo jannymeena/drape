@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/services/share_service.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -380,7 +380,7 @@ class _ProLockCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           FilledButton(
-            onPressed: () => context.goNamed(ComparePlansScreen.name),
+            onPressed: () => context.goNamed(FreeVsProScreen.name),
             child: const Text('Upgrade to Pro'),
           ),
         ],

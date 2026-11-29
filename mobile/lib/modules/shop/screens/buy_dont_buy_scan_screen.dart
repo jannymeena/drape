@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -484,7 +484,7 @@ class _ProUpsell extends StatelessWidget {
               color: AppColors.gold,
               borderRadius: BorderRadius.circular(8),
               child: InkWell(
-                onTap: () => context.goNamed(ComparePlansScreen.name),
+                onTap: () => context.goNamed(FreeVsProScreen.name),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),

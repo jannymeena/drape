@@ -5,6 +5,7 @@ import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import 'models/auth_response.dart';
 import 'models/current_user.dart';
+import 'pending_referral.dart';
 
 /// Talks to the backend `/auth/*` endpoints. Translates Dio failures into
 /// typed [ApiException]s so the UI never sees a raw `DioException`.
@@ -59,6 +60,7 @@ class AuthService {
           'display_name': displayName,
           'agreed_to_terms': true,
           'agreed_to_privacy': true,
+          'referral_code': ?PendingReferral.take(),
         },
       );
       return AuthResponse.fromJson(response.data!);
@@ -109,6 +111,7 @@ class AuthService {
           _idTokenField(provider): idToken,
           'agreed_to_terms': true,
           'agreed_to_privacy': true,
+          'referral_code': ?PendingReferral.take(),
         },
       );
       return AuthResponse.fromJson(response.data!);

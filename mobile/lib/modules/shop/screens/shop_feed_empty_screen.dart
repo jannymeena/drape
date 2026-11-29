@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
-import '../../profile/screens/edit_measurements_screen.dart';
+import '../../profile/screens/update_measurements_screen.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/zoura_header.dart';
 
@@ -56,7 +56,7 @@ class ShopFeedEmptyScreen extends StatelessWidget {
                     DrapeButton(
                       label: 'Complete Style Profile',
                       onPressed: () =>
-                          context.goNamed(EditMeasurementsScreen.name),
+                          context.goNamed(UpdateMeasurementsScreen.name),
                     ),
                   ],
                 ),

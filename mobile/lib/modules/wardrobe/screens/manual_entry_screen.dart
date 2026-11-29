@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
@@ -377,7 +377,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
                 AnalyticsEvents.proUpgradeTappedFromLimit,
               );
               Navigator.of(ctx).pop();
-              context.goNamed(ComparePlansScreen.name);
+              context.goNamed(FreeVsProScreen.name);
             },
             child: const Text('Upgrade'),
           ),

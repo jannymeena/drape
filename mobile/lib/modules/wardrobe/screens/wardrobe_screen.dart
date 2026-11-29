@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../shop/screens/shop_feed_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
@@ -301,7 +301,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                 AnalyticsEvents.upgradeTapped,
                 {'source': 'wardrobe_capacity_banner'},
               );
-              context.goNamed(ComparePlansScreen.name);
+              context.goNamed(FreeVsProScreen.name);
             },
           ),
         ),

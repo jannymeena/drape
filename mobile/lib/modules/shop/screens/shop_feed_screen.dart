@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
-import '../../profile/screens/edit_measurements_screen.dart';
+import '../../profile/screens/update_measurements_screen.dart';
 import '../models/shop.dart';
 import '../shop_service.dart';
 import '../widgets/measurement_incomplete_banner.dart';
@@ -109,7 +109,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                   if (!measurementsComplete) ...[
                     MeasurementIncompleteBanner(
                       onTap: () =>
-                          context.goNamed(EditMeasurementsScreen.name),
+                          context.goNamed(UpdateMeasurementsScreen.name),
                     ),
                     const SizedBox(height: 14),
                   ],

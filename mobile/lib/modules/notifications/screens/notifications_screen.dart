@@ -6,7 +6,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/titled_screen_header.dart';
 import '../../profile/screens/notifications_preferences_screen.dart';
-import '../../profile/screens/profile_intelligence_screen.dart';
+import '../../profile/screens/profile_hub_screen.dart';
 import '../../today/models/day_plan.dart';
 import '../../today/widgets/plan_day_sheet.dart';
 import '../models/app_notification.dart';
@@ -73,7 +73,7 @@ class NotificationsScreen extends ConsumerWidget {
               actionTooltip: 'Notification settings',
               onAction: () =>
                   context.goNamed(NotificationsPreferencesScreen.name),
-              onProfile: () => context.goNamed(ProfileIntelligenceScreen.name),
+              onProfile: () => context.goNamed(ProfileHubScreen.name),
             ),
             Expanded(
               child: ListView(

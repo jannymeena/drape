@@ -7,7 +7,7 @@ import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/theme/app_colors.dart';
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../models/shop.dart';
 import '../shop_service.dart';
 import '../widgets/advisor_measurement_banner.dart';
@@ -154,7 +154,7 @@ class _AiAdvisorConversationScreenState
       AnalyticsEvents.upgradeTapped,
       {'source': 'advisor_limit'},
     );
-    context.goNamed(ComparePlansScreen.name);
+    context.goNamed(FreeVsProScreen.name);
   }
 
   @override

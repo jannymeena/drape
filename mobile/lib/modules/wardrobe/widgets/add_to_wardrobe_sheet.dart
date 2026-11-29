@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../screens/batch_upload_screen.dart';
 import '../screens/manual_entry_screen.dart' as wardrobe_manual;
 import '../screens/scanner_screen.dart';
@@ -30,7 +30,7 @@ Future<void> showAddToWardrobeSheet(BuildContext context, WidgetRef ref) {
       ),
       child: AddToWardrobeChooser(
         // Capacity (used/remaining) deferred to SP2.
-        onUpgrade: () => context.goNamed(ComparePlansScreen.name),
+        onUpgrade: () => context.goNamed(FreeVsProScreen.name),
         onChoice: (choice) {
           analytics.capture(AnalyticsEvents.addMethodSelected, {
             'method': choice.name,

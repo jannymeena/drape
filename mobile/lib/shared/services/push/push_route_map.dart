@@ -1,4 +1,4 @@
-import '../../../modules/profile/screens/compare_plans_screen.dart';
+import '../../../modules/profile/screens/free_vs_pro_screen.dart';
 
 /// Maps the backend's notification `data.route` literals (see the
 /// `push_service.notify_user` call sites in `today.py` / `outfits.py`) to
@@ -8,7 +8,7 @@ import '../../../modules/profile/screens/compare_plans_screen.dart';
 /// screen the app opens to — a notification must never crash navigation.
 /// Grow this map alongside new backend `data.route` literals.
 const Map<String, String> _pushRouteNames = {
-  'paywall': ComparePlansScreen.name,
+  'paywall': FreeVsProScreen.name,
 };
 
 String? pushRouteNameFor(Object? route) {

@@ -15,8 +15,7 @@ import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../onboarding/models/onboarding_status.dart';
 import '../../onboarding/onboarding_service.dart';
 import '../../profile/profile_service.dart';
-import '../../profile/screens/compare_plans_screen.dart';
-import '../../profile/screens/edit_measurements_screen.dart';
+import '../../profile/screens/update_measurements_screen.dart';
 import '../../shop/models/shop.dart';
 import '../../shop/screens/gap_analysis_screen.dart';
 import '../../shop/shop_service.dart';
@@ -39,6 +38,9 @@ import '../widgets/outfit_card_skeleton.dart';
 import '../widgets/outfit_carousel.dart';
 import '../widgets/plan_day_sheet.dart';
 import '../widgets/plan_today_card.dart';
+import '../widgets/pro_soft_nudge.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
+import '../../profile/screens/pro_upgrade_sheet.dart';
 import '../widgets/resume_banner.dart';
 import '../widgets/shop_the_look_sheet.dart';
 import '../widgets/today_shop_section.dart';
@@ -203,7 +205,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
                   .read(analyticsProvider)
                   .capture(AnalyticsEvents.proUpgradeTappedFromLimit);
               Navigator.of(dialogContext).pop();
-              context.goNamed(ComparePlansScreen.name);
+              context.goNamed(FreeVsProScreen.name);
             },
             child: const Text('Upgrade'),
           ),
@@ -457,7 +459,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
             ref
                 .read(analyticsProvider)
                 .capture(AnalyticsEvents.resumeBannerTapped);
-            context.goNamed(EditMeasurementsScreen.name);
+            context.goNamed(UpdateMeasurementsScreen.name);
           },
         ),
       ),
@@ -499,7 +501,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       ref.read(analyticsProvider).capture(AnalyticsEvents.upgradeTapped, {
         'source': 'usage_banner',
       });
-      context.goNamed(ComparePlansScreen.name);
+      showProUpgradeSheet(context, ref);
     }
 
     // Display-only for now: the meter reads "x of 10" per the redesign while
@@ -525,6 +527,18 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
         properties: {'feature': 'outfits', 'level': level},
         child: meter,
       );
+    }
+    if (c.percentage >= 100) {
+      // The week's ideas are used up: the inline Pro nudge under the meter.
+      return [
+        meter,
+        const SizedBox(height: 12),
+        ProSoftNudge(
+          resetsAt: usage.nextReset,
+          onSeePro: () => showProUpgradeSheet(context, ref),
+          onExplore: () => context.pushNamed(FreeVsProScreen.name),
+        ),
+      ];
     }
     return [meter];
   }

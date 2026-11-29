@@ -7,8 +7,8 @@ import 'package:mobile/shared/services/push/push_route_map.dart';
 
 void main() {
   group('pushRouteNameFor', () {
-    test('maps the backend paywall literal to the compare-plans route', () {
-      expect(pushRouteNameFor('paywall'), 'profile_compare_plans');
+    test('maps the backend paywall literal to the Free vs Pro route', () {
+      expect(pushRouteNameFor('paywall'), 'profile_free_vs_pro');
     });
 
     test('unknown, null, and non-string routes resolve to null (no-op tap)',

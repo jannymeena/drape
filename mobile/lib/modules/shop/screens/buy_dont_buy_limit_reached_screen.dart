@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../profile/models/billing.dart';
-import '../../profile/screens/compare_plans_screen.dart';
+import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -112,7 +112,7 @@ class BuyDontBuyLimitReachedScreen extends ConsumerWidget {
                           AnalyticsEvents.upgradeTapped,
                           {'source': 'buy_dont_buy_limit'},
                         );
-                        context.goNamed(ComparePlansScreen.name);
+                        context.goNamed(FreeVsProScreen.name);
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: SizedBox(
