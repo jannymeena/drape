@@ -59,7 +59,6 @@ import '../../modules/profile/screens/free_vs_pro_screen.dart';
 import '../../modules/profile/screens/invite_earn_screen.dart';
 import '../../modules/profile/screens/privacy_and_data_screen.dart';
 import '../../modules/profile/screens/profile_hub_screen.dart';
-import '../../modules/profile/screens/update_measurements_screen.dart';
 import '../../modules/profile/screens/report_bug_screen.dart';
 import '../../modules/shop/models/shop.dart';
 import '../../modules/shop/screens/ai_advisor_conversation_screen.dart';
@@ -606,13 +605,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ProfileHubScreen.path,
                 name: ProfileHubScreen.name,
-                builder: (_, _) => const ProfileHubScreen(),
+                builder: (_, state) =>
+                    ProfileHubScreen(edit: state.uri.queryParameters['edit']),
                 routes: [
-                  GoRoute(
-                    path: UpdateMeasurementsScreen.path,
-                    name: UpdateMeasurementsScreen.name,
-                    builder: (_, _) => const UpdateMeasurementsScreen(),
-                  ),
                   GoRoute(
                     path: PrivacyAndDataScreen.path,
                     name: PrivacyAndDataScreen.name,

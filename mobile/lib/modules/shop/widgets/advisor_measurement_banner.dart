@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
-import '../../profile/screens/update_measurements_screen.dart';
+import '../../profile/screens/profile_hub_screen.dart';
 import '../shop_service.dart';
 
 /// "Complete measurements for better fit suggestions — Update →" strip on the
@@ -20,7 +20,7 @@ class AdvisorMeasurementBanner extends ConsumerWidget {
     return Material(
       color: AppColors.tanFixed.withValues(alpha: 0.5),
       child: InkWell(
-        onTap: () => context.goNamed(UpdateMeasurementsScreen.name),
+        onTap: () => context.goNamed(ProfileHubScreen.name, queryParameters: const {'edit': 'measurements'}),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Row(

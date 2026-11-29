@@ -15,7 +15,7 @@ import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../onboarding/models/onboarding_status.dart';
 import '../../onboarding/onboarding_service.dart';
 import '../../profile/profile_service.dart';
-import '../../profile/screens/update_measurements_screen.dart';
+import '../../profile/screens/profile_hub_screen.dart';
 import '../../shop/models/shop.dart';
 import '../../shop/screens/gap_analysis_screen.dart';
 import '../../shop/shop_service.dart';
@@ -459,7 +459,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
             ref
                 .read(analyticsProvider)
                 .capture(AnalyticsEvents.resumeBannerTapped);
-            context.goNamed(UpdateMeasurementsScreen.name);
+            context.goNamed(ProfileHubScreen.name, queryParameters: const {'edit': 'measurements'});
           },
         ),
       ),

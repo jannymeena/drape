@@ -7,11 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
+import '../../../shared/widgets/drape_toast.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/screens/welcome_screen.dart';
 import '../../my_outfits/screens/my_outfits_screen.dart';
 import '../../notifications/screens/notifications_screen.dart';
-import '../../onboarding/screens/blueprint_identity_screen.dart';
 import '../../wardrobe/screens/weekly_recap_screen.dart';
 import '../models/profile_hub.dart';
 import '../profile_hub_service.dart';
@@ -30,7 +30,7 @@ import 'invite_earn_screen.dart';
 import 'privacy_and_data_screen.dart';
 import 'pro_upgrade_sheet.dart';
 import 'profile_photo_flow.dart';
-import 'update_measurements_screen.dart';
+import '../widgets/measurements_sheet.dart';
 
 /// The Profile tab (`handoff/Profile_Settings/profile_settings_hub_zoura`):
 /// one scrolling page for the style profile and every setting — header,
@@ -41,7 +41,10 @@ class ProfileHubScreen extends ConsumerStatefulWidget {
   static const path = '/profile';
   static const name = 'profile';
 
-  const ProfileHubScreen({super.key});
+  const ProfileHubScreen({super.key, this.edit});
+
+  /// An edit to open on arrival (`?edit=measurements`).
+  final String? edit;
 
   @override
   ConsumerState<ProfileHubScreen> createState() => _ProfileHubScreenState();
@@ -58,6 +61,13 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
   @override
   void initState() {
     super.initState();
+    // `/profile?edit=measurements` (Today and Shop's "add your measurements"
+    // nudges) opens the measurements sheet over the hub.
+    if (widget.edit == 'measurements') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _measurements();
+      });
+    }
     PackageInfo.fromPlatform().then((info) {
       if (mounted) {
         setState(
@@ -89,7 +99,11 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
 
   Future<void> _personalize(bool on) async {
     try {
-      await saveStyleChanges(context, ref, {'personalize': on});
+      final message = await saveStyleChanges(
+        ProviderScope.containerOf(context, listen: false),
+        {'personalize': on},
+      );
+      if (mounted) showDrapeToast(context, message);
     } on ApiException catch (e) {
       if (mounted) _toast(e.message);
     }
@@ -193,11 +207,13 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
     }
   }
 
-  void _measurements() => context.pushNamed(UpdateMeasurementsScreen.name);
+  void _measurements() => showMeasurementsSheet(context);
 
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(profileHubProvider);
+    // Fetched alongside, so the Measurements sheet opens filled in.
+    ref.watch(profileMeasurementsProvider);
     return Scaffold(
       backgroundColor: AppColors.ivory,
       body: SafeArea(
@@ -551,18 +567,8 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
           children: about,
         ),
         if (about.isNotEmpty) const SizedBox(height: 24),
-        HubSection(
-          title: 'Your style',
-          footer: query.isEmpty ? const _RefreshNote() : null,
-          children: [
-            ...style,
-            if (query.isEmpty)
-              _RetakeRow(
-                onTap: () => context.pushNamed(BlueprintIdentityScreen.name),
-              ),
-          ],
-        ),
-        if (style.isNotEmpty || query.isEmpty) const SizedBox(height: 24),
+        HubSection(title: 'Your style', children: style),
+        if (style.isNotEmpty) const SizedBox(height: 24),
         if (query.isEmpty) ...[
           _InviteCard(
             activated: hub.referralInCycle,
@@ -957,58 +963,6 @@ class ProfileAvatar extends StatelessWidget {
   }
 }
 
-class _RetakeRow extends StatelessWidget {
-  const _RetakeRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: SizedBox(
-      height: 56,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.restart_alt,
-            size: 18,
-            color: AppColors.espressoDark,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'Retake my Style Blueprint',
-            style: HubText.title(
-              context,
-            ).copyWith(color: AppColors.espressoDark),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _RefreshNote extends StatelessWidget {
-  const _RefreshNote();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
-    child: Row(
-      children: [
-        const Icon(Icons.auto_awesome, size: 15, color: AppColors.espressoDark),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            'Changes here refresh your outfit ideas and stylist advice.',
-            style: HubText.subtitle(context),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class _InviteCard extends StatelessWidget {
   const _InviteCard({
     required this.activated,
@@ -1171,14 +1125,17 @@ class _NameSheetState extends ConsumerState<_NameSheet> {
       title: 'Name',
       subtitle: 'How Zoura greets you.',
       canSave: _name.text.trim().isNotEmpty,
-      onSave: () async {
-        final user = await ref
+      dirty: _name.text.trim() != widget.initial,
+      onSave: (c) async {
+        final user = await c
             .read(profileServiceProvider)
             .updateProfile(
               userId: widget.userId,
               displayName: _name.text.trim(),
             );
-        ref.read(authControllerProvider.notifier).applyCurrentUser(user);
+        c.read(authControllerProvider.notifier).applyCurrentUser(user);
+        c.invalidate(profileHubProvider);
+        return 'Saved';
       },
       child: TextField(
         controller: _name,

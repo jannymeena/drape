@@ -73,9 +73,11 @@ class PrivacyAndDataScreen extends ConsumerWidget {
                     value: hub.style.personalize,
                     onChanged: (v) async {
                       try {
-                        await saveStyleChanges(context, ref, {
-                          'personalize': v,
-                        });
+                        final message = await saveStyleChanges(
+                          ProviderScope.containerOf(context, listen: false),
+                          {'personalize': v},
+                        );
+                        if (context.mounted) showDrapeToast(context, message);
                       } on ApiException catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(

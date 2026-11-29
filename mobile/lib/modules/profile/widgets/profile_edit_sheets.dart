@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,7 +90,6 @@ class ProfileEditSheets {
         title: 'Not sure? Help me figure it out',
         detail: 'Add your measurements and we’ll work it out',
         onTap: () {
-          Navigator.of(c).pop(false);
           onHelp();
         },
       ),
@@ -441,6 +442,11 @@ class _ChoiceSheetState extends ConsumerState<_ChoiceSheet> {
           : s.current,
   };
   late final _other = TextEditingController(text: widget.extraForOther ?? '');
+  late final String _initial = _snapshot();
+
+  String _snapshot() => '${jsonEncode(_values)}|${_other.text.trim()}';
+
+  bool get _dirty => _snapshot() != _initial;
 
   @override
   void dispose() {
@@ -510,7 +516,8 @@ class _ChoiceSheetState extends ConsumerState<_ChoiceSheet> {
       subtitle: widget.subtitle,
       lastChanged: widget.profile.lastChanged(widget.fields),
       canSave: _valid,
-      onSave: () => saveStyleChanges(context, ref, _changes),
+      dirty: _dirty,
+      onSave: (c) => saveStyleChanges(c, _changes),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -642,7 +649,12 @@ class _HelpLink extends StatelessWidget {
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
+      onTap: () {
+        // Close this sheet (its own navigator — the hub's context would pop
+        // the tab instead), then go.
+        Navigator.of(context).pop(false);
+        onTap();
+      },
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
@@ -691,10 +703,11 @@ class _SkinToneSheetState extends ConsumerState<_SkinToneSheet> {
         'undertone',
       ]),
       canSave: _shade != null && _undertone != null,
-      onSave: () => saveStyleChanges(context, ref, {
-        'skin_shade': _shade,
-        'undertone': _undertone,
-      }),
+      dirty:
+          _shade != widget.profile.skinShade ||
+          _undertone != widget.profile.undertone,
+      onSave: (c) =>
+          saveStyleChanges(c, {'skin_shade': _shade, 'undertone': _undertone}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -779,6 +792,15 @@ class _SizesSheetState extends ConsumerState<_SizesSheet> {
   );
   late final _shoes = TextEditingController(text: widget.profile.sizes.shoes);
 
+  bool get _dirty {
+    String norm(String? v) => (v ?? '').trim();
+    final s = widget.profile.sizes;
+    return norm(_tops.text) != norm(s.tops) ||
+        norm(_bottoms.text) != norm(s.bottoms) ||
+        norm(_dresses.text) != norm(s.dresses) ||
+        norm(_shoes.text) != norm(s.shoes);
+  }
+
   @override
   void dispose() {
     for (final c in [_tops, _bottoms, _dresses, _shoes]) {
@@ -792,6 +814,7 @@ class _SizesSheetState extends ConsumerState<_SizesSheet> {
     child: TextField(
       controller: c,
       maxLength: 12,
+      onChanged: (_) => setState(() {}),
       textCapitalization: TextCapitalization.characters,
       decoration: InputDecoration(
         labelText: label,
@@ -808,7 +831,8 @@ class _SizesSheetState extends ConsumerState<_SizesSheet> {
       title: 'Sizes',
       subtitle: 'The sizes you usually buy — used for fit and shopping picks.',
       lastChanged: widget.profile.lastChanged(const ['sizes']),
-      onSave: () => saveStyleChanges(context, ref, {
+      dirty: _dirty,
+      onSave: (c) => saveStyleChanges(c, {
         'sizes': Sizes(
           tops: _tops.text,
           bottoms: _bottoms.text,

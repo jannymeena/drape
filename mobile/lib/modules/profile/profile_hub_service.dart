@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import '../../shared/providers/session_epoch.dart';
+import '../onboarding/models/measurements_draft.dart';
 import 'models/profile_hub.dart';
+import 'profile_service.dart';
 
 /// The Profile tab's backend: the hub summary, one-answer-at-a-time style
 /// profile edits, the profile photo and measurement deletion. Every
@@ -80,4 +82,12 @@ final profileHubServiceProvider = Provider<ProfileHubService>((ref) {
 final profileHubProvider = FutureProvider<ProfileHub>((ref) {
   ref.watch(sessionEpochProvider);
   return ref.read(profileHubServiceProvider).getHub();
+});
+
+/// The user's measurements (`GET /profile/measurements`; null when none
+/// saved). The hub fetches them as it loads so the Measurements sheet opens
+/// already filled in; saving invalidates them.
+final profileMeasurementsProvider = FutureProvider<MeasurementsDraft?>((ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.read(profileServiceProvider).getMeasurements();
 });

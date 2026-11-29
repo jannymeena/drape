@@ -14,8 +14,27 @@ void showDrapeToast(
   String? trailing,
   Color background = AppColors.sage,
   Duration duration = const Duration(seconds: 2),
+}) => showDrapeToastOn(
+  ScaffoldMessenger.of(context),
+  message,
+  icon: icon,
+  trailing: trailing,
+  background: background,
+  duration: duration,
+);
+
+/// [showDrapeToast] on a messenger captured earlier — for a confirmation
+/// that lands after the widget that asked for it is gone (a sheet that saved
+/// as it closed).
+void showDrapeToastOn(
+  ScaffoldMessengerState messenger,
+  String message, {
+  IconData icon = Icons.check_circle,
+  String? trailing,
+  Color background = AppColors.sage,
+  Duration duration = const Duration(seconds: 2),
 }) {
-  ScaffoldMessenger.of(context)
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(

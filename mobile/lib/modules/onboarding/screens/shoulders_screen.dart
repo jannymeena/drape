@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../profile/screens/update_measurements_screen.dart';
+import '../../profile/screens/profile_hub_screen.dart';
 import '../models/measurements_draft.dart';
 import '../onboarding_controller.dart';
 import '../widgets/measurement_input.dart';
@@ -52,7 +52,7 @@ class _ShouldersScreenState extends ConsumerState<ShouldersScreen> {
     try {
       await notifier.submitMeasurements();
       if (!mounted) return;
-      context.goNamed(UpdateMeasurementsScreen.name);
+      context.goNamed(ProfileHubScreen.name);
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(

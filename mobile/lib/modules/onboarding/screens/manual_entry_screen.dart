@@ -8,7 +8,7 @@ import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_text_field.dart';
-import '../../profile/screens/update_measurements_screen.dart';
+import '../../profile/screens/profile_hub_screen.dart';
 import '../widgets/blueprint_scaffold.dart';
 
 class ManualEntryScreen extends ConsumerWidget {
@@ -59,7 +59,7 @@ class ManualEntryScreen extends ConsumerWidget {
                   AnalyticsEvents.manualEntrySubmitted,
                   {'source': 'onboarding'},
                 );
-                context.goNamed(UpdateMeasurementsScreen.name);
+                context.goNamed(ProfileHubScreen.name);
               },
             ),
             const SizedBox(height: 12),

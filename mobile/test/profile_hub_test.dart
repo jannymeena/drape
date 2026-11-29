@@ -97,6 +97,7 @@ void main() {
           profileHubProvider.overrideWith(
             (ref) async => ProfileHub.fromJson(_hubJson()),
           ),
+          profileMeasurementsProvider.overrideWith((ref) async => null),
         ],
         child: const MaterialApp(home: ProfileHubScreen()),
       ),
