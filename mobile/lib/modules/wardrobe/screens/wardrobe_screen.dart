@@ -18,8 +18,9 @@ import '../widgets/capacity_warning_banner.dart';
 import '../widgets/category_filter_chips.dart';
 import '../widgets/item_card.dart';
 import '../widgets/low_count_warning_banner.dart';
+import '../widgets/starter_seed_card.dart';
 import '../widgets/wardrobe_empty_state.dart';
-import '../../today/widgets/starter_wardrobe_banner.dart';
+import '../../onboarding/wardrobe_seed/seed_progress.dart';
 import 'batch_upload_screen.dart';
 import 'item_detail_screen.dart';
 import 'manual_entry_screen.dart' as wardrobe_manual;
@@ -51,6 +52,15 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(wardrobeControllerProvider);
     final controller = ref.read(wardrobeControllerProvider.notifier);
+    // Adds/removes on this tab refresh the capacity count; the starter card's
+    // per-category counts read their own list, so refetch it on a change.
+    ref.listen(wardrobeCapacityProvider, (prev, next) {
+      final before = prev?.valueOrNull?.used;
+      final after = next.valueOrNull?.used;
+      if (before != null && after != null && before != after) {
+        ref.invalidate(seedWardrobeProvider);
+      }
+    });
 
     return Scaffold(
       backgroundColor: AppColors.ivory,
@@ -64,7 +74,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: controller.load,
+                onRefresh: () {
+                  ref.invalidate(seedWardrobeProvider);
+                  return controller.load();
+                },
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
@@ -231,23 +244,22 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         state.items.isEmpty;
   }
 
-  /// Starter-transition indicator (atelier_starter_wardrobe_indicator
-  /// mockup): shown while the wardrobe still holds starter items and the user
-  /// hasn't hit real-wardrobe mode (10 real items — outfit generation drops
-  /// starter items entirely at that point). Wardrobe-wide counts, not the
-  /// loaded grid, so it's the same on every chip and never blinks on a switch.
+  /// Starter-transition card: the Build My Wardrobe progress (15-item ring +
+  /// per-category bars over the user's real items), shown while the
+  /// wardrobe still holds starter items and the seed isn't complete.
+  /// Wardrobe-wide counts, not the loaded grid, so it's the same on every
+  /// chip and never blinks on a switch.
   List<Widget> _buildStarterBanner() {
     final capacity = ref.watch(wardrobeCapacityProvider).valueOrNull;
     if (capacity == null || capacity.activeStarterItems == 0) return const [];
-    final real = capacity.used;
-    if (real >= 10) return const [];
+    final items = ref.watch(seedWardrobeProvider).valueOrNull;
+    if (items == null) return const [];
+    final progress = SeedProgress.of(items.map((i) => i.category));
+    if (progress.complete) return const [];
     return [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: StarterWardrobeBanner(
-          realItems: real,
-          onAdd: _openAddSheet,
-        ),
+        child: StarterSeedCard(progress: progress, onTap: _openAddSheet),
       ),
       const SizedBox(height: 16),
     ];

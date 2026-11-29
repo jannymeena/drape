@@ -9,8 +9,7 @@ import 'package:mobile/modules/wardrobe/models/wardrobe_mutations.dart';
 import 'package:mobile/modules/wardrobe/screens/wardrobe_screen.dart';
 import 'package:mobile/modules/wardrobe/wardrobe_service.dart';
 
-/// Switching chips only changes the grid area: the starter ("unlock wardrobe
-/// mode") banner and the grow card stay put — on Favorites too, and while
+/// Switching chips only changes the grid area: the starter progress card and the grow card stay put — on Favorites too, and while
 /// the new chip is still loading.
 class _Service extends WardrobeService {
   _Service() : super(Dio());
@@ -41,7 +40,10 @@ class _Service extends WardrobeService {
   }) async {
     final key = isFavorite == true ? 'favorites' : (category ?? 'all');
     await gates[key]?.future;
-    final items = key == 'all' ? starter : const <WardrobeItem>[];
+    // The starter card's seed counts ask for real items only: there are none.
+    final items = key == 'all' && isStarter != false
+        ? starter
+        : const <WardrobeItem>[];
     return WardrobeListResult(items: items, total: items.length, limit: limit, offset: offset);
   }
 }
@@ -64,21 +66,21 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add Your First Item'), findsOneWidget);
+    expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
     expect(find.text('Grow Your Wardrobe'), findsOneWidget);
 
     service.gates['favorites'] = Completer<void>();
     await tester.tap(find.text('Favorites'));
     await tester.pump();
     // Favorites still loading: only the grid area changed.
-    expect(find.text('Add Your First Item'), findsOneWidget);
+    expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
     expect(find.text('Grow Your Wardrobe'), findsOneWidget);
     expect(find.text('No favorites yet'), findsNothing);
 
     service.gates['favorites']!.complete();
     await tester.pumpAndSettle();
     expect(find.text('No favorites yet'), findsOneWidget);
-    expect(find.text('Add Your First Item'), findsOneWidget);
+    expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
     expect(find.text('Grow Your Wardrobe'), findsOneWidget);
   });
 }

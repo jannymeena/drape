@@ -333,12 +333,14 @@ class SeedRing extends StatelessWidget {
     required this.size,
     required this.child,
     this.stroke = 6,
+    this.color = AppColors.espresso,
   });
 
   /// 0..1.
   final double value;
   final double size;
   final double stroke;
+  final Color color;
   final Widget child;
 
   @override
@@ -346,7 +348,7 @@ class SeedRing extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _RingPainter(value.clamp(0, 1).toDouble(), stroke),
+        painter: _RingPainter(value.clamp(0, 1).toDouble(), stroke, color),
         child: Center(child: child),
       ),
     );
@@ -354,10 +356,11 @@ class SeedRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.value, this.stroke);
+  _RingPainter(this.value, this.stroke, this.color);
 
   final double value;
   final double stroke;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -369,7 +372,7 @@ class _RingPainter extends CustomPainter {
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
     if (value <= 0) return;
     final arc = Paint()
-      ..color = AppColors.espresso
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = stroke;
@@ -378,7 +381,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.stroke != stroke;
+      old.value != value || old.stroke != stroke || old.color != color;
 }
 
 /// Category chips for the add/verify forms — `BlueprintChip`s. A category
@@ -520,10 +523,16 @@ class SeedGarmentIcon extends StatelessWidget {
 
 /// A 4dp bar on the blueprint progress line's track; sage once [done].
 class SeedBar extends StatelessWidget {
-  const SeedBar({super.key, required this.value, this.done = false});
+  const SeedBar({
+    super.key,
+    required this.value,
+    this.done = false,
+    this.color = AppColors.espresso,
+  });
 
   final double value;
   final bool done;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -533,7 +542,7 @@ class SeedBar extends StatelessWidget {
       minHeight: 4,
       backgroundColor: AppColors.sand,
       valueColor: AlwaysStoppedAnimation(
-        done ? AppColors.sage : AppColors.espresso,
+        done ? AppColors.sage : color,
       ),
     ),
   );
