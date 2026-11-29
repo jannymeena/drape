@@ -568,13 +568,12 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     );
   }
 
-  /// "Shop the look": unowned pieces from today's outfits first (they are
-  /// literally this look), topped up from the Shop feed; plus the biggest
-  /// wardrobe gap. Both sources are best-effort — hidden while loading/failed.
   /// "Shop the look": the server's picks for today (`GET /today/shop` —
-  /// the starter look's pieces, what today or the wardrobe is missing, then
-  /// pieces for today's weather or occasion) under its heading, and the top
-  /// wardrobe gap — except when the picks already are what today needs.
+  /// three of the starter look's pieces; in wardrobe mode what today's look
+  /// is missing, what pairs with it, the wardrobe's gaps, then pieces for
+  /// today's weather or occasion) under its heading, and — in wardrobe mode
+  /// — the top wardrobe gap, except when the picks already are what today
+  /// needs.
   Widget? _shopSection(TodayState state) {
     final shop = state.shop;
     final picks = [
@@ -589,7 +588,11 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
           ),
     ];
 
-    final topGap = shop?.kind == 'missing'
+    // No gap card in starter mode (the starter look is what's shown to shop;
+    // what it lacks is the affiliate catalog's to fill), nor when the picks
+    // already are what today needs.
+    final starter = state.dashboard?.wardrobeMode == WardrobeMode.starter;
+    final topGap = starter || shop?.kind == 'missing'
         ? null
         : ref.watch(gapAnalysisProvider).valueOrNull?.gaps.firstOrNull;
     final gap = topGap == null

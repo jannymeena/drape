@@ -678,6 +678,30 @@ void main() {
     expect(find.text('Fill a gap: shoes'), findsNothing);
   });
 
+  testWidgets('starter mode: no gap card under the look', (tester) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(
+      _host(
+        _StubService(_frame(wardrobeMode: 'starter')),
+        gaps: const GapAnalysis(
+          gaps: [
+            GapItem(
+              category: 'shoes',
+              have: 0,
+              recommended: 3,
+              reason: 'You have 0 shoes.',
+              outfitsUnlocked: 1,
+            ),
+          ],
+          isTeaser: false,
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Fill a gap: shoes'), findsNothing);
+  });
+
   testWidgets('weather credit sits at the bottom, below the week strip', (
     tester,
   ) async {
