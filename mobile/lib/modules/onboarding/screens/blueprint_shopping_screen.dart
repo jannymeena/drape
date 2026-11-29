@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -26,90 +27,11 @@ class _BlueprintShoppingScreenState
     extends ConsumerState<BlueprintShoppingScreen> {
   static const _maxFeelings = 3;
 
-  static const _feelings = <({String value, String label, String detail})>[
-    (
-      value: 'confident',
-      label: 'Confident and in control',
-      detail: 'I know what works for me and enjoy the process.',
-    ),
-    (
-      value: 'necessity',
-      label: 'It’s just a necessity',
-      detail: 'I want to look good but don’t want to spend time on it.',
-    ),
-    (
-      value: 'frustrated',
-      label: 'Often frustrated',
-      detail: 'I struggle to find things that fit or look right.',
-    ),
-    (
-      value: 'exploring',
-      label: 'Ready for a change',
-      detail: 'I want to elevate my style but don’t know where to start.',
-    ),
-  ];
+  static const _feelings = blueprintShoppingFeelings;
 
-  static const _accessories =
-      <({String value, String label, List<IconData> icons, String badge})>[
-        (
-          value: 'none',
-          label: 'None at all',
-          icons: [Icons.do_not_disturb_on_outlined],
-          badge: 'Pure clean',
-        ),
-        (
-          value: 'minimal',
-          label: 'Minimal, 1 to 3',
-          icons: [Icons.watch_outlined, Icons.auto_awesome_outlined],
-          badge: 'Classic',
-        ),
-        (
-          value: 'statement',
-          label: 'Statement pieces',
-          icons: [Icons.diamond_outlined, Icons.local_activity_outlined],
-          badge: 'Expressive',
-        ),
-      ];
+  static const _accessories = blueprintAccessories;
 
-  static const _brands =
-      <
-        ({
-          String value,
-          String label,
-          String price,
-          List<String> examples,
-          String? note,
-        })
-      >[
-        (
-          value: 'fast_fashion',
-          label: 'Accessible / Fast fashion',
-          price: 'Usually under \$75 an item',
-          examples: ['Zara', 'H&M', 'Uniqlo', 'Joe Fresh'],
-          note: null,
-        ),
-        (
-          value: 'premium',
-          label: 'Premium brands',
-          price: 'Usually \$75 to \$250 an item',
-          examples: ['Aritzia', 'Theory', 'Vince'],
-          note: null,
-        ),
-        (
-          value: 'luxury',
-          label: 'Designer / Luxury',
-          price: 'Usually \$250 and up',
-          examples: ['Max Mara', 'Saint Laurent', 'Loro Piana'],
-          note: null,
-        ),
-        (
-          value: 'mix',
-          label: 'A high-low mix',
-          price: 'A bit of everything',
-          examples: [],
-          note: 'e.g. Basics from one tier, statement pieces from another',
-        ),
-      ];
+  static const _brands = blueprintBrandTiers;
 
   final _picked = <String>{};
   String? _accessory;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,37 +34,12 @@ class BlueprintAestheticsScreen extends ConsumerStatefulWidget {
 
 class _BlueprintAestheticsScreenState
     extends ConsumerState<BlueprintAestheticsScreen> {
-  static const _mens = <_Aesthetic>[
-    (value: 'minimalist', label: 'Minimalist', asset: 'male/minimalist'),
-    (value: 'rugged', label: 'Rugged', asset: 'male/rugged'),
-    (value: 'professional', label: 'Professional', asset: 'male/professional'),
-    (value: 'streetwear', label: 'Streetwear', asset: 'male/streetwear'),
-    (value: 'smart_casual', label: 'Smart Casual', asset: 'male/smart_casual'),
-    (value: 'avant_garde', label: 'Avant-Garde', asset: 'male/avant_garde'),
-  ];
+  static const _mens = blueprintAestheticsMens;
 
-  static const _womens = <_Aesthetic>[
-    (value: 'minimalist', label: 'Minimalist', asset: 'female/minimalist'),
-    (value: 'bohemian', label: 'Bohemian', asset: 'female/bohemian'),
-    (
-      value: 'professional',
-      label: 'Professional',
-      asset: 'female/professional',
-    ),
-    (value: 'streetwear', label: 'Streetwear', asset: 'female/streetwear'),
-    (value: 'romantic', label: 'Romantic', asset: 'female/romantic'),
-    (value: 'avant_garde', label: 'Avant-Garde', asset: 'female/avant_garde'),
-  ];
+  static const _womens = blueprintAestheticsWomens;
 
   /// The "Want to get more specific?" tags, the same for every card set.
-  static const _microTags = <({String value, String label})>[
-    (value: 'quiet_luxury', label: 'Quiet Luxury'),
-    (value: 'french_chic', label: 'French Chic'),
-    (value: 'monochrome', label: 'Monochrome'),
-    (value: 'coastal_grandmother', label: 'Coastal Grandmother'),
-    (value: 'artisanal_folk', label: 'Artisanal Folk'),
-    (value: '90s_slouch', label: '90s Slouch'),
-  ];
+  static const _microTags = blueprintMicroAesthetics;
 
   final _selected = <String>{};
   final _micro = <String>{};

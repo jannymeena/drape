@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,38 +28,7 @@ class BlueprintPalettesScreen extends ConsumerStatefulWidget {
 class _BlueprintPalettesScreenState
     extends ConsumerState<BlueprintPalettesScreen> {
   /// Backend `ColorPalette` literals, their labels and swatches (mockup).
-  static const _palettes = <({String value, String label, List<Color> dots})>[
-    (
-      value: 'neutrals',
-      label: 'Neutrals',
-      dots: [Color(0xFF1C1A19), Color(0xFF807B77), Color(0xFFF5F0EA)],
-    ),
-    (
-      value: 'earth_tones',
-      label: 'Earth tones',
-      dots: [Color(0xFF6B4530), Color(0xFFC89E78), Color(0xFF636F48)],
-    ),
-    (
-      value: 'jewel_tones',
-      label: 'Jewel tones',
-      dots: [Color(0xFF1E2E4A), Color(0xFF1D503E), Color(0xFF652233)],
-    ),
-    (
-      value: 'pastels',
-      label: 'Pastels',
-      dots: [Color(0xFFE8B8B8), Color(0xFFB6CCE2), Color(0xFFD4E2C8)],
-    ),
-    (
-      value: 'black_white',
-      label: 'Black & white',
-      dots: [Color(0xFF121110), Color(0xFFFFFFFF), Color(0xFF555350)],
-    ),
-    (
-      value: 'bold_bright',
-      label: 'Bold & bright',
-      dots: [Color(0xFF1E40AF), Color(0xFFE59E18), Color(0xFFDC2626)],
-    ),
-  ];
+  static const _palettes = blueprintPalettes;
 
   final _selected = <String>{};
 

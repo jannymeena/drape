@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../models/blueprint_options.dart';
 import '../models/body_shapes.dart';
 import '../onboarding_controller.dart';
 import '../shape_finder/shape_finder_controller.dart';
@@ -89,36 +90,24 @@ const _copy = {
     fitTitle: 'How do you prefer your clothes to fit?',
     topHeading: 'Preferred top fit',
     bottomHeading: 'Preferred bottom fit',
-    tops: [
-      ('slim', 'Slim fitted'),
-      ('regular', 'Regular fit'),
-      ('loose', 'Loose'),
-    ],
-    bottoms: [
-      ('skinny', 'Skinny fit'),
-      ('relaxed', 'Relaxed fit'),
-      ('baggy', 'Baggy'),
-    ],
+    tops: blueprintFitTopsWomens,
+    bottoms: blueprintFitBottomsWomens,
   ),
   BodyShapeSet.mens: _Copy(
     title: 'Which build feels closest?',
     fitTitle: 'Fit preferences',
     topHeading: 'Preferred top fit',
     bottomHeading: 'Preferred trouser fit',
-    tops: [('slim', 'Slim'), ('regular', 'Regular'), ('loose', 'Relaxed')],
-    bottoms: [
-      ('skinny', 'Slim'),
-      ('relaxed', 'Straight'),
-      ('baggy', 'Relaxed'),
-    ],
+    tops: blueprintFitTopsMens,
+    bottoms: blueprintFitBottomsMens,
   ),
   BodyShapeSet.neutral: _Copy(
     title: 'Which shape feels closest?',
     fitTitle: 'How do you prefer clothes to fit?',
     topHeading: 'Top fit',
     bottomHeading: 'Bottom fit',
-    tops: [('slim', 'Fitted'), ('regular', 'Regular'), ('loose', 'Oversized')],
-    bottoms: [('skinny', 'Slim'), ('relaxed', 'Straight'), ('baggy', 'Wide')],
+    tops: blueprintFitTopsNeutral,
+    bottoms: blueprintFitBottomsNeutral,
   ),
 };
 

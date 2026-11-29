@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,22 +24,10 @@ class BlueprintGoalsScreen extends ConsumerStatefulWidget {
 }
 
 class _BlueprintGoalsScreenState extends ConsumerState<BlueprintGoalsScreen> {
-  static const _feelings = <(String, String)>[
-    ('confident_anywhere', 'Confident wherever I go'),
-    ('found_my_look', 'Like I’ve finally found my look'),
-    ('excited_not_stressed', 'Excited to get dressed, not stressed'),
-    ('proud_no_second_guessing', 'Proud to show up without second-guessing'),
-  ];
+  static const _feelings = blueprintThreeMonthFeelings;
 
   // The backend `StyleGoal` literals.
-  static const _goals = <(String, String)>[
-    ('time_saving', 'Spend less time choosing outfits'),
-    ('polished', 'Look more polished & put-together'),
-    ('maximize_wardrobe', 'Make the most of clothes I already own'),
-    ('discover_style', 'Discover my personal style'),
-    ('confidence', 'Feel more confident in what I wear'),
-    ('reduce_clutter', 'Reduce closet clutter & decision fatigue'),
-  ];
+  static const _goals = blueprintStyleGoals;
 
   final _selectedFeelings = <String>{};
   final _selectedGoals = <String>{};

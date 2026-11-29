@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +10,6 @@ import '../widgets/blueprint_choice_card.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'blueprint_shopping_screen.dart';
 
-typedef _Option = ({String value, String label});
 
 /// Step 6 of 8 — work and lifestyle: what the user does (up to two,
 /// "Other" in their own words), the dress code, how dressed up a typical day
@@ -29,48 +29,17 @@ class BlueprintWorkScreen extends ConsumerStatefulWidget {
 }
 
 class _BlueprintWorkScreenState extends ConsumerState<BlueprintWorkScreen> {
-  static const _occupations = <_Option>[
-    (value: 'office_corporate', label: 'Office / Corporate'),
-    (value: 'business', label: 'Business'),
-    (value: 'marketing', label: 'Marketing'),
-    (value: 'media_communications', label: 'Media / Communications'),
-    (value: 'tech_remote', label: 'Tech / Remote'),
-    (value: 'creative_design', label: 'Creative / Design'),
-    (value: 'healthcare', label: 'Healthcare'),
-    (value: 'education', label: 'Education'),
-    (value: 'trades_outdoor', label: 'Trades / Outdoor'),
-    (value: 'hospitality_retail', label: 'Hospitality / Retail'),
-    (value: 'student', label: 'Student'),
-    (value: 'self_employed', label: 'Self-Employed'),
-    (value: _notWorking, label: 'Not currently working'),
-    (value: _other, label: 'Other'),
-  ];
+  static const _occupations = blueprintOccupations;
   static const _notWorking = 'not_working';
   static const _other = 'other';
   static const _maxOccupations = 2;
   static const _otherMax = 40;
 
-  static const _dressCodes = <_Option>[
-    (value: 'casual', label: 'Casual'),
-    (value: 'smart_casual', label: 'Smart Casual'),
-    (value: 'business_casual', label: 'Business Casual'),
-    (value: 'business_formal', label: 'Business Formal'),
-    (value: 'uniform_other', label: 'Uniform'),
-  ];
+  static const _dressCodes = blueprintDressCodes;
 
-  static const _formality = <_Option>[
-    (value: 'athleisure', label: 'Athleisure'),
-    (value: 'casual', label: 'Casual'),
-    (value: 'smart_casual', label: 'Smart casual'),
-    (value: 'business', label: 'Business'),
-    (value: 'formal', label: 'Formal'),
-  ];
+  static const _formality = blueprintDayFormality;
 
-  static const _impressions = <_Option>[
-    (value: 'work', label: 'Work / Professional settings'),
-    (value: 'dating', label: 'Dating / Social situations'),
-    (value: 'both', label: 'Both equally'),
-  ];
+  static const _impressions = blueprintImpressions;
 
   /// Picked occupations, in the order picked.
   final _picked = <String>[];

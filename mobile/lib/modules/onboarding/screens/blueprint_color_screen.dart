@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../models/blueprint_options.dart';
 import '../models/skin_shades.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -24,27 +25,7 @@ class BlueprintColorScreen extends ConsumerStatefulWidget {
 
 class _BlueprintColorScreenState extends ConsumerState<BlueprintColorScreen> {
   /// Each undertone's swatch (a skin gradient) and its tell.
-  static const _undertones =
-      <({String value, String label, String hint, List<Color> gradient})>[
-        (
-          value: 'warm',
-          label: 'Warm',
-          hint: 'Gold jewellery suits you. Veins look greenish.',
-          gradient: [Color(0xFFF0C9A0), Color(0xFFD8A474)],
-        ),
-        (
-          value: 'cool',
-          label: 'Cool',
-          hint: 'Silver suits you. Veins look bluish.',
-          gradient: [Color(0xFFE8C1C1), Color(0xFFD29A9A)],
-        ),
-        (
-          value: 'neutral',
-          label: 'Neutral',
-          hint: 'Both silver and gold work effortlessly.',
-          gradient: [Color(0xFFE6D2C1), Color(0xFFC8A990)],
-        ),
-      ];
+  static const _undertones = blueprintUndertones;
 
   int? _shade;
   String? _undertone;

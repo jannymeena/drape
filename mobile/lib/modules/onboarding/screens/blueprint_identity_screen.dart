@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,22 +34,11 @@ class _BlueprintIdentityScreenState
   // (backend literal, label). Parallel lists would drift; tuples don't.
   // The backend still accepts 'both'; the redesign no longer offers it, so a
   // user who picked it earlier resumes with nothing selected.
-  static const _styles = <(String, String)>[
-    ('womens', 'Women’s Fashion'),
-    ('mens', 'Men’s Fashion'),
-    ('prefer_not_to_say', 'Prefer not to say'),
-  ];
+  static const _styles = blueprintShoppingStyles;
 
   /// A null value is the explicit "skip this question" signal the backend
   /// accepts — distinct from "not answered yet" (nothing selected).
-  static const _ages = <(String?, String)>[
-    ('18-24', '18–24'),
-    ('25-34', '25–34'),
-    ('35-44', '35–44'),
-    ('45-54', '45–54'),
-    ('55+', '55+'),
-    (null, 'Prefer not to say'),
-  ];
+  static const _ages = blueprintAgeRanges;
 
   final _ageQuestion = GlobalKey();
 
