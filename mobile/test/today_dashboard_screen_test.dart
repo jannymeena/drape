@@ -16,8 +16,6 @@ import 'package:mobile/modules/today/models/today_dashboard.dart';
 import 'package:mobile/modules/today/models/usage.dart';
 import 'package:mobile/modules/today/screens/today_dashboard_screen.dart';
 import 'package:mobile/modules/today/today_service.dart';
-import 'package:mobile/modules/shop/models/shop.dart';
-import 'package:mobile/modules/shop/shop_service.dart';
 import 'package:mobile/modules/stylist/models/stylist.dart';
 import 'package:mobile/modules/stylist/stylist_service.dart';
 import 'package:mobile/modules/today/widgets/outfit_card_skeleton.dart';
@@ -173,8 +171,7 @@ Widget _host(
     dayPlansServiceProvider.overrideWithValue(
       FakeDayPlansService(plans: plans),
     ),
-    // Shop the look stays off the network: no feed, and gaps only when given.
-    shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),
+    // Shop the look stays off the network: gaps only when given.
     gapAnalyzerProvider.overrideWith(
       (ref) async =>
           gaps ?? const GapAnalyzer(ready: true, itemCount: 12, minItems: 10),
@@ -1012,7 +1009,6 @@ void main() {
             (ref) => NotificationsController.seeded(const []),
           ),
           dayPlansServiceProvider.overrideWithValue(FakeDayPlansService()),
-          shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),
           stylistServiceProvider.overrideWithValue(shop),
           todayServiceProvider.overrideWithValue(_StubService(_frame())),
           dashboardCacheProvider.overrideWithValue(_NullCache()),

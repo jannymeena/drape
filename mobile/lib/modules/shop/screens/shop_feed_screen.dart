@@ -60,6 +60,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
       current: s.filters,
       colourFacets: s.browse?.colourFacets ?? const [],
       mySizes: s.browse?.mySizes ?? const {},
+      saleAvailable: s.browse?.saleAvailable ?? true,
     );
     if (picked != null) _c.setFilters(picked);
   }

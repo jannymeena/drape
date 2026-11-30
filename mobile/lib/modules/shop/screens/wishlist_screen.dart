@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -11,7 +10,7 @@ import '../models/shop.dart';
 import '../shop_image_cache.dart';
 import '../shop_service.dart';
 import '../widgets/wishlist_toast.dart';
-import 'in_app_browser_screen.dart';
+import '../widgets/shop_product_card.dart';
 
 class WishlistScreen extends ConsumerWidget {
   static const path = 'wishlist';
@@ -53,7 +52,7 @@ class WishlistScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
                   Text(
-                    'CURATED SELECTION',
+                    'SAVED PIECES',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: AppColors.taupe,
                       letterSpacing: 1.4,
@@ -62,7 +61,8 @@ class WishlistScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'A collection of pieces that elevate your personal aesthetic. Each item is selected to harmonize with your existing wardrobe.',
+                    'Everything you’ve hearted in the Shop. Tap a piece to see '
+                    'it at the shop.',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 20),
@@ -72,7 +72,13 @@ class WishlistScreen extends ConsumerWidget {
                     for (final entry in items) ...[
                       _WishCard(
                         entry: entry,
-                        onOpen: () => context.goNamed(InAppBrowserScreen.name),
+                        // The shop's own page, like a Shop card.
+                        onOpen: entry.product.productUrl.isEmpty
+                            ? null
+                            : () => openProductLink(
+                                context,
+                                entry.product.productUrl,
+                              ),
                         onBuy: entry.product.productUrl.isEmpty
                             ? null
                             : () => openProductLink(
@@ -95,17 +101,19 @@ class WishlistScreen extends ConsumerWidget {
 
 class _WishCard extends StatelessWidget {
   final WishlistEntry entry;
-  final VoidCallback onOpen;
+  final VoidCallback? onOpen;
   final VoidCallback? onBuy;
   final VoidCallback onRemove;
   const _WishCard({
     required this.entry,
-    required this.onOpen,
+    this.onOpen,
     this.onBuy,
     required this.onRemove,
   });
 
-  String _money(int cents) => '\$${(cents / 100).toStringAsFixed(2)}';
+  /// "$45 USD" — the product's own currency, as on the Shop cards.
+  String _money(int cents) =>
+      ShopProductCard.price(cents, entry.product.currency);
 
   @override
   Widget build(BuildContext context) {

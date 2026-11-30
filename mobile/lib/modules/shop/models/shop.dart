@@ -39,20 +39,6 @@ class ShopProduct {
       );
 }
 
-class ShopFeed {
-  const ShopFeed({required this.products, required this.measurementsComplete});
-
-  final List<ShopProduct> products;
-  final bool measurementsComplete;
-
-  factory ShopFeed.fromJson(Map<String, dynamic> json) => ShopFeed(
-        products: (json['products'] as List<dynamic>)
-            .map((e) => ShopProduct.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        measurementsComplete: json['measurements_complete'] as bool? ?? false,
-      );
-}
-
 /// A real catalog product inside an advisor look — snapshotted server-side,
 /// so it carries everything the card and the Buy link need.
 class WishlistEntry {

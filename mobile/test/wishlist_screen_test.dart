@@ -52,9 +52,13 @@ void main() {
         tester.renderObject<RenderBox>(find.byWidget(w)).size.height,
     ].where((h) => h > 40); // skip the small Buy pills
     expect(cardHeights, [88 + 28, 88 + 28]);
-    expect(find.text('PRICE DROP \$5.00'), findsOneWidget);
+    expect(find.text('PRICE DROP \$5 CAD'), findsOneWidget);
     expect(find.text('BUY'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+
+    // What it really is: the pieces you hearted.
+    expect(find.text('SAVED PIECES'), findsOneWidget);
+    expect(find.text('CURATED SELECTION'), findsNothing);
 
     // No share icon, no closing quote.
     expect(find.byIcon(Icons.ios_share), findsNothing);

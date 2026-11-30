@@ -19,12 +19,14 @@ Future<ShopFilters?> showShopFiltersSheet(
   required ShopFilters current,
   required List<String> colourFacets,
   required Map<String, String> mySizes,
+  bool saleAvailable = true,
 }) => AppBottomSheet.show<ShopFilters>(
   context,
   builder: (_) => _FiltersSheet(
     current: current,
     colourFacets: colourFacets,
     mySizes: mySizes,
+    saleAvailable: saleAvailable,
   ),
 );
 
@@ -111,11 +113,15 @@ class _FiltersSheet extends ConsumerStatefulWidget {
     required this.current,
     required this.colourFacets,
     required this.mySizes,
+    this.saleAvailable = true,
   });
 
   final ShopFilters current;
   final List<String> colourFacets;
   final Map<String, String> mySizes;
+
+  /// Something in the shop is on sale: offers "On sale only".
+  final bool saleAvailable;
 
   @override
   ConsumerState<_FiltersSheet> createState() => _FiltersSheetState();
@@ -360,37 +366,41 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
               selected: _f.sizes,
               onTap: (v) => _set(_f.copyWith(sizes: _toggle(_f.sizes, v))),
             ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'On sale only',
-                        style: HubText.title(context).copyWith(fontSize: 14),
-                      ),
-                      Text(
-                        'Only items marked down by the store',
-                        style: HubText.subtitle(context),
-                      ),
-                    ],
+          // Hidden while nothing in the shop is marked down (the feed may
+          // carry no original prices) — unless it's already on.
+          if (widget.saleAvailable || _f.onSale) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'On sale only',
+                          style: HubText.title(context).copyWith(fontSize: 14),
+                        ),
+                        Text(
+                          'Only items marked down by the store',
+                          style: HubText.subtitle(context),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                AppSwitch(
-                  value: _f.onSale,
-                  onChanged: (v) => _set(_f.copyWith(onSale: v)),
-                ),
-              ],
+                  AppSwitch(
+                    value: _f.onSale,
+                    onChanged: (v) => _set(_f.copyWith(onSale: v)),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
           const SheetHeading('Sort by'),
           for (final (value, label) in shopSorts)

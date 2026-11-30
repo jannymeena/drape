@@ -18,17 +18,9 @@ import 'package:mobile/modules/onboarding/screens/blueprint_reveal_screen.dart';
 import 'package:mobile/modules/onboarding/screens/blueprint_shopping_screen.dart';
 import 'package:mobile/modules/onboarding/screens/blueprint_work_screen.dart';
 import 'package:mobile/modules/onboarding/screens/wardrobe_setup_screen.dart';
-import 'package:mobile/modules/shop/shop_service.dart';
 import 'package:mobile/shared/models/api_error.dart';
 import 'package:mobile/shared/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
-
-class _NoopShopService extends ShopService {
-  _NoopShopService() : super(Dio());
-
-  @override
-  Future<void> prefetchFeed() async {}
-}
 
 /// Records what each step posted without touching the network.
 class _StubService extends OnboardingService {
@@ -164,7 +156,6 @@ ProviderContainer _container(_StubService service) {
     overrides: [
       onboardingServiceProvider.overrideWithValue(service),
       // Step 1 prefetches the shop feed; keep it off the network.
-      shopServiceProvider.overrideWithValue(_NoopShopService()),
     ],
   );
 }

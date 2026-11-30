@@ -60,7 +60,6 @@ import '../../modules/profile/screens/invite_earn_screen.dart';
 import '../../modules/profile/screens/privacy_and_data_screen.dart';
 import '../../modules/profile/screens/profile_hub_screen.dart';
 import '../../modules/profile/screens/report_bug_screen.dart';
-import '../../modules/shop/screens/in_app_browser_screen.dart';
 import '../../modules/shop/screens/shop_feed_screen.dart';
 import '../../modules/shop/screens/wishlist_screen.dart';
 import '../../modules/today/screens/ai_reasoning_detail_screen.dart';
@@ -551,11 +550,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: ShopFeedScreen.name,
                 builder: (_, _) => const ShopFeedScreen(),
                 routes: [
-                  GoRoute(
-                    path: InAppBrowserScreen.path,
-                    name: InAppBrowserScreen.name,
-                    builder: (_, _) => const InAppBrowserScreen(),
-                  ),
                   GoRoute(
                     path: WishlistScreen.path,
                     name: WishlistScreen.name,

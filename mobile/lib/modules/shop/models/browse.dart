@@ -130,6 +130,7 @@ class ShopBrowse {
     this.popular = const [],
     this.colourFacets = const [],
     this.mySizes = const {},
+    this.saleAvailable = true,
   });
 
   final List<BrowseProduct> results;
@@ -141,6 +142,9 @@ class ShopBrowse {
   final List<BrowseProduct> popular;
   final List<String> colourFacets;
   final Map<String, String> mySizes;
+
+  /// Anything in the shop is marked down right now.
+  final bool saleAvailable;
 
   bool get hasMore => results.length < total;
 
@@ -161,6 +165,7 @@ class ShopBrowse {
     popular: _list(j['popular']),
     colourFacets: (j['colour_facets'] as List? ?? const []).cast<String>(),
     mySizes: ((j['my_sizes'] as Map?) ?? const {}).cast<String, String>(),
+    saleAvailable: j['sale_available'] as bool? ?? true,
   );
 
   ShopBrowse copyWith({
@@ -178,6 +183,7 @@ class ShopBrowse {
     popular: popular ?? this.popular,
     colourFacets: colourFacets,
     mySizes: mySizes,
+    saleAvailable: saleAvailable,
   );
 }
 

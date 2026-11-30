@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../shop/shop_service.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_choice_card.dart';
@@ -66,16 +63,13 @@ class _BlueprintIdentityScreenState
     final style = _style;
     if (style == null || _leaving) return;
 
-    final shop = ref.read(shopServiceProvider);
     ref
         .read(onboardingControllerProvider.notifier)
         .setBlueprintIdentity(
           shoppingStyle: style,
           ageRange: _ageIndex == null ? null : _ages[_ageIndex!].$1,
         )
-        // Shopping style is saved, so the gender-filtered shop feed is final:
-        // warm its cache while the rest of onboarding runs.
-        .then((_) => unawaited(shop.prefetchFeed()))
+        .then<void>((_) {})
         // A failure needs no message here: it's retried with the next save.
         .catchError((_) {}, test: (e) => e is ApiException);
 

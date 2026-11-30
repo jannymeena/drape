@@ -126,6 +126,10 @@ class ShopBrowseController extends StateNotifier<ShopBrowseState> {
   static bool _changed(ShopBrowse current, ShopBrowse fresh) {
     String sig(Iterable<BrowseProduct> l) => jsonEncode([for (final p in l) _p(p)]);
     return current.total != fresh.total ||
+        // What the filter sheet offers follows the catalogue too.
+        current.saleAvailable != fresh.saleAvailable ||
+        jsonEncode(current.colourFacets) != jsonEncode(fresh.colourFacets) ||
+        jsonEncode(current.mySizes) != jsonEncode(fresh.mySizes) ||
         sig(current.forYou) != sig(fresh.forYou) ||
         sig(current.results.take(fresh.results.length)) != sig(fresh.results);
   }
@@ -322,6 +326,7 @@ class ShopBrowseController extends StateNotifier<ShopBrowseState> {
     'popular': const [],
     'colour_facets': b.colourFacets,
     'my_sizes': b.mySizes,
+    'sale_available': b.saleAvailable,
   };
 }
 

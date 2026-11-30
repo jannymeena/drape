@@ -205,4 +205,15 @@ void main() {
     expect(prefs.getString(SessionStore.shopBrowseCacheKey), isNull);
     expect(prefs.getString(SessionStore.shopSavedCacheKey), isNull);
   });
+
+  test('a change in what the filters offer (on sale) also updates', () async {
+    SharedPreferences.setMockInitialValues({
+      SessionStore.shopBrowseCacheKey: jsonEncode(_browse()),
+    });
+    final server = _Server()..body = {..._browse(), 'sale_available': false};
+    final c = _container(server);
+    c.read(shopBrowseProvider);
+    await _settle();
+    expect(c.read(shopBrowseProvider).browse!.saleAvailable, isFalse);
+  });
 }

@@ -2,27 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/modules/shop/models/shop.dart';
 
 void main() {
-  test('ShopFeed parses products and the measurements gate', () {
-    final feed = ShopFeed.fromJson({
-      'products': [
-        {
-          'id': 'p1',
-          'name': 'White Linen Shirt',
-          'brand': 'Everlane',
-          'category': 'tops',
-          'price_cents': 6800,
-          'currency': 'CAD',
-          'image_url': 'https://cdn/x.jpg',
-          'product_url': 'https://shop/x',
-          'retailer': 'Everlane',
-        },
-      ],
-      'measurements_complete': false,
-    });
-    expect(feed.products.single.priceLabel, r'$68.00');
-    expect(feed.measurementsComplete, isFalse);
-  });
-
   test('WishlistEntry surfaces price drops', () {
     final entry = WishlistEntry.fromJson({
       'product': {
