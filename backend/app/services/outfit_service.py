@@ -1229,13 +1229,17 @@ async def generate_one(
     styling: DayStyling,
     slot: Optional[int] = None,
     excluded_item_ids: Iterable[UUID] = (),
+    keep: Sequence[WardrobeItem] = (),
+    feedback: str = "",
     lat: Optional[float] = None,
     lon: Optional[float] = None,
 ) -> Outfit:
     """Generate + persist one outfit for `styling` from the current mode's
     pieces (`wardrobe_mode`) that suit the occasion. With a `slot` it's one
     of Today's looks for the day's plan, kept distinct from the plan's
-    other slots."""
+    other slots. `keep` pieces are always in the result (Change it's "Keep
+    these pieces"); `feedback` tells the stylist what to change. Looks the
+    user marked "Not for me" are never repeated."""
     mode = wardrobe_mode(db, user=user)
     all_items = _user_wardrobe(db, user_id=user.id, mode=mode)
     if not all_items:
@@ -1251,6 +1255,8 @@ async def generate_one(
         suited = all_items
     excluded_set = set(excluded_item_ids)
     pool = [i for i in suited if i.id not in excluded_set]
+    # Kept pieces are in, whatever the occasion filter thought of them.
+    pool += [k for k in keep if k.id not in {p.id for p in pool}]
     if next(_complete_looks(pool, rule), None) is None:
         # Leaving out the prior look's pieces (regenerate) left nothing like
         # a complete look; style from every suitable piece instead.
@@ -1266,6 +1272,7 @@ async def generate_one(
 
     others = _other_looks(db, user=user, styling=styling, mode=mode, slot=slot)
     avoid = {_base_of(payload_to_outfit_items(o.items)) for o in others}
+    avoid |= disliked_looks(db, user=user)
     other_sections = [
         (f"Look {o.slot + 1}", [i.name for i in payload_to_outfit_items(o.items)])
         for o in others
@@ -1292,7 +1299,9 @@ async def generate_one(
             rule=rule,
             styling=styling,
             other_sections=other_sections,
-            note="\n\n".join(n for n in (_NO_SHOES_NOTE if no_shoes else "", note) if n),
+            note="\n\n".join(
+                n for n in (_NO_SHOES_NOTE if no_shoes else "", feedback, note) if n
+            ),
             **wearer,
         )
         return _parse_proposal(text, _item_ref_map(candidates), occasion)
@@ -1325,6 +1334,8 @@ async def generate_one(
         proposal = fallback()
         chosen = materialize(proposal)
 
+    if keep:
+        chosen = _with_kept(chosen, keep)
     chosen = chosen[:_MAX_ITEMS_PER_OUTFIT]
     outfit = _new_outfit(
         user=user,
@@ -1350,6 +1361,91 @@ async def generate_one(
         score=outfit.compatibility_score,
     )
     return outfit
+
+
+def _with_kept(
+    chosen: list[OutfitItem], keep: Sequence[WardrobeItem]
+) -> list[OutfitItem]:
+    """The look with every kept piece in it: kept pieces first, then the
+    chosen ones that don't clash with them (same slot — accessories can
+    stack)."""
+    kept = [_to_outfit_item(k) for k in keep]
+    kept_ids = {k.item_id for k in kept}
+    kept_roles = {_role(k) for k in kept} - {None, "accessory"}
+    return kept + [
+        c for c in chosen if c.item_id not in kept_ids and _role(c) not in kept_roles
+    ]
+
+
+# "Not for me": looks (their base pieces) never to suggest again, kept on
+# the user's settings (style_preferences.disliked_looks), newest last.
+_DISLIKED_KEY = "disliked_looks"
+_DISLIKED_MAX = 100
+
+
+def disliked_looks(db: Session, *, user: User) -> set[frozenset[UUID]]:
+    from app.services import settings_service
+
+    prefs = settings_service.get_or_create(db, user=user).style_preferences or {}
+    out: set[frozenset[UUID]] = set()
+    for look in prefs.get(_DISLIKED_KEY) or []:
+        try:
+            out.add(frozenset(UUID(i) for i in look))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _record_disliked(db: Session, *, user: User, base: frozenset[UUID]) -> None:
+    if not base:
+        return
+    from app.services import settings_service
+
+    settings = settings_service.get_or_create(db, user=user)
+    prefs = dict(settings.style_preferences or {})
+    looks = [l for l in prefs.get(_DISLIKED_KEY) or [] if set(l) != {str(i) for i in base}]
+    looks.append(sorted(str(i) for i in base))
+    prefs[_DISLIKED_KEY] = looks[-_DISLIKED_MAX:]
+    settings.style_preferences = prefs  # a new dict, so the JSONB change is saved
+    db.commit()
+
+
+# Change it's "What feels off" → what the stylist is told.
+CHANGE_REASONS: dict[str, str] = {
+    "too_formal": "it felt too formal — go more relaxed",
+    "too_casual": "it felt too casual — dress it up a little",
+    "too_warm": "it was too warm for the day — lighter layers",
+    "too_cold": "it wasn't warm enough — add warmth",
+    "not_my_colours": "the colours weren't theirs — use different colours",
+    "wore_recently": "they wore it recently — use different pieces",
+    "not_my_style": "it isn't their style",
+}
+
+
+def _change_feedback(
+    prior: Sequence[OutfitItem],
+    *,
+    reasons: Sequence[str],
+    note: Optional[str],
+    keep: Sequence[WardrobeItem],
+) -> str:
+    said = [CHANGE_REASONS[r] for r in reasons if r in CHANGE_REASONS]
+    if note and note.strip():
+        said.append(note.strip()[:140])
+    lines = [
+        "The user asked to change their previous look ("
+        + ", ".join(i.name for i in prior)
+        + ")."
+    ]
+    if said:
+        lines.append("What felt off: " + "; ".join(said) + ".")
+    if keep:
+        lines.append(
+            "Keep these pieces in the new look: "
+            + ", ".join(k.name for k in keep)
+            + "."
+        )
+    return " ".join(lines)
 
 
 async def generate_for_user(
@@ -1442,22 +1538,24 @@ def mix_and_match(
     outfit_id: UUID,
     swaps: Sequence[MixSwap],
 ) -> tuple[Outfit, int]:
-    """Apply a list of (old, new) item swaps. Validates new ids belong to the
-    user's wardrobe. Recomputes compatibility deterministically — no AI call."""
+    """Apply the look's changes: swaps (old → new), additions (a new piece
+    for an empty slot, no old id) and removals (an old piece, no new id).
+    New ids must be the user's own pieces; old ids must be in the outfit.
+    The result keeps at least _MIN_ITEMS_PER_OUTFIT pieces and one piece per
+    slot (accessories can stack). Recomputes compatibility deterministically — no AI call."""
     outfit = _get_outfit_owned(db, user=user, outfit_id=outfit_id)
     current_items = payload_to_outfit_items(outfit.items)
 
-    # Validate new ids are owned by this user.
-    new_ids = {s.new_item_id for s in swaps}
+    # New pieces must be the user's.
+    new_ids = {s.new_item_id for s in swaps if s.new_item_id is not None}
     new_rows = list(
         db.scalars(
             select(WardrobeItem).where(
                 WardrobeItem.user_id == user.id, WardrobeItem.id.in_(new_ids)
             )
         ).all()
-    )
-    found_new = {r.id for r in new_rows}
-    missing = new_ids - found_new
+    ) if new_ids else []
+    missing = new_ids - {r.id for r in new_rows}
     if missing:
         raise OutfitError(
             "invalid_swap",
@@ -1465,24 +1563,44 @@ def mix_and_match(
         )
     new_by_id = {r.id: r for r in new_rows}
 
-    # Apply swaps, preserving order. Each old_item_id must currently be in the
-    # outfit; otherwise the client's view is stale.
-    swap_map = {s.old_item_id: s.new_item_id for s in swaps}
-    updated: list[OutfitItem] = []
-    seen_olds: set[UUID] = set()
-    for it in current_items:
-        if it.item_id in swap_map:
-            new_id = swap_map[it.item_id]
-            row = new_by_id[new_id]
-            updated.append(_to_outfit_item(row))
-            seen_olds.add(it.item_id)
-        else:
-            updated.append(it)
-    missing_olds = set(swap_map.keys()) - seen_olds
+    # Each old id must currently be in the outfit; otherwise the client's
+    # view is stale.
+    current_ids = {it.item_id for it in current_items}
+    old_ids = {s.old_item_id for s in swaps if s.old_item_id is not None}
+    missing_olds = old_ids - current_ids
     if missing_olds:
         raise OutfitError(
             "invalid_swap",
             f"Old item id(s) not in this outfit: {sorted(str(i) for i in missing_olds)}",
+        )
+
+    replace = {
+        s.old_item_id: s.new_item_id for s in swaps if s.old_item_id is not None
+    }
+    updated: list[OutfitItem] = []
+    for it in current_items:
+        if it.item_id not in replace:
+            updated.append(it)
+        elif replace[it.item_id] is not None:  # swapped
+            updated.append(_to_outfit_item(new_by_id[replace[it.item_id]]))
+        # else: removed
+    for s_ in swaps:
+        if s_.old_item_id is None and s_.new_item_id is not None:  # added
+            updated.append(_to_outfit_item(new_by_id[s_.new_item_id]))
+
+    # One piece per slot — accessories (bag, jewellery …) can stack.
+    roles = [r for r in (_role(i) for i in updated) if r not in (None, "accessory")]
+    if len(roles) != len(set(roles)):
+        raise OutfitError("invalid_swap", "A look can't have two pieces for one slot.")
+    if len(updated) < _MIN_ITEMS_PER_OUTFIT:
+        raise OutfitError(
+            "invalid_swap",
+            f"A look needs at least {_MIN_ITEMS_PER_OUTFIT} pieces.",
+        )
+    if len(updated) > _MAX_ITEMS_PER_OUTFIT:
+        raise OutfitError(
+            "invalid_swap",
+            f"A look can have at most {_MAX_ITEMS_PER_OUTFIT} pieces.",
         )
 
     # Recompute compatibility from the final lineup (shop pieces included).
@@ -1515,13 +1633,45 @@ async def regenerate(
     ai: AIProvider,
     weather: WeatherProvider,
     outfit_id: UUID,
+    keep_item_ids: Sequence[UUID] = (),
+    reasons: Sequence[str] = (),
+    note: Optional[str] = None,
+    not_for_me: bool = False,
 ) -> Outfit:
     """A fresh AI-generated version of an outfit, excluding the prior
     outfit's items so the result is visibly different. Same plan and slot:
-    on Today it takes the prior card's place."""
+    on Today it takes the prior card's place.
+
+    Change it's "Update this outfit" adds constraints: `keep_item_ids` (the
+    prior look's own pieces that stay), `reasons` / `note` (what felt off,
+    told to the stylist) and `not_for_me` (never suggest the prior look
+    again)."""
     prior = _get_outfit_owned(db, user=user, outfit_id=outfit_id)
     prior_items = payload_to_outfit_items(prior.items)
-    excluded = {i.item_id for i in prior_items}
+    keep_ids = set(keep_item_ids)
+    if not keep_ids <= {i.item_id for i in prior_items}:
+        raise OutfitError("invalid_keep", "Only this outfit's pieces can be kept.")
+    keep_rows = (
+        list(
+            db.scalars(
+                select(WardrobeItem).where(
+                    WardrobeItem.user_id == user.id, WardrobeItem.id.in_(keep_ids)
+                )
+            )
+        )
+        if keep_ids
+        else []
+    )
+    if len(keep_rows) != len(keep_ids):
+        raise OutfitError("invalid_keep", "Only your own pieces can be kept.")
+    if not_for_me:
+        _record_disliked(db, user=user, base=_base_of(prior_items))
+    excluded = {i.item_id for i in prior_items} - keep_ids
+    feedback = (
+        _change_feedback(prior_items, reasons=reasons, note=note, keep=keep_rows)
+        if keep_ids or reasons or (note and note.strip()) or not_for_me
+        else ""
+    )
     current = today_styling(db, user=user)
     same_plan = current is not None and (current.day_occasion, current.dress_level) == (
         prior.day_occasion,
@@ -1549,12 +1699,17 @@ async def regenerate(
         styling=styling,
         slot=prior.slot if on_today else None,
         excluded_item_ids=excluded,
+        keep=keep_rows,
+        feedback=feedback,
     )
     _log.info(
         "outfit.regenerated",
         user_id=str(user.id),
         prior_id=str(prior.id),
         new_id=str(fresh.id),
+        kept=len(keep_rows),
+        reasons=list(reasons),
+        not_for_me=not_for_me,
     )
     return fresh
 
@@ -1587,8 +1742,54 @@ def get_reasoning(
         items=reasoning_items,
         compatibility_score=outfit.compatibility_score,
         compatibility_label=_compatibility_label(score),
-        factors=["Color harmony", "Occasion appropriateness", "Wardrobe rotation"],
+        factors=_factors(db, user=user, outfit=outfit, items=items),
     )
+
+
+_ROTATION_DAYS = 14
+
+
+def _factors(
+    db: Session, *, user: User, outfit: Outfit, items: Sequence[OutfitItem]
+) -> list[str]:
+    """What this outfit was actually styled around, as short chips —
+    only what's true of it: the weather it was made for, the occasion, a
+    calm colour story, the user's palette, pieces not worn lately, and
+    their fit summary when they let outfits use it."""
+    from app.services import colours
+
+    out: list[str] = []
+    w = outfit.weather_context or {}
+    if w.get("condition") and w.get("temp_c") is not None:
+        out.append(f"Dressed for {round(w['temp_c'])}°, {str(w['condition']).lower()}")
+    if outfit.occasion and outfit.occasion != "other":
+        out.append(f"Right for {occasion_rules.label(outfit.occasion).lower()}")
+
+    families = {colours.colour_family(i.color_name) for i in items} - {None}
+    accents = {f for f in families if not colours.is_neutral(f)}
+    if families and len(accents) <= 1:
+        out.append("Colour harmony")
+    if user.personalize:
+        palettes = (user.style_profile or {}).get("color_palettes") or []
+        liked = set().union(
+            *(colours.PALETTE_FAMILIES.get(p, frozenset()) for p in palettes)
+        )
+        if liked and families and families <= liked | set(colours.NEUTRALS):
+            out.append("In your palette")
+
+    own_ids = [i.item_id for i in items if not i.is_starter_wardrobe and not i.product_id]
+    if own_ids:
+        cutoff = user_today(user, now_utc=_now()) - timedelta(days=_ROTATION_DAYS)
+        rows = db.scalars(
+            select(WardrobeItem).where(
+                WardrobeItem.user_id == user.id, WardrobeItem.id.in_(own_ids)
+            )
+        )
+        if any(r.last_worn is None or r.last_worn < cutoff for r in rows):
+            out.append("Wardrobe rotation")
+    if user.personalize and measurements_service.fit_profile_for_user(db, user=user):
+        out.append("Suits your shape")
+    return out
 
 
 # ---------------------------------------------------------------------------

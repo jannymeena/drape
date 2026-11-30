@@ -81,3 +81,8 @@ class DayPlanDayResponse(BaseModel):
 
 class DayPlansResponse(BaseModel):
     days: list[DayPlanDayResponse]
+
+
+class CopyLastWeekResponse(BaseModel):
+    copied: int  # days planned from last week
+    days: list[DayPlanDayResponse]  # the next 7 days, as they now resolve

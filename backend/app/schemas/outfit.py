@@ -14,7 +14,14 @@ from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, computed_field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    model_validator,
+)
 
 from app.schemas.day_plan import DayPlanDayResponse
 from app.data import occasion_rules
@@ -243,8 +250,39 @@ class OutfitReasoningResponse(BaseModel):
 
 
 class MixSwap(BaseModel):
-    old_item_id: UUID
-    new_item_id: UUID
+    """One change to the look: swap (both ids), add a piece to an empty
+    slot (no old id) or remove one (no new id)."""
+
+    old_item_id: UUID | None = None
+    new_item_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def _one_side(self) -> "MixSwap":
+        if self.old_item_id is None and self.new_item_id is None:
+            raise ValueError("A change needs an old or a new item id.")
+        return self
+
+
+ChangeReason = Literal[
+    "too_formal",
+    "too_casual",
+    "too_warm",
+    "too_cold",
+    "not_my_colours",
+    "wore_recently",
+    "not_my_style",
+    "other",
+]
+
+
+class RegenerateRequest(BaseModel):
+    """Change it's "Update this outfit". All optional: an empty body is a
+    plain regenerate."""
+
+    reasons: list[ChangeReason] = Field(default_factory=list, max_length=3)
+    note: str | None = Field(default=None, max_length=140)  # the "Other" text
+    keep_item_ids: list[UUID] = Field(default_factory=list, max_length=6)
+    not_for_me: bool = False
 
 
 class MixAndMatchRequest(BaseModel):

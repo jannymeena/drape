@@ -211,6 +211,35 @@ def save(
     return resolve_day(db, user=user, day=day)
 
 
+def copy_last_week(db: Session, *, user: User) -> tuple[int, list[ResolvedDay]]:
+    """Plan the next 7 days (today on) like the same weekdays last week.
+    Days that already have a plan keep it; last week's empty days copy
+    nothing. Returns (days copied, the next 7 days as they now resolve)."""
+    today = user_today(user)
+    last_week = resolve_range(
+        db, user=user, start=today - timedelta(days=7), end=today - timedelta(days=1)
+    )
+    upcoming = {d.date: d for d in resolve_range(db, user=user, start=today)}
+    _lock_user(db, user)
+    copied = 0
+    for src in last_week:
+        target = src.date + timedelta(days=7)
+        if not src.has_plan or upcoming[target].has_plan:
+            continue
+        _upsert_override(
+            db,
+            user=user,
+            day=target,
+            occasion=src.occasion,
+            dress_level=src.dress_level,
+            note=src.note,
+        )
+        copied += 1
+    db.commit()
+    _log.info("day_plan.copied_last_week", user_id=str(user.id), copied=copied)
+    return copied, resolve_range(db, user=user, start=today)
+
+
 def clear(
     db: Session,
     *,

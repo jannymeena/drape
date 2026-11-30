@@ -95,6 +95,9 @@ class _CannedAIProvider(AIProvider):
 
     def __init__(self) -> None:
         self.calls = 0
+        # Each request's full text (system + last message), for tests that
+        # check what the stylist was told.
+        self.prompts: list[str] = []
 
     async def chat(
         self,
@@ -113,6 +116,7 @@ class _CannedAIProvider(AIProvider):
         # Tier 1.3 moved the item list into the (cacheable) system prefix;
         # sniff both so id extraction keeps working.
         prompt = f"{system or ''}\n{prompt}"
+        self.prompts.append(prompt)
         # Extract item ids in the same order the prompt presented them.
         import re
 

@@ -3,6 +3,7 @@
   - GET    /today/plans?from=&to=   resolved days (default: the next 7)
   - PUT    /today/plans/{date}      save a day (scope=day | from_now)
   - DELETE /today/plans/{date}      clear a day (scope=day | from_now)
+  - POST   /today/plans/copy-last-week   plan the next 7 days like last week
 
 See `app/services/day_plan_service.py` for how a day resolves and what each
 scope does.
@@ -18,6 +19,7 @@ from app.api.dependencies.auth import get_current_user
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.day_plan import (
+    CopyLastWeekResponse,
     DayPlanBody,
     DayPlanDayResponse,
     DayPlanScope,
@@ -47,6 +49,19 @@ def _translate(err: DayPlanError) -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         detail={"error": err.code, "message": str(err)},
+    )
+
+
+@router.post("/copy-last-week", response_model=CopyLastWeekResponse)
+def copy_last_week(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> CopyLastWeekResponse:
+    """Plan the coming 7 days like the same weekdays last week, leaving any
+    day already planned as it is."""
+    copied, days = day_plan_service.copy_last_week(db, user=user)
+    return CopyLastWeekResponse(
+        copied=copied, days=[to_day_response(d) for d in days]
     )
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import get_current_user
@@ -24,6 +24,7 @@ from app.schemas.outfit import (
     OutfitFavoriteResponse,
     OutfitHistoryResponse,
     OutfitReasoningResponse,
+    RegenerateRequest,
     OutfitResponse,
     payload_to_outfit_items,
 )
@@ -113,6 +114,7 @@ def reasoning(
 @router.post("/{outfit_id}/regenerate", response_model=OutfitResponse)
 async def regenerate(
     outfit_id: UUID,
+    payload: RegenerateRequest | None = Body(default=None),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
     ai: AIProvider = Depends(get_ai_provider),
@@ -122,8 +124,17 @@ async def regenerate(
         usage_service.check_and_increment(
             db, user=user, resource="outfits", count=1
         )
+        p = payload or RegenerateRequest()
         fresh = await outfit_service.regenerate(
-            db=db, user=user, ai=ai, weather=weather, outfit_id=outfit_id
+            db=db,
+            user=user,
+            ai=ai,
+            weather=weather,
+            outfit_id=outfit_id,
+            keep_item_ids=p.keep_item_ids,
+            reasons=p.reasons,
+            note=p.note,
+            not_for_me=p.not_for_me,
         )
     except UsageError as e:
         raise _translate_usage(e, db=db, user=user)
