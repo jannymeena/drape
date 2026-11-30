@@ -44,22 +44,69 @@ class DrapeBottomNav extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 72,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          child: Stack(
             children: [
-              for (final (dest, label, icon) in _items)
-                _Item(
-                  label: label,
-                  icon: icon,
-                  selected: current == dest,
-                  onTap: () => onSelected(dest),
+              // One pill that slides to the selected tab, behind the icons.
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  -1 + 2 * current.index / (_items.length - 1),
+                  0,
                 ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / _items.length,
+                  child: const _PillSlot(),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final (dest, label, icon) in _items)
+                    _Item(
+                      label: label,
+                      icon: icon,
+                      selected: current == dest,
+                      onTap: () => onSelected(dest),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+const _pillHeight = 30.0;
+const _labelStyleSize = 11.0;
+
+/// The sliding pill, laid out like an item (pill, gap, label line) so it
+/// sits exactly behind the icon.
+class _PillSlot extends StatelessWidget {
+  const _PillSlot();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Container(
+        width: 52,
+        height: _pillHeight,
+        decoration: BoxDecoration(
+          color: AppColors.sand,
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+      const SizedBox(height: 3),
+      Text(
+        ' ',
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall!.copyWith(fontSize: _labelStyleSize),
+      ),
+    ],
+  );
 }
 
 class _Item extends StatelessWidget {
@@ -86,7 +133,7 @@ class _Item extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        // No ripple: the pill sliding open is the feedback (a splash on
+        // No ripple: the pill sliding over is the feedback (a splash on
         // top of it read as flicker), plus a light haptic tick.
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -98,30 +145,11 @@ class _Item extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
-                width: 52,
-                height: 30,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // The pill grows out from the icon's centre.
-                    AnimatedContainer(
-                      duration: _duration,
-                      curve: Curves.easeOutCubic,
-                      width: selected ? 52 : 20,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.sand
-                            : AppColors.sand.withValues(alpha: 0),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    TweenAnimationBuilder<Color?>(
-                      tween: ColorTween(end: color),
-                      duration: _duration,
-                      builder: (_, c, _) => Icon(icon, color: c, size: 22),
-                    ),
-                  ],
+                height: _pillHeight,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: color),
+                  duration: _duration,
+                  builder: (_, c, _) => Icon(icon, color: c, size: 22),
                 ),
               ),
               const SizedBox(height: 3),
@@ -129,7 +157,7 @@ class _Item extends StatelessWidget {
                 duration: _duration,
                 style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   color: color,
-                  fontSize: 11,
+                  fontSize: _labelStyleSize,
                   letterSpacing: 0,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),

@@ -107,8 +107,37 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
               scrollCacheExtent: ScrollCacheExtent.pixels(rows3),
               slivers: [
                 SliverToBoxAdapter(child: _topBar(context)),
-                if (_searching)
-                  SliverToBoxAdapter(child: _searchField(context)),
+                // The search bar slides down from under the top bar.
+                SliverToBoxAdapter(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, a) => SizeTransition(
+                      sizeFactor: a,
+                      alignment: Alignment.topCenter,
+                      child: FadeTransition(
+                        opacity: a,
+                        child: SlideTransition(
+                          position: Tween(
+                            begin: const Offset(0, -0.3),
+                            end: Offset.zero,
+                          ).animate(a),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                    child: _searching
+                        ? KeyedSubtree(
+                            key: const ValueKey('search'),
+                            child: _searchField(context),
+                          )
+                        : const SizedBox(
+                            key: ValueKey('no-search'),
+                            width: double.infinity,
+                          ),
+                  ),
+                ),
                 if (s.offline) ...[
                   SliverToBoxAdapter(child: _OfflineBanner(onSync: _c.load)),
                   SliverToBoxAdapter(

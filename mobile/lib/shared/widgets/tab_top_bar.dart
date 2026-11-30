@@ -114,7 +114,15 @@ class TabTopBarAction extends StatelessWidget {
       isLabelVisible: dot,
       smallSize: 8,
       backgroundColor: AppColors.error,
-      child: Icon(icon, color: AppColors.inkSoft),
+      // Swapping icons (search ↔ close) turns and fades instead of snapping.
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        transitionBuilder: (child, a) => RotationTransition(
+          turns: Tween(begin: 0.75, end: 1.0).animate(a),
+          child: FadeTransition(opacity: a, child: child),
+        ),
+        child: Icon(icon, key: ValueKey(icon), color: AppColors.inkSoft),
+      ),
     ),
   );
 }
