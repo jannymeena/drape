@@ -72,12 +72,16 @@ def test_starter_mode_shops_three_pieces_of_todays_look(db, make_user):
     assert [p.id for p in _picks(db, user).products] == ids  # stable for the day
 
 
-def test_starter_mode_adds_nothing_beyond_the_look(db, make_user):
+def test_a_two_piece_starter_look_still_fills_three_slots(db, make_user):
     user = make_user()
     look = _starter_look(db, user, 2)
     shop = _picks(db, user, _weather("rain", 4.0))
     assert shop.kind == "look"
-    assert sorted(p.id for p in shop.products) == sorted(look)
+    ids = [p.id for p in shop.products]
+    assert len(ids) == 3
+    # Both pieces of the look first, then one that goes with it.
+    assert sorted(ids[:2]) == sorted(look)
+    assert ids[2] not in look
 
 
 def test_starter_mode_shops_untagged_pieces_of_the_look(db, make_user):
@@ -86,7 +90,7 @@ def test_starter_mode_shops_untagged_pieces_of_the_look(db, make_user):
     for pid in look:
         db.get(Product, pid).tagged_at = None
     db.commit()
-    assert sorted(p.id for p in _picks(db, user).products) == sorted(look)
+    assert set(look) <= {p.id for p in _picks(db, user).products}
 
 
 def test_what_todays_plan_is_missing_comes_first(db, make_user):
@@ -254,6 +258,8 @@ def test_a_full_wardrobe_gets_weather_pieces(db, make_user):
     shop = _picks(db, user, _weather("rain", 12.0))
     assert shop.kind == "rain" and shop.title == "For today's rain"
     assert shop.products[0].id == coat.id
+    # Only one piece suits the rain; the other slots still get filled.
+    assert len(shop.products) == 3
 
 
 def test_mild_weather_gets_the_occasions_accessories(db, make_user):
@@ -263,8 +269,10 @@ def test_mild_weather_gets_the_occasions_accessories(db, make_user):
     make_today_plan(db, user, occasion="date_dinner", dress_level="smart_casual")
     shop = _picks(db, user)
     assert shop.kind == "occasion"
-    assert all(p.role == "accessory" for p in shop.products)
-    assert all("date_night" in p.occasions for p in shop.products)
+    fits = [p.role == "accessory" and "date_night" in p.occasions for p in shop.products]
+    # The occasion's accessories lead; the rest of the row is still filled.
+    assert fits[0] and fits == sorted(fits, reverse=True)
+    assert len(shop.products) == 3
 
 
 def test_the_row_is_stable_within_a_day(db, make_user):

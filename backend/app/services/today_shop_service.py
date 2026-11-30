@@ -224,8 +224,20 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
             p for p in (db.get(Product, i) for i in ids) if p is not None and p.is_active
         ]
         picks = sorted(pieces, key=lambda p: _daily_order(user, day, p))[:MAX_PICKS]
+        taken.update(p.id for p in picks)
         if picks:
-            return TodayShop(kind="look", title=_TITLES["look"], products=picks)
+            kind = "look"
+            if len(picks) < MAX_PICKS and state.outfits:
+                # A two-piece look (a dress and shoes): the last slot goes
+                # to what pairs with it — a layer, an accessory.
+                look = _Look.of(payload_to_outfit_items(state.outfits[0].items))
+                groups = [
+                    _for_look(g, look=look, user=user, day=day, occasion=occasion, needs=needs)
+                    for g in _pairings(pool, look, needs, outer=True)
+                ]
+                picks.extend(
+                    _round_robin(groups, taken=taken, limit=MAX_PICKS - len(picks))
+                )
     else:
         look = (
             _Look.of(payload_to_outfit_items(state.outfits[0].items))
@@ -276,8 +288,15 @@ def today_picks(db: Session, *, user: User, weather: Optional[_Weather]) -> Toda
         related_kind, related = _related(pool, needs=needs, occasion=occasion)
         more = [p for p in ranked(related) if p.id not in taken][: MAX_PICKS - len(picks)]
         picks.extend(more)
+        taken.update(p.id for p in more)
         if kind is None:
             kind = related_kind if more else "picks"
+    # 5. Never leave a slot empty: the best of the rest of the catalog (only
+    # a few pieces suit today's rain, say).
+    if len(picks) < MAX_PICKS:
+        picks.extend(
+            [p for p in ranked(pool) if p.id not in taken][: MAX_PICKS - len(picks)]
+        )
     kind = kind or "picks"
     return TodayShop(kind=kind, title=_TITLES[kind], products=picks)
 
