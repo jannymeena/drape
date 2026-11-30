@@ -19,7 +19,7 @@ import re
 import tempfile
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from typing import Iterator
 
@@ -28,6 +28,7 @@ import structlog
 
 from app.services.providers.affiliate.base import (
     AffiliateProduct,
+    normalize_size,
     AffiliateProvider,
     AffiliateProviderError,
 )
@@ -59,6 +60,8 @@ _COLUMNS = (
     "merchant_category",
     "merchant_product_category_path",
     "stock_status",
+    "rrp_price",
+    "Fashion:size",
 )
 
 # Checked in order: "dress shoes" is shoes, "shirt dress" is a dress.
@@ -127,6 +130,7 @@ def _to_product(row: dict[str, str], advertiser_id: str | None = None) -> Affili
     if category is None:
         return None  # swimwear, lingerie, beauty, ... — outside the shop's taxonomy
     merchant = (row.get("merchant_name") or "").strip()
+    rrp = _price_cents(row.get("rrp_price") or "")
     return AffiliateProduct(
         external_id=f"awin_{ext}",
         name=name,
@@ -138,6 +142,7 @@ def _to_product(row: dict[str, str], advertiser_id: str | None = None) -> Affili
         product_url=link,
         retailer=merchant,
         advertiser_id=advertiser_id,
+        original_price_cents=rrp if rrp and rrp > price else None,
     )
 
 
@@ -212,6 +217,10 @@ class AwinProvider(AffiliateProvider):
             for advertiser_id, feed_id in feeds:
                 taken: dict[str, int] = {}
                 styles: set[str] = set()
+                # A style's sizes, from all its in-stock variants (rows).
+                sizes: dict[str, list[str]] = {}
+                card_style: dict[int, str] = {}
+                start = len(catalog)
                 rows = 0
                 for row in self._feed_rows(client, feed_id):
                     rows += 1
@@ -222,11 +231,17 @@ class AwinProvider(AffiliateProvider):
                         continue
                     prices[product.external_id] = product.price_cents
                     style = _style_key(row)
+                    size = normalize_size(row.get("Fashion:size") or "")
+                    if size and size not in sizes.setdefault(style, []):
+                        sizes[style].append(size)
                     if style in styles or taken.get(product.category, 0) >= _PER_CATEGORY:
                         continue
                     styles.add(style)
                     taken[product.category] = taken.get(product.category, 0) + 1
+                    card_style[len(catalog)] = style
                     catalog.append(product)
+                for i in range(start, len(catalog)):
+                    catalog[i] = replace(catalog[i], sizes=tuple(sizes.get(card_style[i], ())))
                 _log.info(
                     "awin.feed_loaded",
                     advertiser_id=advertiser_id,
@@ -258,7 +273,7 @@ class AwinProvider(AffiliateProvider):
         url = (
             f"{_BASE_URL}/download/apikey/{self._feed_api_key}/fid/{feed_id}"
             f"/format/csv/language/en/delimiter/%2C/compression/gzip"
-            f"/columns/{'%2C'.join(_COLUMNS)}/"
+            f"/columns/{'%2C'.join(c.replace(':', '%3A') for c in _COLUMNS)}/"
         )
         with tempfile.TemporaryFile() as buf:
             with client.stream("GET", url) as resp:

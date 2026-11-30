@@ -66,6 +66,8 @@ def upgrade() -> None:
     sa.Column('occasions', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('weather', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('color_name', sa.String(length=50), nullable=True),
+    sa.Column('sizes', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+    sa.Column('original_price_cents', sa.Integer(), nullable=True),
     sa.Column('tag_hash', sa.String(length=64), nullable=True),
     sa.Column('tagged_at', sa.DateTime(timezone=True), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),

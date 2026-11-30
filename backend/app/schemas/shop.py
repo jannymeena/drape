@@ -22,6 +22,46 @@ class ProductResponse(BaseModel):
     retailer: str
 
 
+class BrowseProduct(ProductResponse):
+    """A Shop card: the product, its sizes and sale price, and how well it
+    suits the user (match 0-100 and one reason; null with personalization
+    off)."""
+
+    color_name: str | None = None
+    sizes: list[str] = Field(default_factory=list)
+    original_price_cents: int | None = None
+    match: int | None = None
+    reason: str | None = None
+    wishlisted: bool = False
+
+
+class BrowseGap(BaseModel):
+    category: str
+    phrase: str  # "a neutral tailored outer layer"
+    pairs_with: int  # the user's own pieces it would go with
+
+
+class ShopBrowseResponse(BaseModel):
+    """GET /shop/browse. The sections (gap, for_you, deals, popular, facets)
+    come with the first page only."""
+
+    results: list[BrowseProduct]
+    total: int
+    filters_active: int
+    gap: BrowseGap | None = None
+    for_you: list[BrowseProduct] = Field(default_factory=list)
+    deals: list[BrowseProduct] = Field(default_factory=list)
+    # "Popular in your palette" — only when nothing matches the filters.
+    popular: list[BrowseProduct] = Field(default_factory=list)
+    colour_facets: list[str] = Field(default_factory=list)
+    # The user's sizes by category, for "Use my sizes".
+    my_sizes: dict[str, str] = Field(default_factory=dict)
+
+
+class BrowseCountResponse(BaseModel):
+    count: int
+
+
 class TodayShopResponse(BaseModel):
     """Today's "Shop the look" (GET /today/shop): up to 3 products and why.
 

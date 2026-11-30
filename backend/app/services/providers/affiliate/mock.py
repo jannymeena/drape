@@ -3,6 +3,8 @@ tab runs end-to-end without an AWIN account. Prices are stable except the
 items in _PRICE_DROPS, which lets the wishlist price-drop path demo in dev."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from app.services.providers.affiliate.base import AffiliateProduct, AffiliateProvider
 
 _CDN = "https://cdn.drape.local/products"
@@ -26,9 +28,27 @@ _CATALOG: list[AffiliateProduct] = [
 _PRICE_DROPS = {"mock_009": 23200}
 
 
+_SIZES = {
+    "tops": ("XS", "S", "M", "L", "XL"),
+    "outerwear": ("XS", "S", "M", "L", "XL"),
+    "dresses": ("4", "6", "8", "10", "12"),
+    "bottoms": ("26", "28", "30", "32", "34"),
+    "shoes": ("6", "7", "8", "9", "10"),
+}
+# A couple on sale, so the shop's Deals section has something in dev.
+_ORIGINAL = {"mock_005": 16800, "mock_010": 29000}
+
+
 class MockAffiliateProvider(AffiliateProvider):
     def catalog(self) -> list[AffiliateProduct]:
-        return list(_CATALOG)
+        return [
+            replace(
+                p,
+                sizes=_SIZES.get(p.category, ()),
+                original_price_cents=_ORIGINAL.get(p.external_id),
+            )
+            for p in _CATALOG
+        ]
 
     def current_price_cents(self, external_id: str) -> int | None:
         if external_id in _PRICE_DROPS:

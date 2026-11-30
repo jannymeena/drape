@@ -292,3 +292,36 @@ def test_failed_load_backs_off_before_retrying(upstream, monkeypatch):
     monkeypatch.setattr(awin, "_RETRY_S", -1)
     upstream.fail = False
     assert [p.external_id for p in provider.catalog()] == ["awin_1"]
+
+
+# ---------------------------------------------------------------------------
+# Sizes and sale prices (Shop tab)
+# ---------------------------------------------------------------------------
+
+
+def test_a_styles_sizes_come_from_all_its_variants(upstream):
+    upstream.feeds["112084"] = _feed(
+        [
+            _row("1", merchant_product_id="AB123-BLK-S", **{"Fashion:size": "Small"}),
+            _row("2", merchant_product_id="AB123-BLK-M", **{"Fashion:size": "Medium"}),
+            _row("3", merchant_product_id="AB123-BLK-L", **{"Fashion:size": "UK 12"}),
+            _row("4", merchant_product_id="AB123-BLK-X", stock_status="out of stock", **{"Fashion:size": "XL"}),
+        ]
+    )
+    [p] = _provider().catalog()
+    assert p.sizes == ("S", "M", "12")  # one card; sold-out sizes left out
+
+
+def test_rrp_above_the_price_is_the_original_price(upstream):
+    upstream.feeds["112084"] = _feed(
+        [_row("1", rrp_price="40.00"), _row("2", rrp_price="24.00", product_name="Other")]
+    )
+    by_id = {p.external_id: p for p in _provider().catalog()}
+    assert by_id["awin_1"].original_price_cents == 4000
+    assert by_id["awin_2"].original_price_cents is None  # not a sale
+
+
+def test_the_feed_request_asks_for_the_new_columns(upstream):
+    _provider().catalog()
+    feed_path = next(p for p in upstream.requests if "/fid/" in p)
+    assert "rrp_price" in feed_path and "Fashion:size" in feed_path

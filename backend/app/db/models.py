@@ -286,6 +286,10 @@ class Product(Base, TimestampMixin):
     # heat); [] = no particular weather. Picks Today's "Shop the look".
     weather: Mapped[Optional[list[str]]] = mapped_column(JSONB, nullable=True)
     color_name: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    # The style's in-stock sizes (normalised: "M", "8"); [] / null = unknown.
+    sizes: Mapped[Optional[list[str]]] = mapped_column(JSONB, nullable=True)
+    # The price before a sale, from the feed (null = not on sale).
+    original_price_cents: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     tag_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     tagged_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True, index=True

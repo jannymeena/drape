@@ -10,6 +10,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Query,
     Request,
     Response,
     UploadFile,
@@ -27,17 +28,21 @@ from app.schemas.shop import (
     AdvisorConversationResponse,
     AdvisorHistoryResponse,
     AdvisorMessage,
+    BrowseCountResponse,
+    BrowseGap,
+    BrowseProduct,
     BuyDontBuyHistoryResponse,
     BuyDontBuyResponse,
     GapAnalysisResponse,
     GapItem,
     ProductResponse,
+    ShopBrowseResponse,
     ShopFeedResponse,
     WishlistAddRequest,
     WishlistEntry,
     WishlistResponse,
 )
-from app.services import shop_service
+from app.services import shop_browse_service, shop_service
 from app.services.billing_service import PLAN_SUMMARY
 from app.services.providers.affiliate.base import AffiliateProvider
 from app.services.providers.ai.base import AIProvider
@@ -283,3 +288,95 @@ def wishlist_remove(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     if not shop_service.wishlist_remove(db, user=user, product_id=pid):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+
+# ---------------------------------------------------------------------------
+# Browse — the Shop tab (handoff/Shop_Tab)
+# ---------------------------------------------------------------------------
+
+
+def _browse_filters(
+    category: list[str] = Query(default_factory=list),
+    colour: list[str] = Query(default_factory=list),
+    price_min: float | None = Query(default=None, ge=0),
+    price_max: float | None = Query(default=None, ge=0),
+    occasion: list[shop_browse_service.Occasion] = Query(default_factory=list),
+    size: list[str] = Query(default_factory=list),
+    my_sizes: bool = False,
+    on_sale: bool = False,
+    q: str = Query(default="", max_length=80),
+    sort: shop_browse_service.Sort = "best_match",
+) -> shop_browse_service.Filters:
+    """Query params → filters. Prices are in dollars (the sheet's slider)."""
+    return shop_browse_service.Filters(
+        categories=frozenset(category),
+        colours=frozenset(c.lower() for c in colour),
+        price_min_cents=None if price_min is None else int(price_min * 100),
+        price_max_cents=None if price_max is None else int(price_max * 100),
+        occasions=frozenset(occasion),
+        sizes=frozenset(s.upper() for s in size),
+        my_sizes=my_sizes,
+        on_sale=on_sale,
+        q=q.strip(),
+        sort=sort,
+    )
+
+
+def _card(s: shop_browse_service.Scored, wishlisted: set) -> BrowseProduct:
+    p = s.product
+    return BrowseProduct(
+        id=p.id,
+        name=p.name,
+        brand=p.brand,
+        category=p.category,
+        price_cents=p.price_cents,
+        currency=p.currency,
+        image_url=p.image_url,
+        product_url=p.product_url,
+        retailer=p.retailer,
+        color_name=p.color_name,
+        sizes=list(p.sizes or []),
+        original_price_cents=p.original_price_cents,
+        match=s.score if s.score else None,
+        reason=s.reason,
+        wishlisted=p.id in wishlisted,
+    )
+
+
+@router.get("/browse", response_model=ShopBrowseResponse)
+def browse(
+    filters: shop_browse_service.Filters = Depends(_browse_filters),
+    limit: int = Query(default=20, ge=1, le=60),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> ShopBrowseResponse:
+    """The Shop tab: filtered results + (first page) the gap, For you, deals,
+    popular-in-your-palette and colour facets."""
+    b = shop_browse_service.browse(
+        db, user=user, filters=filters, limit=limit, offset=offset, sections=offset == 0
+    )
+    w = b.wishlisted
+    return ShopBrowseResponse(
+        results=[_card(s, w) for s in b.results],
+        total=b.total,
+        filters_active=b.filters_active,
+        gap=BrowseGap(category=b.gap.category, phrase=b.gap.phrase, pairs_with=b.gap.pairs_with)
+        if b.gap
+        else None,
+        for_you=[_card(s, w) for s in b.for_you],
+        deals=[_card(s, w) for s in b.deals],
+        popular=[_card(s, w) for s in b.popular],
+        colour_facets=b.colour_facets,
+        my_sizes=b.my_sizes,
+    )
+
+
+@router.get("/browse/count", response_model=BrowseCountResponse)
+def browse_count(
+    filters: shop_browse_service.Filters = Depends(_browse_filters),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> BrowseCountResponse:
+    """The filter sheet's live "Show N results"."""
+    return BrowseCountResponse(count=shop_browse_service.count(db, user=user, filters=filters))

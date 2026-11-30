@@ -47,7 +47,7 @@ from sqlalchemy.orm import Session
 from app.core.localtime import user_today
 from app.db.models import Product, User
 from app.schemas.outfit import OutfitItem, payload_to_outfit_items
-from app.services import catalog_service, outfit_service
+from app.services import catalog_service, colours, outfit_service
 
 MAX_PICKS = 3
 
@@ -105,30 +105,13 @@ class TodayShop:
 # How well a product goes with today's look
 # ---------------------------------------------------------------------------
 
-# Colour families, matched as substrings of a colour name ("baby pink" →
-# pink, "grey marl" → grey). Neutrals go with anything.
-_NEUTRALS = (
-    "black", "white", "grey", "charcoal", "navy", "cream", "ivory", "beige",
-    "stone", "taupe", "khaki", "camel", "brown", "chocolate", "mocha", "tan",
-    "denim", "stonewash", "slate", "silver", "ecru", "oatmeal", "sand", "nude",
-)
-_ACCENTS = (
-    "pink", "red", "burgundy", "wine", "plum", "purple", "lilac", "blue",
-    "green", "forest", "olive", "sage", "yellow", "mustard", "orange", "rust",
-    "gold", "leopard", "camo",
-)
+# Colour families: app/services/colours.py.
+_NEUTRALS = colours.NEUTRALS
 _FORMALITY_RANK = {"casual": 0, "smart_casual": 1, "formal": 2}
 _WARM_ENOUGH = ("mid", "heavy")
 
 
-def _colour_family(colour: Optional[str]) -> Optional[str]:
-    name = (colour or "").lower().replace("gray", "grey")
-    if not name:
-        return None
-    for family in _NEUTRALS + _ACCENTS:
-        if family in name:
-            return family
-    return name
+_colour_family = colours.colour_family
 
 
 @dataclass(frozen=True)
