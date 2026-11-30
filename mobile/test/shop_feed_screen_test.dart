@@ -6,6 +6,7 @@ import 'package:mobile/modules/profile/profile_hub_service.dart';
 import 'package:mobile/modules/shop/models/browse.dart';
 import 'package:mobile/modules/shop/screens/shop_feed_screen.dart';
 import 'package:mobile/modules/shop/shop_browse_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 BrowseProduct _p(String id, String name, {int? match, String? reason}) =>
     BrowseProduct(
@@ -52,6 +53,9 @@ Future<void> _pump(WidgetTester tester, ShopBrowseState s) async {
 }
 
 void main() {
+  // No catalogue kept from an earlier visit: the first load runs.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets(
     'the shop: For you and curated essentials; no gap card, no Buy or Don’t Buy, no commission note',
     (tester) async {

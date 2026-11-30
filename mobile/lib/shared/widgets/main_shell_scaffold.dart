@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../modules/profile/profile_hub_service.dart';
+import '../../modules/shop/shop_browse_controller.dart';
 import '../theme/app_colors.dart';
 import 'drape_bottom_nav.dart';
 
@@ -27,10 +28,11 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
   @override
   void initState() {
     super.initState();
-    // Profile is only fetched when its tab first opens, which flashed a
+    // Profile was only fetched when its tab first opened, which flashed a
     // full-screen spinner on the first visit. Fetch it in the background
     // once the tabs are up (after the first frame, so the opening tab goes
     // first); the providers keep it, so the tab opens already filled in.
+    // (The Shop loads on its first visit and keeps its own catalogue.)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(profileHubProvider);
@@ -49,6 +51,19 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
         onSelected: (dest) => _goBranch(_destinations.indexOf(dest)),
       ),
     );
+  }
+
+  @override
+  void didUpdateWidget(MainShellScaffold old) {
+    super.didUpdateWidget(old);
+    // Back to a Shop already loaded (from the tab bar or any link): show it
+    // as is and refresh it quietly.
+    final now = navigationShell.currentIndex;
+    if (now != old.navigationShell.currentIndex &&
+        _destinations[now] == DrapeNavDestination.shop &&
+        ref.exists(shopBrowseProvider)) {
+      ref.read(shopBrowseProvider.notifier).refreshQuietly();
+    }
   }
 
   void _goBranch(int index) {

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import '../../shared/providers/session_epoch.dart';
+import '../../shared/services/session_store.dart';
 import 'models/browse.dart';
 import 'shop_service.dart';
 
@@ -59,16 +60,75 @@ class ShopBrowseState {
 /// results, toggles wishlist hearts in place, and — when the shop can't be
 /// reached — falls back to the last unfiltered catalogue and saved items it
 /// kept (the design's offline state).
+///
+/// The very first visit fetches with a spinner. After that the catalogue
+/// kept from last time shows at once (also after an app restart) and is
+/// refreshed in the background — on opening and on every return to the tab
+/// ([refreshQuietly]) — replacing what's on screen only when the For you or
+/// Curated essentials items actually changed.
 class ShopBrowseController extends StateNotifier<ShopBrowseState> {
   ShopBrowseController(this._ref) : super(const ShopBrowseState()) {
-    load();
+    _start();
   }
 
   final Ref _ref;
-  static const _cacheKey = 'shop_browse_cache_v1';
-  static const _savedKey = 'shop_saved_cache_v1';
+  static const _cacheKey = SessionStore.shopBrowseCacheKey;
+  static const _savedKey = SessionStore.shopSavedCacheKey;
   static const _pageSize = 20;
   int _request = 0;
+  bool _refreshing = false;
+
+  /// The kept catalogue straight away (then a quiet refresh); without one,
+  /// a normal first load.
+  Future<void> _start() async {
+    final cached = await _cached();
+    // A filter change during the read already started its own load.
+    if (!mounted || _request != 0) return;
+    if (cached == null) {
+      await load();
+      return;
+    }
+    state = state.copyWith(browse: () => cached, loading: false);
+    await refreshQuietly();
+  }
+
+  /// Background refresh of what's on screen: no spinner, and the screen only
+  /// changes when the For you or Curated essentials items differ (new, gone,
+  /// reordered, repriced, re-hearted…). Failures keep what's showing.
+  Future<void> refreshQuietly() async {
+    if (_refreshing || state.loading || state.loadingMore) return;
+    final current = state.browse;
+    if (current == null || state.offline) {
+      await load();
+      return;
+    }
+    final filters = state.filters;
+    final id = ++_request;
+    _refreshing = true;
+    try {
+      final fresh = await _fetch(filters);
+      if (!mounted || id != _request) return; // a filter change won
+      if (_changed(current, fresh)) {
+        state = state.copyWith(browse: () => fresh);
+      }
+      if (filters.isEmpty) unawaited(_cache(_cacheKey, fresh));
+      unawaited(_refreshSaved());
+    } on DioException {
+      // Keep showing what we have.
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  /// Whether [fresh] (a first page) shows different products from [current]
+  /// in For you or Curated essentials. Pages already loaded past the first
+  /// are kept when the first page is unchanged.
+  static bool _changed(ShopBrowse current, ShopBrowse fresh) {
+    String sig(Iterable<BrowseProduct> l) => jsonEncode([for (final p in l) _p(p)]);
+    return current.total != fresh.total ||
+        sig(current.forYou) != sig(fresh.forYou) ||
+        sig(current.results.take(fresh.results.length)) != sig(fresh.results);
+  }
 
   Dio get _dio => _ref.read(dioProvider);
 
@@ -157,6 +217,11 @@ class ShopBrowseController extends StateNotifier<ShopBrowseState> {
       }
       _ref.invalidate(wishlistProvider);
       unawaited(_refreshSaved());
+      // Keep the hearts right in the catalogue shown on the next launch.
+      final b = state.browse;
+      if (b != null && state.filters.isEmpty && !state.offline) {
+        unawaited(_cache(_cacheKey, b.copyWith(results: b.results.take(_pageSize).toList())));
+      }
     } on ApiException {
       _mark(p.id, !adding);
       rethrow;
@@ -243,7 +308,7 @@ class ShopBrowseController extends StateNotifier<ShopBrowseState> {
 
   static Map<String, dynamic> _toJson(ShopBrowse b) => {
     'results': [for (final p in b.results) _p(p)],
-    'total': b.results.length,
+    'total': b.total,
     'filters_active': 0,
     'gap': b.gap == null
         ? null
