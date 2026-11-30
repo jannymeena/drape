@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/modules/profile/models/profile_hub.dart';
 import 'package:mobile/modules/profile/profile_hub_service.dart';
 import 'package:mobile/modules/stylist/chat_controller.dart';
@@ -201,6 +202,9 @@ Future<void> _pump(WidgetTester tester, Widget screen, _Service service) async {
 }
 
 void main() {
+  // Nothing kept on the phone from an earlier visit: the home is fetched.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('the Stylist home: greeting, what it uses, prompts, tools, tip', (
     tester,
   ) async {

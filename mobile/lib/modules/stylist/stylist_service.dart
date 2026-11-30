@@ -1,9 +1,14 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import '../../shared/providers/session_epoch.dart';
+import '../../shared/services/session_store.dart';
 import '../wardrobe/image_pick.dart';
 import '../wardrobe/wardrobe_service.dart';
 import 'models/stylist.dart';
@@ -25,8 +30,31 @@ class StylistService {
 
   Future<StylistHome> home() => _call(() async {
     final r = await _dio.get<Map<String, dynamic>>('/stylist/home');
-    return StylistHome.fromJson(r.data!);
+    final home = StylistHome.fromJson(r.data!);
+    unawaited(_keep(home.signature));
+    return home;
   });
+
+  /// The home as last fetched, kept on the phone so the tab opens with it.
+  Future<StylistHome?> keptHome() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(SessionStore.stylistHomeCacheKey);
+      if (raw == null) return null;
+      return StylistHome.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null; // unreadable (e.g. an older shape): fetch normally
+    }
+  }
+
+  Future<void> _keep(String raw) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(SessionStore.stylistHomeCacheKey, raw);
+    } catch (_) {
+      // Not kept this time; the next fetch tries again.
+    }
+  }
 
   /// One chat turn (multipart: the question can carry a photo). [lat]/[lon]
   /// let the stylist dress for the weather.
@@ -145,10 +173,26 @@ final stylistServiceProvider = Provider<StylistService>((ref) {
   return StylistService(ref.read(dioProvider));
 });
 
-final stylistHomeProvider = FutureProvider.autoDispose<StylistHome>((ref) {
+/// The Stylist tab's home. The very first time it's fetched with the
+/// skeleton showing; after that the home kept on the phone shows at once
+/// and a background fetch replaces it only when it changed. A failed
+/// background fetch keeps the kept home on screen. Re-run (invalidated) on
+/// every return to the tab, after a chat or buy check, and when the
+/// wardrobe's size changes.
+final stylistHomeProvider = StreamProvider.autoDispose<StylistHome>((
+  ref,
+) async* {
   // What the stylist "knows" follows the wardrobe.
   refetchOnWardrobeCountChange(ref);
-  return ref.read(stylistServiceProvider).home();
+  final service = ref.read(stylistServiceProvider);
+  final kept = await service.keptHome();
+  if (kept != null) yield kept;
+  try {
+    final fresh = await service.home();
+    if (fresh.signature != kept?.signature) yield fresh;
+  } on ApiException {
+    if (kept == null) rethrow;
+  }
 });
 
 final chatHistoryProvider = FutureProvider.autoDispose<List<ChatConversation>>((

@@ -1,6 +1,8 @@
 /// The Stylist tab's data — backend `/stylist/*` (`app/schemas/stylist.py`).
 library;
 
+import 'dart:convert';
+
 import '../../today/models/outfit.dart' show WeatherContext;
 import '../../today/models/today_dashboard.dart' show WeatherAttribution;
 import '../../today/models/usage.dart';
@@ -40,7 +42,12 @@ class StylistHome {
     required this.chats,
     required this.buyChecks,
     required this.isPro,
+    this.signature = '',
   });
+
+  /// The JSON it was read from — two homes with the same signature show
+  /// the same page (a background refresh then leaves the screen alone).
+  final String signature;
 
   final String? firstName;
   final int wardrobeCount;
@@ -67,6 +74,7 @@ class StylistHome {
       (j['buy_checks'] as Map).cast<String, dynamic>(),
     ),
     isPro: j['is_pro'] as bool? ?? false,
+    signature: jsonEncode(j),
   );
 }
 
