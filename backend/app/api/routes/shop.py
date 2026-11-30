@@ -196,6 +196,7 @@ def browse(
         popular=[_card(s, w) for s in b.popular],
         colour_facets=b.colour_facets,
         my_sizes=b.my_sizes,
+        sale_available=b.sale_available,
     )
 
 

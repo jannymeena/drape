@@ -121,6 +121,9 @@ class Browse:
     popular: list[Scored] = field(default_factory=list)
     colour_facets: list[str] = field(default_factory=list)
     my_sizes: dict[str, str] = field(default_factory=dict)
+    # Anything in the shop is on sale right now (the filter sheet hides
+    # "On sale only" when nothing is — the feed may carry no RRPs).
+    sale_available: bool = False
     wishlisted: set = field(default_factory=set)
 
 
@@ -324,6 +327,9 @@ def browse(
         total=len(ordered),
         filters_active=filters.active,
         my_sizes=mine,
+        sale_available=any(
+            (p.original_price_cents or 0) > p.price_cents for p in pool
+        ),
     )
     if sections:
         everyone = _sorted(scored.values(), "best_match", user, day)

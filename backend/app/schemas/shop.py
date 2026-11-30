@@ -56,6 +56,7 @@ class ShopBrowseResponse(BaseModel):
     colour_facets: list[str] = Field(default_factory=list)
     # The user's sizes by category, for "Use my sizes".
     my_sizes: dict[str, str] = Field(default_factory=dict)
+    sale_available: bool = False
 
 
 class BrowseCountResponse(BaseModel):

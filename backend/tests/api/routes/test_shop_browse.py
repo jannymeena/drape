@@ -97,6 +97,14 @@ def test_personalize_off_drops_the_match(authed_client, db):
     assert card["match"] is None and card["reason"] is None
 
 
+def test_sale_available_says_whether_anything_is_on_sale(authed_client, db):
+    rows = _catalog(db)
+    assert authed_client.get(URL).json()["sale_available"] is False
+    rows[0].original_price_cents = rows[0].price_cents + 500
+    db.commit()
+    assert authed_client.get(URL).json()["sale_available"] is True
+
+
 def test_deals_need_a_sale_price_and_a_need(authed_client, db):
     rows = _catalog(db)
     top = next(p for p in rows if p.category == "tops")
