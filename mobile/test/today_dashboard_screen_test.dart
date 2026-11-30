@@ -168,7 +168,7 @@ Widget _host(
       wardrobeCapacityProvider.overrideWith((ref) async => capacity),
     starterSeedProgressProvider.overrideWith((ref) async => seed),
     notificationsProvider.overrideWith(
-      (ref) => NotificationsController(notifications),
+      (ref) => NotificationsController.seeded(notifications),
     ),
     dayPlansServiceProvider.overrideWithValue(
       FakeDayPlansService(plans: plans),
@@ -886,7 +886,17 @@ void main() {
     await tester.pumpWidget(
       _host(
         _StubService(_frame()),
-        notifications: sampleNotifications(DateTime.now()),
+        notifications: [
+          for (final id in ['a', 'b'])
+            AppNotification(
+              id: id,
+              kind: NotificationKind.streak,
+              title: 'Streak $id',
+              body: 'Body.',
+              at: DateTime.now(),
+              unread: true,
+            ),
+        ],
       ),
     );
     await _settle(tester);
@@ -999,7 +1009,7 @@ void main() {
             (ref) async => const SeedProgress({}),
           ),
           notificationsProvider.overrideWith(
-            (ref) => NotificationsController(const []),
+            (ref) => NotificationsController.seeded(const []),
           ),
           dayPlansServiceProvider.overrideWithValue(FakeDayPlansService()),
           shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),

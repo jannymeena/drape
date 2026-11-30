@@ -30,6 +30,7 @@ import '../models/today_dashboard.dart';
 import '../models/usage.dart';
 import '../../my_outfits/screens/my_outfits_screen.dart';
 import '../../notifications/notifications_controller.dart';
+import '../../notifications/reminders.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../today_controller.dart';
 import '../widgets/change_outfit_sheet.dart';
@@ -79,7 +80,11 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     // One-time OS notification prompt, deliberately here (post-onboarding
     // home) and not at launch/login — see MOBILE_CHANGES P3. No-op after the
     // first ask, and on platforms where push is off.
-    Future.microtask(() => ref.read(pushRegistrarProvider).ensurePermission());
+    Future.microtask(() {
+      ref.read(pushRegistrarProvider).ensurePermission();
+      // The phone's own reminders (outfit, streak, plan tomorrow).
+      ref.read(reminderSyncProvider).requestPermission();
+    });
   }
 
   @override

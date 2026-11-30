@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/services/share_service.dart';
 import '../../../shared/theme/app_colors.dart';
-import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
+import '../../profile/screens/invite_earn_screen.dart';
 import '../../profile/screens/notifications_preferences_screen.dart';
+import '../../profile/screens/pro_upgrade_sheet.dart';
 import '../../today/models/day_plan.dart';
-import '../../today/widgets/plan_day_sheet.dart';
 import '../models/app_notification.dart';
 import '../notifications_controller.dart';
 
 /// Notifications (Stitch `notifications_zoura`): grouped Today / Earlier
 /// this week / Earlier, unread cards raised, "Mark all read", and an action
-/// button per kind. Opened from the bell
-/// on Today. UI-only — the feed is in memory (see [notificationsProvider]).
-class NotificationsScreen extends ConsumerWidget {
+/// button per kind. Opened from the bell on Today; the feed is the
+/// backend's (`GET /notifications`, see [notificationsProvider]) and is
+/// refreshed each time the screen opens.
+class NotificationsScreen extends ConsumerStatefulWidget {
   static const path = 'notifications';
   static const name = 'today_notifications';
 
@@ -23,98 +25,9 @@ class NotificationsScreen extends ConsumerWidget {
 
   static const _gutter = 24.0;
 
-  void _open(BuildContext context, WidgetRef ref, AppNotification n) {
-    ref.read(notificationsProvider.notifier).markRead(n.id);
-    switch (n.kind) {
-      case NotificationKind.weather:
-        // "Tap to see it" — today's outfit is on Today.
-        Navigator.of(context).maybePop();
-      case NotificationKind.planTomorrow:
-        final now = DateTime.now();
-        PlanDaySheet.open(
-          context,
-          ref,
-          DateTime(now.year, now.month, now.day + 1),
-        );
-      case NotificationKind.wrapped:
-        _comingSoon(context, 'Wardrobe Wrapped');
-      case NotificationKind.streak:
-        _comingSoon(context, 'Sharing your streak');
-      case NotificationKind.referral:
-        _comingSoon(context, 'Inviting friends');
-    }
-  }
-
-  void _comingSoon(BuildContext context, String what) => showDrapeToast(
-    context,
-    '$what is coming soon.',
-    icon: Icons.schedule,
-    background: AppColors.espressoDeep,
-  );
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final feed = ref.watch(notificationsProvider);
-    final unread = feed.where((n) => n.unread).length;
-    final groups = _group(feed, DateTime.now());
-    final now = DateTime.now();
-
-    return Scaffold(
-      backgroundColor: AppColors.ivory,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            SubPageAppBar(
-              primary: false,
-              title: 'Notifications',
-              onBack: () => Navigator.of(context).maybePop(),
-              actions: [
-                IconButton(
-                  tooltip: 'Notification settings',
-                  icon: const Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.espresso,
-                  ),
-                  onPressed: () =>
-                      context.goNamed(NotificationsPreferencesScreen.name),
-                ),
-              ],
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(_gutter, 8, _gutter, 48),
-                children: [
-                  if (feed.isEmpty) const _AllCaughtUp(),
-                  for (final (i, g) in groups.indexed) ...[
-                    _GroupHeader(
-                      label: g.label,
-                      // "Mark all read" rides on the first group's header.
-                      onMarkAllRead: i == 0 && unread > 0
-                          ? () => ref
-                                .read(notificationsProvider.notifier)
-                                .markAllRead()
-                          : null,
-                    ),
-                    const SizedBox(height: 4),
-                    for (final n in g.items) ...[
-                      _NotificationCard(
-                        notification: n,
-                        time: _timeLabel(n.at, now),
-                        onTap: () => _open(context, ref, n),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    const SizedBox(height: 20),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
 
   /// Today / Earlier this week (last 7 days) / Earlier, newest first.
   static List<({String label, List<AppNotification> items})> _group(
@@ -152,6 +65,110 @@ class NotificationsScreen extends ConsumerWidget {
     if (d == 0) return clock;
     if (d >= -6) return '${weekdayShort(at)} $clock';
     return '${monthShort(at)} ${at.day}';
+  }
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  static const _gutter = NotificationsScreen._gutter;
+
+  @override
+  void initState() {
+    super.initState();
+    // What's shown is the last fetch; pick up anything new.
+    Future.microtask(() => ref.read(notificationsProvider.notifier).load());
+  }
+
+  void _open(AppNotification n) {
+    ref.read(notificationsProvider.notifier).markRead(n.id);
+    switch (n.kind) {
+      case NotificationKind.referral:
+        context.goNamed(InviteEarnScreen.name);
+      case NotificationKind.streak:
+        final days = n.streakDays;
+        shareText(
+          days == null
+              ? 'Keeping my outfit streak going with Zoura 🔥'
+              : 'I have logged my outfit $days days in a row with Zoura 🔥',
+          subject: 'My Zoura streak',
+        );
+      case NotificationKind.limitReached:
+        showProUpgradeSheet(context, ref);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(notificationsProvider);
+    final feed = state.items;
+    final unread = state.unread;
+    final groups = NotificationsScreen._group(feed, DateTime.now());
+    final now = DateTime.now();
+
+    return Scaffold(
+      backgroundColor: AppColors.ivory,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            SubPageAppBar(
+              primary: false,
+              title: 'Notifications',
+              onBack: () => Navigator.of(context).maybePop(),
+              actions: [
+                IconButton(
+                  tooltip: 'Notification settings',
+                  icon: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.espresso,
+                  ),
+                  onPressed: () =>
+                      context.goNamed(NotificationsPreferencesScreen.name),
+                ),
+              ],
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(_gutter, 8, _gutter, 48),
+                children: [
+                  if (feed.isEmpty && !state.loaded)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 64),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.espresso,
+                        ),
+                      ),
+                    )
+                  else if (feed.isEmpty)
+                    const _AllCaughtUp(),
+                  for (final (i, g) in groups.indexed) ...[
+                    _GroupHeader(
+                      label: g.label,
+                      // "Mark all read" rides on the first group's header.
+                      onMarkAllRead: i == 0 && unread > 0
+                          ? () => ref
+                                .read(notificationsProvider.notifier)
+                                .markAllRead()
+                          : null,
+                    ),
+                    const SizedBox(height: 4),
+                    for (final n in g.items) ...[
+                      _NotificationCard(
+                        notification: n,
+                        time: NotificationsScreen._timeLabel(n.at, now),
+                        onTap: () => _open(n),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    const SizedBox(height: 20),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -232,9 +249,8 @@ class _NotificationCard extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            // Cards with a button act through the button; the rest (weather)
-            // are tappable whole.
-            onTap: action == null ? onTap : null,
+            // The whole card does what its button says.
+            onTap: onTap,
             borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
@@ -303,14 +319,12 @@ class _NotificationCard extends StatelessWidget {
                               const SizedBox(height: 12),
                               _Progress(notification: n),
                             ],
-                            if (action != null) ...[
-                              const SizedBox(height: 14),
-                              _OutlinedAction(
-                                label: action,
-                                filledBackground: n.unread,
-                                onTap: onTap,
-                              ),
-                            ],
+                            const SizedBox(height: 14),
+                            _OutlinedAction(
+                              label: action,
+                              filledBackground: n.unread,
+                              onTap: onTap,
+                            ),
                           ],
                         ),
                       ),
@@ -436,7 +450,8 @@ class _AllCaughtUp extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Weather changes, plans and milestones will show up here.',
+            'Streak milestones, friends who join and plan updates will '
+            'show up here.',
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),

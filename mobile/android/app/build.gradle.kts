@@ -13,6 +13,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (scheduled reminders) needs java.time
+        // on older Android.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -50,4 +53,5 @@ dependencies {
     // On-device body detection for the shape finder's photo path
     // (PoseDetectorChannel). Keep in step with the iOS pod in ios/Podfile.
     implementation("com.google.mediapipe:tasks-vision:0.10.35")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

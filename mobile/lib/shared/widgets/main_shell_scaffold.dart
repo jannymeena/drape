@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../modules/notifications/notifications_controller.dart';
+import '../../modules/notifications/reminders.dart';
 import '../../modules/profile/profile_hub_service.dart';
 import '../../modules/shop/shop_browse_controller.dart';
 import '../../modules/stylist/stylist_service.dart';
@@ -39,6 +41,8 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
       if (!mounted) return;
       ref.read(profileHubProvider);
       ref.read(profileMeasurementsProvider);
+      // Keeps the phone's own reminders in step from here on.
+      ref.read(reminderSyncProvider);
     });
   }
 
@@ -63,6 +67,9 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
     final now = navigationShell.currentIndex;
     if (now == old.navigationShell.currentIndex) return;
     switch (_destinations[now]) {
+      case DrapeNavDestination.today when ref.exists(notificationsProvider):
+        // The bell's dot: anything new since last time.
+        ref.read(notificationsProvider.notifier).load();
       case DrapeNavDestination.shop when ref.exists(shopBrowseProvider):
         ref.read(shopBrowseProvider.notifier).refreshQuietly();
       case DrapeNavDestination.wardrobe
