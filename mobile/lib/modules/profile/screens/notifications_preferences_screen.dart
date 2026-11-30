@@ -7,6 +7,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../models/app_settings.dart';
 import '../settings_service.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 enum _Freq { daily, weekly, never }
 
@@ -368,11 +369,7 @@ class _ToggleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch(
-                value: value,
-                onChanged: onChanged,
-                activeThumbColor: AppColors.espresso,
-              ),
+              AppSwitch(value: value, onChanged: onChanged),
             ],
           ),
           ?extra,

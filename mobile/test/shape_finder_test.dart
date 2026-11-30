@@ -27,6 +27,7 @@ import 'package:mobile/modules/onboarding/shape_finder/shape_photo_review_screen
 import 'package:mobile/modules/onboarding/shape_finder/shape_photo_tips_screen.dart';
 import 'package:mobile/modules/onboarding/shape_finder/shape_result_screen.dart';
 import 'package:mobile/shared/theme/app_theme.dart';
+import 'package:mobile/shared/widgets/app_switch.dart';
 
 import 'support/synthetic_body.dart';
 
@@ -432,7 +433,7 @@ void main() {
     expect(finder().faceBlur.radius, greaterThan(radiusBefore));
 
     // Turned off, the disc goes and nothing is blurred.
-    await _tap(tester, find.byType(Switch));
+    await _tap(tester, find.byType(AppSwitch));
     expect(find.bySemanticsLabel(RegExp(r'^Face blur\.')), findsNothing);
     final guides = finder().guides;
     await _tap(tester, find.text('Use This Photo'));

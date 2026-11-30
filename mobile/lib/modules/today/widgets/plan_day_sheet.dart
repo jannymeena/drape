@@ -8,6 +8,7 @@ import '../../onboarding/widgets/pipeda_note.dart';
 import '../day_plans_controller.dart';
 import '../models/day_plan.dart';
 import 'outfit_card.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 /// What the sheet hands back: a plan to save, or a clear — each with the
 /// days it applies to.
@@ -505,9 +506,8 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
               ],
             ),
           ),
-          Switch.adaptive(
+          AppSwitch(
             value: _repeat,
-            activeTrackColor: AppColors.espresso,
             onChanged: (v) => setState(() => _repeat = v),
           ),
         ],

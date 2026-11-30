@@ -13,6 +13,7 @@ import '../widgets/profile_edit_sheet.dart';
 import 'delete_account_screen.dart';
 import 'export_my_data_screen.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 /// Privacy and Data (`handoff/Profile_Settings/privacy_and_data_zoura`): the
 /// personalization switch, what Zoura keeps (all stored in Canada), and the
@@ -63,7 +64,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  HubSwitch(
+                  AppSwitch(
                     value: hub.style.personalize,
                     onChanged: (v) async {
                       try {

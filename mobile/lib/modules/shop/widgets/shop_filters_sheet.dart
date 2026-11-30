@@ -9,6 +9,7 @@ import '../../profile/widgets/hub_widgets.dart';
 import '../../profile/widgets/profile_edit_sheet.dart' show SheetHeading;
 import '../models/browse.dart';
 import '../shop_browse_controller.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 /// The Shop's filters (`handoff/Shop_Tab/shop_filters_bottom_sheet`):
 /// category, colour, price range, occasion, size ("Use my sizes"), on sale
@@ -317,7 +318,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
               const Expanded(child: SheetHeading('Size')),
               Text('Use my sizes', style: HubText.title(context)),
               const SizedBox(width: 10),
-              HubSwitch(
+              AppSwitch(
                 value: _f.mySizes,
                 onChanged: widget.mySizes.isEmpty
                     ? null
@@ -383,7 +384,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                     ],
                   ),
                 ),
-                HubSwitch(
+                AppSwitch(
                   value: _f.onSale,
                   onChanged: (v) => _set(_f.copyWith(onSale: v)),
                 ),

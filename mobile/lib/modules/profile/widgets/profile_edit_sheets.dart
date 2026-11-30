@@ -12,6 +12,7 @@ import '../models/profile_hub.dart';
 import '../profile_labels.dart';
 import 'hub_widgets.dart';
 import 'profile_edit_sheet.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 /// The profile hub's About You / Your Style edit sheets
 /// (`handoff/Profile_Settings/profile_edit_*`), in the Style Blueprint's
@@ -565,7 +566,7 @@ class _ChoiceSheetState extends ConsumerState<_ChoiceSheet> {
                     ],
                   ),
                 ),
-                HubSwitch(
+                AppSwitch(
                   value: _values[s.key] as bool? ?? false,
                   onChanged: (v) => setState(() => _values[s.key] = v),
                 ),

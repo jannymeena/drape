@@ -8,6 +8,7 @@ import 'package:mobile/modules/today/models/day_plan.dart';
 import 'package:mobile/modules/today/screens/plan_week_screen.dart';
 import 'package:mobile/modules/today/widgets/plan_day_sheet.dart';
 import 'package:mobile/shared/models/api_error.dart';
+import 'package:mobile/shared/widgets/app_switch.dart';
 
 import 'support/fake_day_plans_service.dart';
 
@@ -345,7 +346,7 @@ void main() {
       expect(sheet.existing?.occasion, DayOccasion.workDay);
       expect(sheet.existing?.fromRepeat, isTrue);
       expect(sheet.repeats, isTrue);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
     });
 
     testWidgets('switching repeat on for a new day saves from now on', (
@@ -356,7 +357,7 @@ void main() {
       await _pumpSheetHost(tester, tomorrow, service: service);
       await tester.tap(find.text('Work day'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byType(AppSwitch));
       await tester.pump();
       await tester.tap(find.text('Save plan'));
       await tester.pumpAndSettle();
@@ -471,7 +472,7 @@ void main() {
         tomorrow,
         service: service,
       );
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byType(AppSwitch));
       await tester.pump();
       await tester.tap(find.text('Save plan'));
       await tester.pumpAndSettle();

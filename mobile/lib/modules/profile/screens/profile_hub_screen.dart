@@ -32,6 +32,7 @@ import 'privacy_and_data_screen.dart';
 import 'pro_upgrade_sheet.dart';
 import 'profile_photo_flow.dart';
 import '../widgets/measurements_sheet.dart';
+import '../../../shared/widgets/app_switch.dart';
 
 /// The Profile tab (`handoff/Profile_Settings/profile_settings_hub_zoura`):
 /// one scrolling page for the style profile and every setting — header,
@@ -397,7 +398,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         title: 'Outfit reminders',
         subtitle: _reminderLabel(hub.settings.outfitReminderTime),
         onTap: hub.settings.outfitReminders ? () => _reminderTime(hub) : null,
-        trailing: HubSwitch(
+        trailing: AppSwitch(
           value: hub.settings.outfitReminders,
           onChanged: (v) => _setting({'outfit_reminders': v}),
         ),
@@ -406,7 +407,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         icon: Icons.thermostat,
         title: 'Weather alerts',
         subtitle: 'Adaptive styling advice',
-        trailing: HubSwitch(
+        trailing: AppSwitch(
           value: hub.settings.weatherAlerts,
           onChanged: (v) => _setting({'weather_alerts': v}),
         ),
@@ -415,7 +416,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         icon: Icons.percent,
         title: 'Deal drops',
         subtitle: 'Discounts on things you need',
-        trailing: HubSwitch(
+        trailing: AppSwitch(
           value: hub.settings.shoppingSuggestions,
           onChanged: (v) => _setting({'shopping_suggestions': v}),
         ),
@@ -453,7 +454,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         icon: Icons.tune,
         title: 'Personalize with my style profile',
         subtitle: 'Off: general suggestions',
-        trailing: HubSwitch(value: p.personalize, onChanged: _personalize),
+        trailing: AppSwitch(value: p.personalize, onChanged: _personalize),
       ),
       HubRow(
         icon: Icons.lock_outline,

@@ -218,48 +218,6 @@ class HubRow extends StatelessWidget {
   }
 }
 
-/// The hub's switch: 48×24, espresso when on, sand when off.
-class HubSwitch extends StatelessWidget {
-  const HubSwitch({super.key, required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      toggled: value,
-      button: true,
-      child: GestureDetector(
-        onTap: onChanged == null ? null : () => onChanged!(!value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          width: 48,
-          height: 24,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: value ? AppColors.espressoDark : AppColors.sand,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: AnimatedAlign(
-            duration: const Duration(milliseconds: 160),
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 20,
-              height: 20,
-              decoration: const BoxDecoration(
-                color: AppColors.ivory,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 2)],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The hub's pill: Free / Unlock Pro / Up to date.
 class HubPill extends StatelessWidget {
   const HubPill(this.label, {super.key, this.positive = false, this.onTap});
