@@ -73,8 +73,6 @@ import '../../modules/shop/screens/buy_dont_buy_verdict_buy_screen.dart';
 import '../../modules/shop/screens/buy_dont_buy_verdict_dont_buy_screen.dart';
 import '../../modules/shop/screens/gap_analysis_screen.dart';
 import '../../modules/shop/screens/in_app_browser_screen.dart';
-import '../../modules/shop/screens/shop_feed_empty_screen.dart';
-import '../../modules/shop/screens/shop_feed_loading_screen.dart';
 import '../../modules/shop/screens/shop_feed_screen.dart';
 import '../../modules/shop/screens/wishlist_screen.dart';
 import '../../modules/today/screens/ai_reasoning_detail_screen.dart';
@@ -513,16 +511,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: ShopFeedScreen.name,
                 builder: (_, _) => const ShopFeedScreen(),
                 routes: [
-                  GoRoute(
-                    path: ShopFeedEmptyScreen.path,
-                    name: ShopFeedEmptyScreen.name,
-                    builder: (_, _) => const ShopFeedEmptyScreen(),
-                  ),
-                  GoRoute(
-                    path: ShopFeedLoadingScreen.path,
-                    name: ShopFeedLoadingScreen.name,
-                    builder: (_, _) => const ShopFeedLoadingScreen(),
-                  ),
                   GoRoute(
                     path: AiAdvisorInitialScreen.path,
                     name: AiAdvisorInitialScreen.name,
