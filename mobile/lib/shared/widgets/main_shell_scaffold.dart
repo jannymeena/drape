@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../modules/profile/profile_hub_service.dart';
 import '../theme/app_colors.dart';
 import 'drape_bottom_nav.dart';
 
@@ -8,12 +10,33 @@ import 'drape_bottom_nav.dart';
 /// own back stack and switching tabs doesn't reset scroll position.
 ///
 /// `navigationShell` is supplied by `StatefulShellRoute.indexedStack`.
-class MainShellScaffold extends StatelessWidget {
+class MainShellScaffold extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShellScaffold({super.key, required this.navigationShell});
 
+  @override
+  ConsumerState<MainShellScaffold> createState() => _MainShellScaffoldState();
+}
+
+class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
   static const _destinations = DrapeNavDestination.values;
+
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void initState() {
+    super.initState();
+    // Profile is only fetched when its tab first opens, which flashed a
+    // full-screen spinner on the first visit. Fetch it in the background
+    // once the tabs are up (after the first frame, so the opening tab goes
+    // first); the providers keep it, so the tab opens already filled in.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(profileHubProvider);
+      ref.read(profileMeasurementsProvider);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
