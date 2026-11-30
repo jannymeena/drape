@@ -18,7 +18,9 @@ import '../../today/widgets/outfit_card.dart';
 import '../../today/widgets/outfit_collage.dart';
 import '../../today/widgets/outfit_image.dart';
 import '../../today/widgets/weather_chip.dart';
+import '../../../shared/services/share_service.dart';
 import '../history_months.dart';
+import 'log_past_outfit_sheet.dart';
 
 /// The History tab of My Outfits (Stitch `my_outfits_history`): period
 /// chips, the streak card, then month groups ("NOVEMBER 2026 · 3 worn ·
@@ -66,6 +68,15 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
   }
 
   /// "Wear again" logs the outfit as worn today (same endpoint as Today).
+  /// "Add what you wore" on a skipped day: pick the pieces, then refresh.
+  Future<void> _addPast(DateTime day) async {
+    final saved = await LogPastOutfitSheet.show(context, day);
+    if (saved != true || !mounted) return;
+    ref.invalidate(outfitHistoryProvider(_filter.query));
+    ref.invalidate(profileIntelligenceProvider);
+    _toast('Added to your history', icon: Icons.check);
+  }
+
   Future<void> _wearAgain(HistoryEntry e) async {
     setState(() => _wearing.add(e.outfitId));
     try {
@@ -151,7 +162,13 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     return [
       _StreakCard(
         streak: history.currentStreak,
-        onShare: () => _toast('Sharing your streak is coming soon.'),
+        onShare: () => shareText(
+          history.currentStreak.days == 1
+              ? 'I logged my outfit today with Zoura 🔥'
+              : 'I have logged my outfit ${history.currentStreak.days} days '
+                    'in a row with Zoura 🔥',
+          subject: 'My Zoura streak',
+        ),
       ),
       const SizedBox(height: 28),
       if (months.isEmpty)
@@ -175,7 +192,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
             ),
             SkippedRow(:final day) => _SkippedCard(
               day: day,
-              onAdd: () => _toast('Adding a past outfit is coming soon.'),
+              onAdd: () => _addPast(day),
             ),
           },
           const SizedBox(height: 14),

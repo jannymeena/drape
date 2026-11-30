@@ -71,28 +71,16 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       );
   }
 
-  /// Debug sample cards aren't saved anywhere — say so instead of calling
-  /// the API with a made-up id.
-  bool _isSample(String id) {
-    if (!isSampleFavourite(id)) return false;
-    showDrapeToast(
-      context,
-      'Sample card — heart a real outfit or piece to see it here.',
-      icon: Icons.info_outline,
-      background: AppColors.espressoDeep,
-    );
-    return true;
-  }
-
   Future<void> _unsaveOutfit(Outfit outfit) async {
-    if (_isSample(outfit.id)) return;
     final controller = ref.read(todayControllerProvider.notifier);
     try {
       await controller.toggleFavorite(outfit.id);
+      ref.invalidate(favouriteOutfitsProvider);
       if (!mounted) return;
       _undoable('Removed from favourites', () async {
         try {
           await controller.toggleFavorite(outfit.id);
+          ref.invalidate(favouriteOutfitsProvider);
         } on ApiException catch (e) {
           if (mounted) _showError(e.message);
         }
@@ -103,7 +91,6 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
   }
 
   Future<void> _unsaveItem(WardrobeItem item) async {
-    if (_isSample(item.id)) return;
     final service = ref.read(wardrobeServiceProvider);
     try {
       await service.toggleFavorite(item.id);
@@ -123,7 +110,6 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
   }
 
   Future<void> _wear(Outfit outfit) async {
-    if (_isSample(outfit.id)) return;
     try {
       final result = await ref
           .read(todayControllerProvider.notifier)
@@ -177,7 +163,8 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayControllerProvider);
-    final outfits = ref.watch(favouriteOutfitsProvider);
+    final outfitsAsync = ref.watch(favouriteOutfitsProvider);
+    final outfits = outfitsAsync.valueOrNull ?? const <Outfit>[];
     final itemsAsync = ref.watch(favouriteItemsProvider);
     final items = itemsAsync.valueOrNull ?? const <WardrobeItem>[];
     final insight = tasteInsight(outfits: outfits, items: items);
@@ -185,14 +172,15 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(favouriteItemsProvider);
-        await ref.read(todayControllerProvider.notifier).loadFrame();
+        ref.invalidate(favouriteOutfitsProvider);
+        await ref.read(favouriteOutfitsProvider.future);
       },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(_gutter, 0, _gutter, 40),
         children: [
           SegmentedTabs(
             tabs: [
-              SegmentedTab('Outfits', count: outfits.length),
+              SegmentedTab('Outfits', count: outfitsAsync.valueOrNull?.length),
               SegmentedTab('Items', count: itemsAsync.valueOrNull?.length),
             ],
             selected: _tab.index,
@@ -204,7 +192,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
             const SizedBox(height: 20),
           ],
           ...switch (_tab) {
-            _Tab.outfits => _outfitsTab(today, outfits),
+            _Tab.outfits => _outfitsTab(today, outfitsAsync),
             _Tab.items => _itemsTab(itemsAsync),
           },
         ],
@@ -212,17 +200,18 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
     );
   }
 
-  List<Widget> _outfitsTab(TodayState today, List<Outfit> outfits) {
-    if (!today.hasData && today.frameLoading) return const [_GridSkeleton()];
-    if (!today.hasData && today.frameError != null) {
+  List<Widget> _outfitsTab(TodayState today, AsyncValue<List<Outfit>> async) {
+    final outfits = async.valueOrNull;
+    if (outfits == null && async.isLoading) return const [_GridSkeleton()];
+    if (outfits == null) {
+      final e = async.error;
       return [
         StatusMessage(
           icon: Icons.cloud_off_outlined,
           title: "Couldn't load your outfits",
-          body: today.frameError!.message,
+          body: e is ApiException ? e.message : 'Please try again.',
           action: 'Try again',
-          onAction: () =>
-              ref.read(todayControllerProvider.notifier).loadFrame(),
+          onAction: () => ref.invalidate(favouriteOutfitsProvider),
         ),
       ];
     }
@@ -270,7 +259,6 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
                 item: item,
                 onUnsave: () => _unsaveItem(item),
                 onOpen: () {
-                  if (_isSample(item.id)) return;
                   context.goNamed(
                     ItemDetailScreen.name,
                     pathParameters: {'id': item.id},

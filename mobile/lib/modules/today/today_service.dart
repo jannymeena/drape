@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/network_provider.dart';
 import 'models/log_outfit_result.dart';
+import 'models/day_plan.dart';
 import 'models/outfit.dart';
 import 'models/outfit_history.dart';
 import 'models/outfit_reasoning.dart';
@@ -188,6 +189,35 @@ class TodayService {
 
   /// `POST /outfits/{id}/toggle-favorite` — flips the outfit's favorite flag.
   /// Returns the new state. Not usage-limited.
+  /// `POST /outfits/log-past` — History's "Add what you wore": the pieces
+  /// worn on a past [day] become that day's logged outfit.
+  Future<void> logPastOutfit(DateTime day, List<String> itemIds) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/outfits/log-past',
+        data: {'date': apiDate(day), 'item_ids': itemIds},
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// `GET /outfits/favorites` — every hearted outfit, any day, the most
+  /// recently hearted first.
+  Future<List<Outfit>> getFavouriteOutfits() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/outfits/favorites',
+      );
+      return [
+        for (final o in (response.data!['outfits'] as List<dynamic>))
+          Outfit.fromJson(o as Map<String, dynamic>),
+      ];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<bool> toggleFavorite(String outfitId) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(

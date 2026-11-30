@@ -7,7 +7,10 @@ import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/services/share_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
+import '../../../shared/widgets/garment_placeholder.dart';
 import '../models/wardrobe_analytics.dart';
+import '../wardrobe_backgrounds.dart';
+import '../widgets/wardrobe_picture.dart';
 import '../wardrobe_service.dart';
 import 'intelligence_report_screen.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
@@ -222,11 +225,11 @@ class _MostWornTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: Container(
-                    color: AppColors.ivoryWarm,
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.checkroom_outlined,
-                        color: AppColors.taupeSoft, size: 32),
+                  child: WardrobePicture(
+                    imageUrl: entry.imageUrl,
+                    placeholder: GarmentPlaceholder(category: entry.category ?? ''),
+                    backgroundAsset: wardrobeBackgroundFor(entry.itemId),
+                    thumbnail: true,
                   ),
                 ),
               ),

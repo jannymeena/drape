@@ -123,17 +123,26 @@ class WeeklyReportTopItem {
     required this.itemId,
     required this.name,
     required this.wornCount,
+    this.imageUrl,
+    this.category,
   });
 
   final String itemId;
   final String name;
   final int wornCount;
 
+  /// The piece's photo (its cut-out when there is one); null when it was
+  /// deleted or never photographed.
+  final String? imageUrl;
+  final String? category;
+
   factory WeeklyReportTopItem.fromJson(Map<String, dynamic> json) {
     return WeeklyReportTopItem(
       itemId: json['item_id'] as String,
       name: json['name'] as String,
       wornCount: json['worn_count'] as int? ?? 0,
+      imageUrl: json['image_url'] as String?,
+      category: json['category'] as String?,
     );
   }
 }
@@ -242,12 +251,17 @@ class IntelligenceReport {
       totalWears: json['total_wears'] as int? ?? 0,
       averageCostPerWear: (json['average_cost_per_wear'] as num?)?.toDouble(),
       colorPalette: (json['color_palette'] as List<dynamic>? ?? const [])
-          .map((e) => IntelligenceColorBucket.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => IntelligenceColorBucket.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
       underutilizedItems:
           (json['underutilized_items'] as List<dynamic>? ?? const [])
-              .map((e) =>
-                  IntelligenceUnderutilized.fromJson(e as Map<String, dynamic>))
+              .map(
+                (e) => IntelligenceUnderutilized.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList(),
       mostWornCategory: json['most_worn_category'] as String?,
       realVsStarterRatio:

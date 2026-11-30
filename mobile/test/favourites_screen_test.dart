@@ -55,7 +55,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        favouriteOutfitsProvider.overrideWithValue(outfits),
+        favouriteOutfitsProvider.overrideWith((ref) async => outfits),
         favouriteItemsProvider.overrideWith(
           (ref) => (items ?? () async => const <WardrobeItem>[])(),
         ),
@@ -126,10 +126,8 @@ void main() {
   testWidgets('items error offers a retry', (tester) async {
     await _pump(
       tester,
-      items: () async => throw const ApiException(
-        code: 'network',
-        message: 'No connection.',
-      ),
+      items: () async =>
+          throw const ApiException(code: 'network', message: 'No connection.'),
     );
 
     await tester.tap(find.text('Items'));
@@ -137,61 +135,5 @@ void main() {
     expect(find.text("Couldn't load your pieces"), findsOneWidget);
     expect(find.text('No connection.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
-  });
-
-  testWidgets('debug sample cards match the mock and never hit the API', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      outfits: sampleFavouriteOutfits(),
-      items: () async => sampleFavouriteItems(),
-    );
-
-    for (final (title, line) in const [
-      ('Autumn camel & denim', 'Smart casual · Worn 2 times'),
-      ('Tailored espresso look', 'Formal · Worn 1 time'),
-      ('Rainy-day layers', 'Casual · Never worn'),
-      ('Dry office classic', 'Smart casual · Worn 4 times'),
-    ]) {
-      expect(find.text(title), findsOneWidget, reason: title);
-      expect(find.text(line), findsOneWidget, reason: line);
-    }
-    expect(find.text('4'), findsOneWidget); // Outfits badge
-    expect(find.text('6'), findsOneWidget); // Items count
-
-    // Sample looks use the bundled photos from the mock.
-    final assets = tester
-        .widgetList<Image>(find.byType(Image))
-        .map((i) => i.image)
-        .whereType<AssetImage>()
-        .map((a) => a.assetName)
-        .toSet();
-    expect(assets, {
-      'assets/samples/fav_autumn.jpg',
-      'assets/samples/fav_espresso.jpg',
-      'assets/samples/fav_rainy.jpg',
-      'assets/samples/fav_office.jpg',
-    });
-
-    // Actions on a sample explain themselves instead of calling the API.
-    await tester.tap(find.text('Wear this').first);
-    await tester.pump();
-    expect(
-      find.text('Sample card — heart a real outfit or piece to see it here.'),
-      findsOneWidget,
-    );
-  });
-
-  test('taste insight needs two saves and names the leanings', () {
-    expect(tasteInsight(outfits: [_outfit('a')], items: const []), isNull);
-    expect(
-      tasteInsight(
-        outfits: [_outfit('a', colour: 'red'), _outfit('b', colour: 'red')],
-        items: const [],
-      ),
-      // red, camel, red, camel → 50% neutral → names the top colour.
-      'You save smart casual and red pieces the most.',
-    );
   });
 }
