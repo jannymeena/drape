@@ -208,6 +208,8 @@ class ProfileHub {
     required this.percentComplete,
     required this.style,
     required this.measurementsAdded,
+    this.measurementsComplete = false,
+    this.useMeasurementsForFit = false,
     required this.settings,
     required this.referralActivated,
     required this.referralInCycle,
@@ -221,6 +223,12 @@ class ProfileHub {
   final String? nextNudge;
   final StyleProfile style;
   final int measurementsAdded;
+
+  /// Height, shoulders, chest, waist and hips are all saved.
+  final bool measurementsComplete;
+
+  /// The user let outfits and the stylist use a rough fit summary.
+  final bool useMeasurementsForFit;
   final AppSettings settings;
   final int referralActivated;
   final int referralInCycle;
@@ -240,6 +248,9 @@ class ProfileHub {
         (json['style'] as Map).cast<String, dynamic>(),
       ),
       measurementsAdded: json['measurements_added'] as int? ?? 0,
+      measurementsComplete: json['measurements_complete'] as bool? ?? false,
+      useMeasurementsForFit:
+          json['use_measurements_for_fit'] as bool? ?? false,
       settings: AppSettings.fromJson(
         (json['settings'] as Map).cast<String, dynamic>(),
       ),

@@ -8,6 +8,8 @@ import '../../../shared/providers/network_provider.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/units.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
+import '../../../shared/widgets/app_switch.dart';
+import '../profile_service.dart';
 import '../../onboarding/models/measurements_draft.dart';
 import '../../onboarding/widgets/measurement_guide.dart';
 import '../profile_hub_service.dart';
@@ -35,7 +37,8 @@ typedef _Spec = ({
   double max,
 });
 
-// Backend ranges (app/schemas/measurements.py), in cm / kg.
+// Backend ranges (app/schemas/measurements.py), in cm / kg. Required = the
+// five the fit profile reads (backend `REQUIRED_FIELDS`); the rest optional.
 const _specs = <_Spec>[
   (
     field: MeasurementField.height,
@@ -43,6 +46,14 @@ const _specs = <_Spec>[
     required: true,
     apiKey: 'height_cm',
     min: 50,
+    max: 250,
+  ),
+  (
+    field: MeasurementField.shoulders,
+    label: 'Shoulders',
+    required: true,
+    apiKey: 'shoulders_cm',
+    min: 10,
     max: 250,
   ),
   (
@@ -76,14 +87,6 @@ const _specs = <_Spec>[
     apiKey: 'weight_kg',
     min: 20,
     max: 300,
-  ),
-  (
-    field: MeasurementField.shoulders,
-    label: 'Shoulders',
-    required: false,
-    apiKey: 'shoulders_cm',
-    min: 10,
-    max: 250,
   ),
   (
     field: MeasurementField.inseam,
@@ -297,8 +300,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
     final invalid = _specs.any(_outOfRange);
     return ProfileEditSheet(
       title: 'Measurements',
-      subtitle:
-          'Fill in all of them for fit-aware picks — weight is optional.',
+      subtitle: 'The five required ones give your stylist your shape.',
       dirty: !_loading && _changes.isNotEmpty,
       canSave: !_loading && _loadError == null && !invalid,
       onSave: _save,
@@ -333,8 +335,72 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                 for (final s in _specs.where((s) => s.required)) _row(s),
                 const SheetHeading('Optional'),
                 for (final s in _specs.where((s) => !s.required)) _row(s),
+                const SheetHeading('Use for fit'),
+                _fitConsentRow(),
               ],
             ),
+    );
+  }
+
+  /// §5.5.1 consent (off by default): lets outfits and the stylist use a
+  /// rough summary of the measurements. Saved straight away.
+  bool? _fitConsent;
+
+  Future<void> _setFitConsent(bool on) async {
+    setState(() => _fitConsent = on);
+    try {
+      final user = await ref.read(currentUserProvider.future);
+      await ref
+          .read(dioProvider)
+          .patch<void>(
+            '/users/${user.id}',
+            data: {'use_measurements_for_fit': on},
+          );
+      ref.invalidate(profileHubProvider);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() => _fitConsent = !on);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.fromDio(e).message)),
+      );
+    }
+  }
+
+  Widget _fitConsentRow() {
+    final saved =
+        ref.watch(profileHubProvider).valueOrNull?.useMeasurementsForFit ??
+        false;
+    final on = _fitConsent ?? saved;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.taupeSoft),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Use my measurements for fit',
+                  style: HubText.title(context).copyWith(fontSize: 15),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Outfits and your stylist get only a rough shape — like '
+                  '“tall, hourglass” — never your numbers.',
+                  style: HubText.subtitle(context),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          AppSwitch(value: on, onChanged: _setFitConsent),
+        ],
+      ),
     );
   }
 

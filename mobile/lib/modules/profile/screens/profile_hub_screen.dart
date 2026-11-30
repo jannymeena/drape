@@ -184,7 +184,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
       ProfileEditSheets.gender(context, ref, p);
     } else if (p.bodyShape == null) {
       ProfileEditSheets.bodyShape(context, ref, p, onHelp: _measurements);
-    } else if (hub.measurementsAdded < 7) {
+    } else if (!hub.measurementsComplete) {
       _measurements();
     } else if (p.sizes.isEmpty) {
       ProfileEditSheets.sizes(context, ref, p);
