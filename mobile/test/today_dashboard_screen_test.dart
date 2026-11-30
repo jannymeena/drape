@@ -584,6 +584,28 @@ void main() {
     // No planned count and no legend line.
     expect(find.textContaining('of 7 planned'), findsNothing);
     expect(find.textContaining('Filled = planned'), findsNothing);
+    // Today isn't planned: no "plan tomorrow" nudge yet.
+    expect(find.text('Tomorrow · No plan yet'), findsNothing);
+  });
+
+  testWidgets('once today is planned, an open tomorrow asks for a plan', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(
+      _host(
+        _StubService(_frame()),
+        plans: [
+          DayPlan(
+            date: nextSevenDays()[0],
+            occasion: DayOccasion.workDay,
+            dress: DressLevel.smartCasual,
+          ),
+        ],
+      ),
+    );
+    await _settle(tester);
     expect(find.text('Tomorrow · No plan yet'), findsOneWidget);
   });
 

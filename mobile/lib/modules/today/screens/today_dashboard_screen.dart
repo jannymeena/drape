@@ -576,11 +576,16 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     ];
     final tomorrow = dates[1];
     final plan = plans[tomorrow];
+    // Today isn't planned yet: that's the ask on screen, so no "plan
+    // tomorrow" nudge as well (a tomorrow already planned still shows).
+    final todayPlanned = plans[dates[0]] != null;
     return WeekPlanStrip(
       days: days,
       onPlanWeek: () => context.pushNamed(PlanWeekScreen.name),
       onDayTap: (date) => _planDay(dashboard, date),
-      tomorrow: plan == null
+      tomorrow: plan == null && !todayPlanned
+          ? null
+          : plan == null
           ? const TomorrowSummary(
               title: 'Tomorrow · No plan yet',
               subtitle: "Tell us what's on and we'll style it tonight",
