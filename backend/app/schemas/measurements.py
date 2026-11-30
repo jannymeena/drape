@@ -26,8 +26,8 @@ class MeasurementsRequest(BaseModel):
     shoulders_cm: float = Field(ge=_BODY[0], le=_BODY[1])
     chest_cm: float = Field(ge=_BODY[0], le=_BODY[1])
     waist_cm: float = Field(ge=_BODY[0], le=_BODY[1])
-    inseam_cm: float = Field(ge=_BODY[0], le=_BODY[1])
-    thigh_cm: float = Field(ge=_BODY[0], le=_BODY[1])
+    inseam_cm: float | None = Field(default=None, ge=_BODY[0], le=_BODY[1])
+    thigh_cm: float | None = Field(default=None, ge=_BODY[0], le=_BODY[1])
     hips_cm: float = Field(ge=_BODY[0], le=_BODY[1])
     unit_system: UnitSystem = "metric"
 

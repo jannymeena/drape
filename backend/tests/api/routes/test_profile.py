@@ -625,11 +625,46 @@ def test_patch_completes_the_set_once_every_required_field_is_in(authed_client, 
 
 def test_patch_null_clears_a_field(authed_client, db):
     authed_client.post("/api/v1/profile/measurements", json=_MEAS)
+    # Thigh is optional: clearing it keeps the set complete…
     r = authed_client.patch("/api/v1/profile/measurements", json={"thigh_cm": None})
     assert r.status_code == 200, r.text
     assert r.json()["thigh_cm"] is None
+    assert r.json()["is_complete"] is True
+    # …shoulders isn't.
+    r = authed_client.patch("/api/v1/profile/measurements", json={"shoulders_cm": None})
+    assert r.json()["shoulders_cm"] is None
     assert r.json()["is_complete"] is False
     assert _row(db, authed_client.test_user).completed_at is None
+
+
+def test_the_five_the_fit_profile_reads_complete_the_set(authed_client):
+    """Height, shoulders, chest, waist and hips; weight, inseam and thigh
+    are optional (nothing reads them yet)."""
+    four = {"height_cm": 168.0, "chest_cm": 90.0, "waist_cm": 72.0, "hips_cm": 98.0}
+    r = authed_client.patch("/api/v1/profile/measurements", json=four)
+    assert r.json()["is_complete"] is False
+    r = authed_client.patch("/api/v1/profile/measurements", json={"shoulders_cm": 41.0})
+    assert r.json()["is_complete"] is True
+    hub = authed_client.get("/api/v1/profile/hub").json()
+    assert hub["measurements_added"] == 5
+    assert hub["measurements_complete"] is True
+
+    # A full submit no longer needs inseam or thigh either.
+    r = authed_client.post(
+        "/api/v1/profile/measurements",
+        json={**four, "shoulders_cm": 41.0, "unit_system": "metric"},
+    )
+    assert r.status_code == 200, r.text
+
+
+def test_hub_carries_the_fit_consent(authed_client):
+    hub = authed_client.get("/api/v1/profile/hub").json()
+    assert hub["use_measurements_for_fit"] is False
+    assert hub["measurements_complete"] is False
+    uid = authed_client.test_user.id
+    r = authed_client.patch(f"/api/v1/users/{uid}", json={"use_measurements_for_fit": True})
+    assert r.status_code == 200, r.text
+    assert authed_client.get("/api/v1/profile/hub").json()["use_measurements_for_fit"] is True
 
 
 def test_patch_partial_progress_shows_on_onboarding_status(authed_client):

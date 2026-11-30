@@ -66,11 +66,11 @@ def _plan(db: Session, user: User) -> Plan:
 
 
 # The measurements the profile asks for first (the rest are optional).
-_CORE_MEASUREMENTS = ("height_cm", "chest_cm", "waist_cm", "hips_cm")
+_CORE_MEASUREMENTS = measurements_service.REQUIRED_FIELDS
 
 
 def _measurements(db: Session, encryptor: Encryptor, user: User) -> tuple[int, bool]:
-    """(how many of the eight are saved, whether the four core ones are).
+    """(how many of the eight are saved, whether the required ones are).
     Best-effort: unreadable measurements read as none."""
     try:
         m = measurements_service.get_for_user(db, encryptor=encryptor, user=user)
@@ -121,6 +121,7 @@ class Hub:
     percent_complete: int
     next_nudge: Optional[str]
     measurements_added: int
+    measurements_complete: bool
     settings: object
     referral: referral_service.Progress
 
@@ -134,6 +135,7 @@ def hub(db: Session, *, encryptor: Encryptor, user: User) -> Hub:
         percent_complete=percent,
         next_nudge=nudge,
         measurements_added=added,
+        measurements_complete=core_done,
         settings=settings_service.get_or_create(db, user=user),
         referral=referral_service.progress(db, user=user),
     )

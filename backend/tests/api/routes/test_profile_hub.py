@@ -77,7 +77,7 @@ def test_delete_measurements(authed_client):
     assert authed_client.delete("/api/v1/profile/measurements").status_code == 204
 
 
-def test_four_core_measurements_complete_the_measurements_step(authed_client):
+def test_the_five_required_measurements_complete_the_measurements_step(authed_client):
     authed_client.patch("/api/v1/profile/style-profile", json={"body_shape": "hourglass"})
     r = authed_client.patch(
         "/api/v1/profile/measurements",
@@ -86,4 +86,10 @@ def test_four_core_measurements_complete_the_measurements_step(authed_client):
     assert r.status_code == 200, r.text
     body = authed_client.get(URL).json()
     assert body["measurements_added"] == 4
+    assert body["measurements_complete"] is False
+    assert body["next_nudge"] == "Add your measurements for the best fit"
+
+    authed_client.patch("/api/v1/profile/measurements", json={"shoulders_cm": 41.0})
+    body = authed_client.get(URL).json()
+    assert body["measurements_complete"] is True
     assert body["next_nudge"] == "Add your sizes to improve fit suggestions"

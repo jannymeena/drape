@@ -31,8 +31,17 @@ _PLAINTEXT_FIELDS = (
     "hips_cm",
 )
 
-# Everything but weight, which is optional: with these the set is complete.
-_REQUIRED_FIELDS = tuple(f for f in _PLAINTEXT_FIELDS if f != "weight_kg")
+# The ones the fit profile reads (height band, body shape, build): with
+# these the set is complete. Weight, inseam and thigh are optional — nothing
+# uses them yet.
+REQUIRED_FIELDS = (
+    "height_cm",
+    "shoulders_cm",
+    "chest_cm",
+    "waist_cm",
+    "hips_cm",
+)
+_REQUIRED_FIELDS = REQUIRED_FIELDS
 
 
 class MeasurementsError(Exception):

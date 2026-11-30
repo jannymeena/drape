@@ -43,6 +43,8 @@ def get_hub(
         next_nudge=h.next_nudge,
         style=profile_service.style_profile_view(user),
         measurements_added=h.measurements_added,
+        measurements_complete=h.measurements_complete,
+        use_measurements_for_fit=user.use_measurements_for_fit,
         settings=SettingsResponse.model_validate(h.settings),
         referral=HubReferral(
             activated=h.referral.activated, in_cycle=h.referral.in_cycle, goal=h.referral.goal

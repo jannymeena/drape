@@ -39,5 +39,10 @@ class ProfileHubResponse(BaseModel):
     next_nudge: str | None = None  # "Add your sizes to improve fit suggestions"
     style: StyleProfileView
     measurements_added: int  # 0-8
+    # Height, shoulders, chest, waist and hips are all saved.
+    measurements_complete: bool = False
+    # §5.5.1 consent: the derived fit summary may steer outfits and the
+    # stylist (never the numbers).
+    use_measurements_for_fit: bool = False
     settings: SettingsResponse
     referral: HubReferral
