@@ -35,16 +35,16 @@ List<AppNotification> _feed() {
         'r',
         'referral',
         'Maya T. joined with your link',
-        now.subtract(const Duration(minutes: 5)),
+        // Newest: now. The streak is earlier today (midnight), so both are
+        // "Today" at any time of day.
+        now,
         data: {'progress': 6, 'goal': 10, 'route': 'invite'},
       ),
       _wire(
         's',
         'streak',
         '7-day streak!',
-        today.isBefore(now.subtract(const Duration(minutes: 10)))
-            ? now.subtract(const Duration(minutes: 10))
-            : today,
+        today,
         data: {'days': 7},
       ),
       _wire(

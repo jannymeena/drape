@@ -112,6 +112,16 @@ void main() {
     );
     expect(find.text('3 of 10 friends activated'), findsOneWidget);
     expect(find.text('Tone 5 · Warm'), findsOneWidget);
+    // Only what works: no placeholder or do-nothing rows.
+    for (final gone in [
+      'Wardrobe Wrapped',
+      'Language',
+      'Weather alerts',
+      'Deal drops',
+    ]) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    expect(find.text('Outfit reminders'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Search settings'));
     await tester.pumpAndSettle();

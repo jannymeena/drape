@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/models/api_error.dart';
+import '../../../shared/providers/network_provider.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
@@ -339,11 +341,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         subtitle: 'Looks you saved and wore',
         onTap: () => context.pushNamed(MyOutfitsScreen.name),
       ),
-      const HubRow(
-        icon: Icons.celebration_outlined,
-        title: 'Wardrobe Wrapped',
-        subtitle: 'Your year in style · coming in December',
-      ),
       HubRow(
         icon: Icons.calendar_view_week_outlined,
         title: 'Your Week in Style',
@@ -383,7 +380,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         icon: Icons.card_membership_outlined,
         title: 'Subscription',
         subtitle: _planLine(hub.plan),
-        onTap: () => showProUpgradeSheet(context, ref),
+        onTap: () => _subscription(hub.plan),
         trailing: hub.plan.isPro
             ? const HubPill('Pro', positive: true)
             : HubPill(
@@ -401,24 +398,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         trailing: AppSwitch(
           value: hub.settings.outfitReminders,
           onChanged: (v) => _setting({'outfit_reminders': v}),
-        ),
-      ),
-      HubRow(
-        icon: Icons.thermostat,
-        title: 'Weather alerts',
-        subtitle: 'Adaptive styling advice',
-        trailing: AppSwitch(
-          value: hub.settings.weatherAlerts,
-          onChanged: (v) => _setting({'weather_alerts': v}),
-        ),
-      ),
-      HubRow(
-        icon: Icons.percent,
-        title: 'Deal drops',
-        subtitle: 'Discounts on things you need',
-        trailing: AppSwitch(
-          value: hub.settings.shoppingSuggestions,
-          onChanged: (v) => _setting({'shopping_suggestions': v}),
         ),
       ),
     ]);
@@ -440,11 +419,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         title: 'Currency',
         subtitle: '${hub.settings.currency} (\$)',
         onTap: () => _currency(hub),
-      ),
-      const HubRow(
-        icon: Icons.language,
-        title: 'Language',
-        subtitle: 'English · Français coming soon',
       ),
     ]);
     final showTheme =
@@ -645,6 +619,44 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
       ],
     );
   }
+
+  /// Free: the upgrade sheet. Pro: where that Pro is managed — the store's
+  /// subscriptions page, Stripe's billing portal, or (an invite reward,
+  /// nothing to manage) how long it lasts.
+  Future<void> _subscription(HubPlan plan) async {
+    if (!plan.isPro) return showProUpgradeSheet(context, ref);
+    switch (plan.source) {
+      case 'app_store':
+        await _open(Uri.parse('https://apps.apple.com/account/subscriptions'));
+      case 'google_play':
+        await _open(
+          Uri.parse(
+            'https://play.google.com/store/account/subscriptions'
+            '?package=style.zoura.mobile',
+          ),
+        );
+      case 'stripe':
+        try {
+          final r = await ref
+              .read(dioProvider)
+              .post<Map<String, dynamic>>('/billing/portal');
+          final url = r.data?['url'] as String?;
+          if (url != null) await _open(Uri.parse(url));
+        } on DioException catch (e) {
+          if (mounted) _toast(ApiException.fromDio(e).message);
+        }
+      default:
+        _toast(
+          plan.proUntil == null
+              ? 'Your Pro is a reward from inviting friends.'
+              : 'Your Pro is a reward from inviting friends — it runs '
+                    'until ${_date(plan.proUntil!)}.',
+        );
+    }
+  }
+
+  static String _date(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   String _planLine(HubPlan plan) {
     if (!plan.isPro) return 'Free';

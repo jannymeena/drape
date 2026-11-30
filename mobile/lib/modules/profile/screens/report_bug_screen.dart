@@ -148,15 +148,6 @@ class _ReportBugScreenState extends ConsumerState<ReportBugScreen> {
                   const SizedBox(height: 16),
                   _SystemInfoCard(),
                   const SizedBox(height: 16),
-                  _Label('SCREENSHOTS (OPTIONAL)'),
-                  Row(
-                    children: [
-                      _UploadTile(),
-                      const SizedBox(width: 10),
-                      _ScreenshotThumb(),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
                   _Label('UPDATE EMAIL'),
                   _BoxField(hint: 'alex.chen@email.com'),
                   const SizedBox(height: 4),
@@ -341,64 +332,3 @@ class _SystemInfoCard extends StatelessWidget {
   }
 }
 
-class _UploadTile extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => debugPrint('bug: upload screenshot'),
-      child: Container(
-        width: 72,
-        height: 72,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.taupeSoft),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.camera_alt_outlined,
-                color: AppColors.espresso, size: 20),
-            const SizedBox(height: 4),
-            Text('Tap (max 3)',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.taupe,
-                    )),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ScreenshotThumb extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: AppColors.ivoryWarm,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(Icons.image, color: AppColors.taupeSoft),
-        ),
-        Positioned(
-          top: 4,
-          right: 4,
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              color: AppColors.black.withValues(alpha: 0.5),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.close, color: AppColors.white, size: 12),
-          ),
-        ),
-      ],
-    );
-  }
-}

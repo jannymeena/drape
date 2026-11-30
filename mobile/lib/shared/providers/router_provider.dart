@@ -611,7 +611,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: FaqsScreen.path,
                     name: FaqsScreen.name,
-                    builder: (_, _) => const FaqsScreen(),
+                    builder: (_, state) => FaqsScreen(
+                      topic: state.uri.queryParameters['topic'],
+                      query: state.uri.queryParameters['q'],
+                    ),
                   ),
                   GoRoute(
                     path: ContactUsScreen.path,

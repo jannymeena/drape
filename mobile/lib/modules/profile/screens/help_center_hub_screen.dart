@@ -12,12 +12,19 @@ class HelpCenterHubScreen extends StatelessWidget {
 
   const HelpCenterHubScreen({super.key});
 
+  /// (label, icon, FAQ topic it opens).
   static const _categories = [
-    ('Getting Started', Icons.auto_awesome_outlined),
-    ('Wardrobe', Icons.checkroom_outlined),
-    ('AI Styling', Icons.face_retouching_natural),
-    ('Billing', Icons.credit_card_outlined),
+    ('Getting Started', Icons.auto_awesome_outlined, 'getting_started'),
+    ('Wardrobe', Icons.checkroom_outlined, 'wardrobe'),
+    ('AI Styling', Icons.face_retouching_natural, 'outfits'),
+    ('Billing', Icons.credit_card_outlined, 'billing'),
   ];
+
+  static void _faqs(BuildContext context, {String? topic, String? query}) =>
+      context.goNamed(
+        FaqsScreen.name,
+        queryParameters: {'topic': ?topic, 'q': ?query},
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +41,12 @@ class HelpCenterHubScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
-                  _SearchField(),
+                  _SearchField(
+                    // Searches the FAQs.
+                    onSubmitted: (q) => q.trim().isEmpty
+                        ? null
+                        : _faqs(context, query: q.trim()),
+                  ),
                   const SizedBox(height: 16),
                   Container(
                     height: 120,
@@ -65,7 +77,7 @@ class HelpCenterHubScreen extends StatelessWidget {
                         _CategoryCard(
                           label: c.$1,
                           icon: c.$2,
-                          onTap: () => context.goNamed(FaqsScreen.name),
+                          onTap: () => _faqs(context, topic: c.$3),
                         ),
                     ],
                   ),
@@ -83,12 +95,20 @@ class HelpCenterHubScreen extends StatelessWidget {
                     height: 72,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      children: const [
-                        _TroubleCard(label: 'Sync Errors', icon: Icons.sync_problem),
-                        SizedBox(width: 10),
-                        _TroubleCard(label: 'Image Clarity', icon: Icons.image_outlined),
-                        SizedBox(width: 10),
-                        _TroubleCard(label: 'Login Issues', icon: Icons.lock_outline),
+                      children: [
+                        for (final (label, icon, q) in const [
+                          ('Sync Errors', Icons.sync_problem, 'sync'),
+                          ('Image Clarity', Icons.image_outlined, 'clarity'),
+                          ('Login Issues', Icons.lock_outline, 'login'),
+                        ]) ...[
+                          _TroubleCard(
+                            label: label,
+                            icon: icon,
+                            onTap: () =>
+                                _faqs(context, topic: 'technical', query: q),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
                       ],
                     ),
                   ),
@@ -107,6 +127,10 @@ class HelpCenterHubScreen extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
+  const _SearchField({required this.onSubmitted});
+
+  final ValueChanged<String> onSubmitted;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -123,6 +147,8 @@ class _SearchField extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              textInputAction: TextInputAction.search,
+              onSubmitted: onSubmitted,
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
@@ -185,24 +211,33 @@ class _CategoryCard extends StatelessWidget {
 class _TroubleCard extends StatelessWidget {
   final String label;
   final IconData icon;
-  const _TroubleCard({required this.label, required this.icon});
+  final VoidCallback onTap;
+  const _TroubleCard({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.sageDim.withValues(alpha: 0.4),
+    return Material(
+      color: AppColors.sageDim.withValues(alpha: 0.4),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(icon, color: AppColors.sage, size: 18),
-          Text(label, style: Theme.of(context).textTheme.titleSmall),
-        ],
+        child: Container(
+          width: 130,
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: AppColors.sage, size: 18),
+              Text(label, style: Theme.of(context).textTheme.titleSmall),
+            ],
+          ),
+        ),
       ),
     );
   }
