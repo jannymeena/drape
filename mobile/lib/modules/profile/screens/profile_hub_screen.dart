@@ -620,7 +620,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
       children: [
         TabTopBar(
           title: 'Profile',
-          showAvatar: false,
           actions: [
             TabTopBarAction(
               icon: Icons.notifications_none,

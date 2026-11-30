@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
+import '../../../shared/widgets/pill_chip.dart';
 import '../../../shared/widgets/slide_down_reveal.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../models/browse.dart';
@@ -338,69 +339,52 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
       if (f.mySizes) ('My sizes', f.copyWith(mySizes: false)),
       if (f.onSale) ('On sale', f.copyWith(onSale: false)),
     ];
-    return SizedBox(
-      height: 52,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-        children: [
-          ActionChip(
-            onPressed: _openFilters,
-            avatar: const Icon(
-              Icons.tune,
-              size: 18,
-              color: AppColors.espressoDark,
-            ),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Filters'),
-                if (f.activeCount > 0) ...[
-                  const SizedBox(width: 6),
-                  CircleAvatar(
-                    radius: 9,
-                    backgroundColor: AppColors.espressoDark,
-                    child: Text(
-                      '${f.activeCount}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.white,
+    // Same pills as the Wardrobe's categories.
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: SizedBox(
+        height: PillChip.height,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          children: [
+            PillChip(
+              label: 'Filters',
+              leading: Icons.tune,
+              onTap: _openFilters,
+              trailing: f.activeCount == 0
+                  ? null
+                  : CircleAvatar(
+                      radius: 9,
+                      backgroundColor: AppColors.espresso,
+                      child: Text(
+                        '${f.activeCount}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.white,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ],
             ),
-            backgroundColor: AppColors.ivoryWarm,
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-          ),
-          for (final (label, without) in chips) ...[
-            const SizedBox(width: 8),
-            InputChip(
-              label: Text(
-                label,
-                style: const TextStyle(color: AppColors.white),
-              ),
-              backgroundColor: AppColors.espressoDark,
-              deleteIconColor: AppColors.white,
-              side: BorderSide.none,
-              shape: const StadiumBorder(),
-              onDeleted: () => _c.setFilters(without),
-            ),
-          ],
-          if (chips.isEmpty)
-            for (final (value, label) in shopCategories) ...[
+            for (final (label, without) in chips) ...[
               const SizedBox(width: 8),
-              ActionChip(
-                label: Text(label),
-                backgroundColor: AppColors.white,
-                side: const BorderSide(color: AppColors.taupeSoft),
-                shape: const StadiumBorder(),
-                onPressed: () => _c.setFilters(f.copyWith(categories: {value})),
+              PillChip(
+                label: label,
+                selected: true,
+                trailing: const Icon(Icons.close),
+                onTap: () => _c.setFilters(without),
               ),
             ],
-        ],
+            if (chips.isEmpty)
+              for (final (value, label) in shopCategories) ...[
+                const SizedBox(width: 8),
+                PillChip(
+                  label: label,
+                  onTap: () => _c.setFilters(f.copyWith(categories: {value})),
+                ),
+              ],
+          ],
+        ),
       ),
     );
   }

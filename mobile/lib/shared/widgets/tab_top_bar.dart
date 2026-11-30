@@ -1,34 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../modules/profile/profile_hub_service.dart';
-import '../../modules/profile/screens/profile_hub_screen.dart'
-    show ProfileAvatar, ProfileHubScreen;
 import '../theme/app_colors.dart';
 
 /// The top bar of every tab (`handoff/Shop_Tab`): the tab's name in large
-/// serif on the left, its [actions] as plain icons, and the user's photo on
-/// the right (tapping it opens Profile). The bottom-bar twin of
-/// [DrapeBottomNav] — one look on every tab.
+/// serif on the left and its [actions] as plain icons on the right. The
+/// bottom-bar twin of [DrapeBottomNav] — one look on every tab. (Profile is
+/// its own tab, so no profile photo here.)
 ///
 /// It scrolls with the content; put it first in the tab's list (or use
 /// [TabTopBar.sliver] in a `CustomScrollView`).
-class TabTopBar extends ConsumerWidget {
-  const TabTopBar({
-    super.key,
-    required this.title,
-    this.actions = const [],
-    this.showAvatar = true,
-  });
+class TabTopBar extends StatelessWidget {
+  const TabTopBar({super.key, required this.title, this.actions = const []});
 
   final String title;
 
   /// Usually [TabTopBarAction]s.
   final List<Widget> actions;
-
-  /// Off on the Profile tab itself.
-  final bool showAvatar;
 
   /// Bar height, padding included — the same on every tab so the title
   /// doesn't jump when switching.
@@ -40,19 +27,15 @@ class TabTopBar extends ConsumerWidget {
     Key? key,
     required String title,
     List<Widget> actions = const [],
-    bool showAvatar = true,
     bool pinned = false,
   }) => SliverPersistentHeader(
     key: key,
     pinned: pinned,
-    delegate: _SliverBar(
-      TabTopBar(title: title, actions: actions, showAvatar: showAvatar),
-    ),
+    delegate: _SliverBar(TabTopBar(title: title, actions: actions)),
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hub = showAvatar ? ref.watch(profileHubProvider).valueOrNull : null;
+  Widget build(BuildContext context) {
     return SizedBox(
       height: height,
       child: Padding(
@@ -71,19 +54,6 @@ class TabTopBar extends ConsumerWidget {
               ),
             ),
             ...actions,
-            if (showAvatar)
-              Semantics(
-                button: true,
-                label: 'Profile',
-                child: GestureDetector(
-                  onTap: () => context.goNamed(ProfileHubScreen.name),
-                  child: ProfileAvatar(
-                    url: hub?.account.avatarUrl,
-                    name: hub?.account.displayName ?? '',
-                    size: 34,
-                  ),
-                ),
-              ),
           ],
         ),
       ),
