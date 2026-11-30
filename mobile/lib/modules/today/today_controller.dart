@@ -298,10 +298,10 @@ class TodayController extends StateNotifier<TodayState> {
   /// (different id, different items) for the same occasion, so we swap it into
   /// the old card's slot. Throws [ApiException] (incl. 429 `limit_reached`) to
   /// the caller for UI feedback; the spinner always clears via `finally`.
-  Future<void> regenerate(String outfitId) async {
+  Future<void> regenerate(String outfitId, {OutfitChanges? changes}) async {
     _markBusy(regenerating: outfitId, busy: true);
     try {
-      final fresh = await _service.regenerateOutfit(outfitId);
+      final fresh = await _service.regenerateOutfit(outfitId, changes: changes);
       _replaceOutfit(outfitId, fresh);
       _analytics.capture(
         AnalyticsEvents.outfitRegenerated,
@@ -365,7 +365,7 @@ class TodayController extends StateNotifier<TodayState> {
   /// `limit_reached` / 400 `invalid_swap`) for the caller to surface.
   Future<void> mixAndMatch(
     String outfitId,
-    List<({String oldItemId, String newItemId})> swaps,
+    List<({String? oldItemId, String? newItemId})> swaps,
   ) async {
     final result = await _service.mixAndMatch(outfitId, swaps);
     _patchOutfit(

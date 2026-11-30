@@ -106,6 +106,20 @@ class DayPlansService {
       throw ApiException.fromDio(e);
     }
   }
+
+  /// `POST /today/plans/copy-last-week`: plans the next 7 days like the
+  /// same weekdays last week (days already planned keep theirs). Returns
+  /// how many days were copied.
+  Future<int> copyLastWeek() async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/today/plans/copy-last-week',
+      );
+      return response.data!['copied'] as int? ?? 0;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
 }
 
 final dayPlansServiceProvider = Provider<DayPlansService>((ref) {

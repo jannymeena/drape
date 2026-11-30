@@ -252,6 +252,25 @@ void main() {
     );
   });
 
+  testWidgets('Copy last week plans the week like last week', (tester) async {
+    _tall(tester);
+    final service = FakeDayPlansService()..copied = 3;
+    final container = await _container(tester, service);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: PlanWeekScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Copy last week'));
+    await tester.pumpAndSettle();
+    expect(service.calls, contains('copy-last-week'));
+    expect(find.text('Planned 3 days like last week.'), findsOneWidget);
+    expect(find.textContaining('coming soon'), findsNothing);
+  });
+
   testWidgets('Plan your week: seven rows, presets fill only open days', (
     tester,
   ) async {

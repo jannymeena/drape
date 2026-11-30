@@ -7,7 +7,6 @@ import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
-import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../../wardrobe/models/wardrobe_item.dart';
 import '../../wardrobe/screens/wardrobe_screen.dart';
@@ -110,7 +109,8 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
   /// The outfit's piece in each slot (first one, when a slot has several).
   late final Map<MixSlot, _Piece> _original;
 
-  /// The current pick per slot (starts as [_original]).
+  /// The current pick per slot (starts as [_original]); a slot with no
+  /// entry is empty — never filled, or its piece removed ("None").
   late Map<MixSlot, _Piece> _picks;
   late MixSlot _slot;
   bool _busy = false;
@@ -136,10 +136,12 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
     });
   }
 
-  List<({String oldItemId, String newItemId})> get _swaps => [
-    for (final e in _original.entries)
-      if (_picks[e.key] != null && _picks[e.key]!.id != e.value.id)
-        (oldItemId: e.value.id, newItemId: _picks[e.key]!.id),
+  /// The look's changes: a swap, a piece added to an empty slot (no old
+  /// id) or one removed (no new id).
+  List<({String? oldItemId, String? newItemId})> get _swaps => [
+    for (final s in MixSlot.values)
+      if (_original[s]?.id != _picks[s]?.id)
+        (oldItemId: _original[s]?.id, newItemId: _picks[s]?.id),
   ];
 
   bool get _changed => _swaps.isNotEmpty;
@@ -155,26 +157,11 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
     return counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
   }
 
-  void _toast(String message, {IconData icon = Icons.schedule}) =>
-      showDrapeToast(
-        context,
-        message,
-        icon: icon,
-        background: AppColors.espressoDeep,
-      );
+  /// Picks [piece] for the slot: a swap, or an addition to an empty slot.
+  void _pick(_Piece piece) => setState(() => _picks[_slot] = piece);
 
-  void _pick(_Piece piece) {
-    if (!_original.containsKey(_slot)) {
-      _toast('Adding a ${_slot.label.toLowerCase()} piece is coming soon.');
-      return;
-    }
-    setState(() => _picks[_slot] = piece);
-  }
-
-  void _pickNone() {
-    if (!_original.containsKey(_slot)) return; // already none
-    _toast('Removing a piece is coming soon.');
-  }
+  /// "None": empties the slot (removes its piece from the look).
+  void _pickNone() => setState(() => _picks.remove(_slot));
 
   /// Sends the swaps (if any). Returns false when it failed (already shown).
   Future<bool> _applySwaps() async {
@@ -185,10 +172,12 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
           .read(todayControllerProvider.notifier)
           .mixAndMatch(widget.outfit.id, swaps);
       final analytics = ref.read(analyticsProvider);
-      for (final e in _original.entries) {
-        if (_picks[e.key]?.id != e.value.id) {
+      for (final s in MixSlot.values) {
+        final before = _original[s];
+        final after = _picks[s];
+        if (before?.id != after?.id) {
           analytics.capture(AnalyticsEvents.outfitItemSwapped, {
-            'category': e.value.category,
+            'category': (before ?? after)!.category,
           });
         }
       }
@@ -417,12 +406,12 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
           ...candidates.where((p) => p.id != original?.id && best(p)),
           ...candidates.where((p) => p.id != original?.id && !best(p)),
         ];
-        // As in the design. (Each Save / Wear with changes uses one of the
-        // free tier's weekly mixes today — BACKEND_CHANGES 1.0.)
+        // Trying pieces is free; a Save / Wear with changes uses one of the
+        // free tier's weekly mixes.
         final helper = [
           _slot.label,
           '${candidates.length} ${candidates.length == 1 ? 'option' : 'options'}',
-          'Swapping is free',
+          'Try as many as you like',
         ].join(' · ');
 
         return Column(

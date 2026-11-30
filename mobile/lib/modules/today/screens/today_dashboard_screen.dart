@@ -1,11 +1,17 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/providers/push_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
+import '../../../shared/services/session_store.dart';
+import '../../../shared/services/share_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
@@ -13,9 +19,12 @@ import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
-import '../../onboarding/models/onboarding_status.dart';
 import '../../onboarding/onboarding_service.dart';
 import '../../profile/profile_service.dart';
+import '../widgets/streak_pill.dart';
+import '../../profile/profile_hub_service.dart';
+import '../../onboarding/wardrobe_seed/seed_progress.dart';
+import '../../onboarding/models/measurements_draft.dart';
 import '../../profile/screens/profile_hub_screen.dart';
 import '../../shop/models/shop.dart';
 import '../../stylist/screens/gap_analyzer_screen.dart';
@@ -33,6 +42,7 @@ import '../../notifications/notifications_controller.dart';
 import '../../notifications/reminders.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../today_controller.dart';
+import '../today_service.dart' show OutfitChanges;
 import '../widgets/change_outfit_sheet.dart';
 import '../widgets/mix_match_sheet.dart';
 import '../widgets/outfit_card.dart';
@@ -72,6 +82,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_loadKeptCards());
     ref.read(analyticsProvider).capture(AnalyticsEvents.todayDashboardViewed);
     // Defer past the first frame so we don't mutate the provider during build.
     Future.microtask(
@@ -103,9 +114,11 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     }
   }
 
-  Future<void> _onRegenerate(String outfitId) async {
+  Future<void> _onRegenerate(String outfitId, {OutfitChanges? changes}) async {
     try {
-      await ref.read(todayControllerProvider.notifier).regenerate(outfitId);
+      await ref
+          .read(todayControllerProvider.notifier)
+          .regenerate(outfitId, changes: changes);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 429) {
@@ -117,15 +130,28 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   }
 
   /// Change it: Regenerate runs the card's regenerate; "Update this outfit"
-  /// (reasons + kept pieces) waits on the constrained-regenerate endpoint.
+  /// regenerates with the reasons, the kept pieces and "Not for me".
   Future<void> _onChange(Outfit outfit) async {
     final result = await ChangeOutfitSheet.show(context, outfit);
     if (!mounted || result == null) return;
     switch (result) {
       case ChangeRegenerate():
         await _onRegenerate(outfit.id);
-      case ChangeUpdate():
-        _comingSoon('Updating an outfit from your feedback');
+      case ChangeUpdate(
+        :final reasons,
+        :final otherText,
+        :final keepItemIds,
+        :final notForMe,
+      ):
+        await _onRegenerate(
+          outfit.id,
+          changes: OutfitChanges(
+            reasons: [for (final r in reasons) r.wire],
+            note: reasons.contains(ChangeReason.other) ? otherText : null,
+            keepItemIds: keepItemIds.toList(),
+            notForMe: notForMe,
+          ),
+        );
     }
   }
 
@@ -135,8 +161,10 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
           .read(todayControllerProvider.notifier)
           .logWorn(outfitId);
       if (!mounted) return;
-      // The log also wears each item, which moves the Profile stats.
+      // The log also wears each item, which moves the Profile stats — and
+      // the streak card.
       ref.invalidate(profileIntelligenceProvider);
+      unawaited(ref.read(notificationsProvider.notifier).load());
       _showToast(result.toast);
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -174,17 +202,6 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
           behavior: SnackBarBehavior.floating,
         ),
       );
-  }
-
-  /// Placeholder for the Today sub-screens still being built (planning,
-  /// Change it, notifications, favourites).
-  void _comingSoon(String what) {
-    showDrapeToast(
-      context,
-      '$what is coming soon.',
-      icon: Icons.schedule,
-      background: AppColors.espressoDeep,
-    );
   }
 
   /// Weekly free-tier cap hit (429 `limit_reached`). The backend message already
@@ -265,9 +282,14 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     return RefreshIndicator(
       onRefresh: () {
         ref.invalidate(onboardingStatusProvider);
+        // The nudge cards: measurements, starter progress and the streak.
+        ref.invalidate(profileHubProvider);
+        ref.invalidate(profileMeasurementsProvider);
+        ref.invalidate(starterSeedProgressProvider);
         return Future.wait([
           ref.read(todayControllerProvider.notifier).loadFrame(),
           ref.read(dayPlansProvider.notifier).load(),
+          ref.read(notificationsProvider.notifier).load(),
         ]);
       },
       child: CustomScrollView(
@@ -284,6 +306,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
                 ..._contextChips(dashboard),
                 ..._resumeBanner(),
                 ..._starterBanner(dashboard),
+                ..._streakCard(),
                 const SizedBox(height: 20),
                 if (!dashboard.wardrobeReady) ...[
                   _AddItemsEmptyState(missingRoles: dashboard.missingRoles),
@@ -458,29 +481,113 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     );
   }
 
-  /// "Complete your ZOURA profile" nudge — shown while measurements are
-  /// incomplete (CTO doc 2, Screen 5). Progress comes from the backend
-  /// `GET /profile/onboarding-status` payload (`measurement_steps_completed`
-  /// + `next_incomplete_step`); a null next step means the 7 required are in
-  /// (weight is optional) and the nudge stops. Hidden while the fetch is
-  /// loading or failed (best-effort, like the capacity banner).
+  /// The nudge cards (profile, starter wardrobe, streak) as last shown,
+  /// kept on the phone: drawn at once while their data loads, so the page
+  /// doesn't jump when it arrives. Each entry is null when its card was
+  /// hidden.
+  Map<String, dynamic> _kept = const {};
+
+  Future<void> _loadKeptCards() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(
+        SessionStore.todayCardsCacheKey,
+      );
+      if (raw != null && mounted) {
+        setState(() => _kept = jsonDecode(raw) as Map<String, dynamic>);
+      }
+    } catch (_) {
+      // Nothing kept: the cards appear as their data loads.
+    }
+  }
+
+  /// Remembers what a card showed (null = hidden) for the next launch.
+  void _keep(String card, Object? value) {
+    if (_kept.containsKey(card) &&
+        jsonEncode(_kept[card]) == jsonEncode(value)) {
+      return;
+    }
+    _kept = {..._kept, card: value};
+    final raw = jsonEncode(_kept);
+    unawaited(
+      SharedPreferences.getInstance()
+          .then((p) => p.setString(SessionStore.todayCardsCacheKey, raw))
+          .catchError((_) => false),
+    );
+  }
+
+  /// The measurements the fit summary reads — the set is complete with
+  /// these (backend `measurements_service.REQUIRED_FIELDS`).
+  static const _requiredMeasurements = [
+    MeasurementField.height,
+    MeasurementField.shoulders,
+    MeasurementField.chest,
+    MeasurementField.waist,
+    MeasurementField.hips,
+  ];
+
+  /// "Complete your ZOURA profile" nudge — shown until the required
+  /// measurements are saved, counting them ("4 of 5"). Tapping opens the
+  /// measurements sheet on Profile.
   List<Widget> _resumeBanner() {
-    final async = ref.watch(onboardingStatusProvider);
-    if (async is! AsyncData<OnboardingStatus>) return const [];
-    final status = async.value;
-    if (status.nextIncompleteStep == null) return const [];
+    final hub = ref.watch(profileHubProvider).valueOrNull;
+    final measurements = ref.watch(profileMeasurementsProvider);
+    int? done; // null = no card
+    if (hub != null && measurements is AsyncData<MeasurementsDraft?>) {
+      done = hub.measurementsComplete
+          ? null
+          : _requiredMeasurements
+                .where((f) => measurements.value?.values[f] != null)
+                .length;
+      _keep('resume', done);
+    } else {
+      done = _kept['resume'] as int?;
+    }
+    if (done == null) return const [];
     return [
       const SizedBox(height: 20),
       AnalyticsScreenView(
         event: AnalyticsEvents.resumeBannerShown,
         child: ResumeBanner(
-          stepsDone: status.measurementStepsCompleted,
+          stepsDone: done,
+          totalSteps: _requiredMeasurements.length,
           onTap: () {
             ref
                 .read(analyticsProvider)
                 .capture(AnalyticsEvents.resumeBannerTapped);
-            context.goNamed(ProfileHubScreen.name, queryParameters: const {'edit': 'measurements'});
+            context.goNamed(
+              ProfileHubScreen.name,
+              queryParameters: const {'edit': 'measurements'},
+            );
           },
+        ),
+      ),
+    ];
+  }
+
+  /// Your logging streak (2+ days), from the Notifications feed's reminder
+  /// context: a nudge to log today, or well done, with Share.
+  List<Widget> _streakCard() {
+    final feed = ref.watch(notificationsProvider);
+    Map<String, dynamic>? shown; // {days, logged} | null
+    if (feed.loaded) {
+      final s = feed.streak;
+      shown = s.days >= 2 ? {'days': s.days, 'logged': s.loggedToday} : null;
+      _keep('streak', shown);
+    } else {
+      shown = (_kept['streak'] as Map?)?.cast<String, dynamic>();
+    }
+    if (shown == null) return const [];
+    final days = shown['days'] as int;
+    return [
+      const SizedBox(height: 20),
+      StreakPill(
+        days: days,
+        subline: shown['logged'] == true
+            ? 'Logged today — see you tomorrow.'
+            : 'Log today’s outfit to keep it going.',
+        onShare: () => shareText(
+          'I have logged my outfit $days days in a row with Zoura 🔥',
+          subject: 'My Zoura streak',
         ),
       ),
     ];
@@ -491,8 +598,14 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   /// and the categories still short of target. Not dismissible; left out
   /// while the counts load. Tapping it opens the add sheet.
   List<Widget> _starterBanner(TodayDashboard dashboard) {
-    if (dashboard.wardrobeMode != WardrobeMode.starter) return const [];
-    final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
+    if (dashboard.wardrobeMode != WardrobeMode.starter) {
+      _keep('seed', null);
+      return const [];
+    }
+    final fresh = ref.watch(starterSeedProgressProvider).valueOrNull;
+    if (fresh != null) _keep('seed', fresh.counts);
+    final kept = (_kept['seed'] as Map?)?.cast<String, int>();
+    final progress = fresh ?? (kept == null ? null : SeedProgress(kept));
     if (progress == null) return const [];
     return [
       const SizedBox(height: 20),
@@ -524,15 +637,9 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       showProUpgradeSheet(context, ref);
     }
 
-    // Display-only for now: the meter reads "x of 10" per the redesign while
-    // the backend still enforces its own weekly cap (21). The count is
-    // capped at 10 so it never shows "15 of 10". Use c.limit again once the
-    // backend cap changes (BACKEND_CHANGES 1.0). Analytics below stay on the
-    // backend's real percentage.
-    const shownLimit = 10;
     Widget meter = UsageMeter(
-      used: c.used > shownLimit ? shownLimit : c.used,
-      limit: shownLimit,
+      used: c.used,
+      limit: c.limit,
       onUpgrade: upgrade,
     );
     if (c.percentage >= 75) {

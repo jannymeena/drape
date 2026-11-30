@@ -16,14 +16,14 @@ import 'support/fake_day_plans_service.dart';
 /// Records what the sheet sends.
 class _Today extends TodayService {
   _Today() : super(Dio());
-  final swaps = <List<({String oldItemId, String newItemId})>>[];
+  final swaps = <List<({String? oldItemId, String? newItemId})>>[];
   final logged = <String>[];
   final favourited = <String>[];
 
   @override
   Future<({List<OutfitItem> items, int score})> mixAndMatch(
     String outfitId,
-    List<({String oldItemId, String newItemId})> s,
+    List<({String? oldItemId, String? newItemId})> s,
   ) async {
     swaps.add(s);
     return (items: _outfit.items, score: 90);
@@ -72,8 +72,9 @@ class _Wardrobe extends WardrobeService {
         w('blazer', 'Wool Blazer', 'outerwear', 'smart_casual'),
         w('denim', 'Denim Jacket', 'outerwear', 'casual'),
         w('knit', 'Ribbed Knit', 'tops', 'smart_casual'),
+        w('loafers', 'Suede Loafers', 'shoes', 'smart_casual'), // empty slot
       ],
-      total: 4,
+      total: 5,
       limit: limit,
       offset: offset,
     );
@@ -155,7 +156,10 @@ void main() {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     // Layer slot: the outfit's coat + two other outerwear pieces.
-    expect(find.text('Layer · 3 options · Swapping is free'), findsOneWidget);
+    expect(
+      find.text('Layer · 3 options · Try as many as you like'),
+      findsOneWidget,
+    );
     expect(find.text('None'), findsOneWidget);
     expect(find.text('Wool Blazer'), findsOneWidget);
     expect(find.text('Best fit'), findsNWidgets(2)); // coat + blazer
@@ -214,19 +218,41 @@ void main() {
     expect(find.text('Saved to favourites'), findsOneWidget);
   });
 
-  testWidgets('None and empty slots explain they are coming', (tester) async {
-    await _open(tester);
+  testWidgets('None removes a piece from the look', (tester) async {
+    final today = await _open(tester);
 
     await tester.ensureVisible(find.text('None'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('None'));
     await tester.pump();
-    expect(find.text('Removing a piece is coming soon.'), findsOneWidget);
+    await tester.tap(find.text('Wear this'));
+    await tester.pumpAndSettle();
+
+    expect(today.swaps, [
+      [(oldItemId: 'coat', newItemId: null)],
+    ]);
+  });
+
+  testWidgets('a piece can be added to an empty slot', (tester) async {
+    final today = await _open(tester);
 
     await tester.ensureVisible(find.text('Shoes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shoes'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Shoes · 1 option · Try as many as you like'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Suede Loafers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suede Loafers'));
     await tester.pump();
-    expect(find.text('Shoes · 0 options · Swapping is free'), findsOneWidget);
+    await tester.tap(find.text('Wear this'));
+    await tester.pumpAndSettle();
+
+    expect(today.swaps, [
+      [(oldItemId: null, newItemId: 'loafers')],
+    ]);
   });
 }

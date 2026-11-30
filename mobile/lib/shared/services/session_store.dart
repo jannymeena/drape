@@ -26,6 +26,7 @@ class SessionStore {
   static const wardrobeCacheKey = 'wardrobe_first_page_v1';
   static const stylistHomeCacheKey = 'stylist_home_v1';
   static const chatHistoryCacheKey = 'stylist_chat_history_v1';
+  static const todayCardsCacheKey = 'today_cards_v1';
 
   /// Current session state, kept in sync with shared prefs. The router watches
   /// this for gating; seed it once at startup via [load].
@@ -56,6 +57,7 @@ class SessionStore {
     await prefs.remove(wardrobeCacheKey);
     await prefs.remove(stylistHomeCacheKey);
     await prefs.remove(chatHistoryCacheKey);
+    await prefs.remove(todayCardsCacheKey);
     state.value = false;
   }
 }

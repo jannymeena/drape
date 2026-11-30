@@ -60,6 +60,20 @@ class PlanWeekScreen extends ConsumerWidget {
     showDrapeToast(context, message, background: AppColors.espressoDeep);
   }
 
+  Future<void> _copyLastWeek(BuildContext context, WidgetRef ref) async {
+    String message;
+    try {
+      final copied = await ref.read(dayPlansProvider.notifier).copyLastWeek();
+      message = copied == 0
+          ? 'Nothing to copy — last week had no plans for your open days.'
+          : 'Planned ${copied == 1 ? '1 day' : '$copied days'} like last week.';
+    } on ApiException catch (e) {
+      message = e.message;
+    }
+    if (!context.mounted) return;
+    showDrapeToast(context, message, background: AppColors.espressoDeep);
+  }
+
   static bool _isWeekday(DateTime d) => d.weekday <= DateTime.friday;
 
   @override
@@ -163,12 +177,7 @@ class PlanWeekScreen extends ConsumerWidget {
                         _PresetChip(
                           icon: Icons.content_copy_outlined,
                           label: 'Copy last week',
-                          onTap: () => showDrapeToast(
-                            context,
-                            'Copy last week is coming soon.',
-                            icon: Icons.schedule,
-                            background: AppColors.espressoDeep,
-                          ),
+                          onTap: () => _copyLastWeek(context, ref),
                         ),
                       ],
                     ),

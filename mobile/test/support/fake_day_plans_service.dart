@@ -53,6 +53,15 @@ class FakeDayPlansService extends DayPlansService {
     return _resolve(day);
   }
 
+  /// Days "Copy last week" reports as copied.
+  int copied = 0;
+
+  @override
+  Future<int> copyLastWeek() async {
+    calls.add('copy-last-week');
+    return copied;
+  }
+
   @override
   Future<DayPlanDay> clear(DateTime date, {required DayPlanScope scope}) async {
     final day = dayOnly(date);

@@ -32,6 +32,11 @@ import 'package:mobile/modules/wardrobe/widgets/starter_seed_card.dart';
 import 'package:mobile/shared/models/api_error.dart';
 import 'package:mobile/shared/providers/network_provider.dart';
 import 'package:mobile/shared/services/dashboard_cache.dart';
+import 'package:mobile/modules/onboarding/models/measurements_draft.dart';
+import 'package:mobile/modules/profile/models/profile_hub.dart';
+import 'package:mobile/modules/profile/profile_hub_service.dart';
+import 'package:mobile/modules/today/widgets/streak_pill.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_day_plans_service.dart';
 
@@ -152,9 +157,46 @@ OnboardingStatus _status({int stepsDone = 0, String? next = 'height'}) =>
       nextIncompleteStep: next,
     );
 
+/// The Profile hub for the resume card: [complete] = the required
+/// measurements are saved.
+ProfileHub _hub({bool complete = false}) => ProfileHub.fromJson({
+  'account': {
+    'display_name': 'Kugan',
+    'email': 'k@example.com',
+    'auth_method': 'email',
+    'avatar_url': null,
+    'member_since': '2026-01-02T00:00:00Z',
+  },
+  'plan': {'is_pro': false, 'source': null, 'pro_until': null},
+  'percent_complete': 10,
+  'measurements_added': 0,
+  'measurements_complete': complete,
+  'style': {
+    'shopping_style': 'womens',
+    'style_goals': const [],
+    'personalize': true,
+    'changed_at': const {},
+    'style_profile': const {},
+  },
+  'settings': {
+    'theme': 'light',
+    'unit_system': 'metric',
+    'currency': 'CAD',
+    'language': 'en',
+    'outfit_reminder_time': '07:30',
+    'weather_alerts': true,
+    'outfit_reminders': true,
+    'shopping_suggestions': false,
+  },
+  'referral': {'activated': 0, 'in_cycle': 0, 'goal': 10},
+});
+
 Widget _host(
   TodayService service, {
   OnboardingStatus? status,
+  Set<MeasurementField> measured = const {},
+  bool measurementsComplete = false,
+  StreakContext streak = const StreakContext(),
   GapAnalyzer? gaps,
   List<DayPlan> plans = const [],
   List<AppNotification> notifications = const [],
@@ -166,10 +208,18 @@ Widget _host(
       wardrobeCapacityProvider.overrideWith((ref) async => capacity),
     starterSeedProgressProvider.overrideWith((ref) async => seed),
     notificationsProvider.overrideWith(
-      (ref) => NotificationsController.seeded(notifications),
+      (ref) => NotificationsController.seeded(notifications, streak: streak),
     ),
     dayPlansServiceProvider.overrideWithValue(
       FakeDayPlansService(plans: plans),
+    ),
+    // The resume card: the hub's completeness and the saved measurements.
+    profileHubProvider.overrideWith(
+      (ref) async => _hub(complete: measurementsComplete),
+    ),
+    profileMeasurementsProvider.overrideWith(
+      (ref) async =>
+          MeasurementsDraft(values: {for (final f in measured) f: 100.0}),
     ),
     // Shop the look stays off the network: gaps only when given.
     gapAnalyzerProvider.overrideWith(
@@ -217,6 +267,9 @@ void _stubGeolocator(WidgetTester tester) {
 }
 
 void main() {
+  // Nothing kept on the phone from an earlier visit (the nudge cards).
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('week strip', () {
     Finder needsPlan() => find.bySemanticsLabel(RegExp(r', needs a plan$'));
     Finder planned() => find.bySemanticsLabel(RegExp(r', planned$'));
@@ -289,7 +342,10 @@ void main() {
       final planCard = tester.getSize(find.byType(PlanTodayCard)).height;
 
       await tester.pumpWidget(
-        _host(_StubService(_frame(needsStyling: true, plan: workDay())), plans: [workDay()]),
+        _host(
+          _StubService(_frame(needsStyling: true, plan: workDay())),
+          plans: [workDay()],
+        ),
       );
       await _settle(tester);
       final skeleton = tester.getSize(find.byType(OutfitCardSkeleton)).height;
@@ -326,30 +382,31 @@ void main() {
       expect(find.byType(StarterSeedCard), findsNothing);
     });
 
-    testWidgets('starter mode: the seed card lists the categories still short', (
-      tester,
-    ) async {
-      _tallSurface(tester);
-      _stubGeolocator(tester);
-      await tester.pumpWidget(
-        _host(
-          _StubService(_frame(wardrobeMode: 'starter')),
-          capacity: const WardrobeCapacity(
-            used: 6,
-            isPro: false,
-            visibleTotal: 14,
+    testWidgets(
+      'starter mode: the seed card lists the categories still short',
+      (tester) async {
+        _tallSurface(tester);
+        _stubGeolocator(tester);
+        await tester.pumpWidget(
+          _host(
+            _StubService(_frame(wardrobeMode: 'starter')),
+            capacity: const WardrobeCapacity(
+              used: 6,
+              isPro: false,
+              visibleTotal: 14,
+            ),
+            seed: const SeedProgress({'tops': 2, 'bottoms': 4}),
           ),
-          seed: const SeedProgress({'tops': 2, 'bottoms': 4}),
-        ),
-      );
-      await _settle(tester);
-      expect(find.byType(StarterSeedCard), findsOneWidget);
-      expect(find.text('Enable wardrobe mode'), findsOneWidget);
-      expect(find.text('6/14'), findsOneWidget);
-      expect(find.text('2/5'), findsOneWidget);
-      // Bottoms met its target, so it leaves the card.
-      expect(find.text('Bottoms'), findsNothing);
-    });
+        );
+        await _settle(tester);
+        expect(find.byType(StarterSeedCard), findsOneWidget);
+        expect(find.text('Enable wardrobe mode'), findsOneWidget);
+        expect(find.text('6/14'), findsOneWidget);
+        expect(find.text('2/5'), findsOneWidget);
+        // Bottoms met its target, so it leaves the card.
+        expect(find.text('Bottoms'), findsNothing);
+      },
+    );
 
     testWidgets('a look of cut-outs lies as a flat-lay', (tester) async {
       _tallSurface(tester);
@@ -470,9 +527,7 @@ void main() {
       _tallSurface(tester);
       _stubGeolocator(tester);
       await tester.pumpWidget(
-        _host(
-          _StubService(_frame(outfitOccasions: ['work', 'work', 'work'])),
-        ),
+        _host(_StubService(_frame(outfitOccasions: ['work', 'work', 'work']))),
       );
       await _settle(tester);
       expect(find.bySemanticsLabel('Look 1 of 3'), findsOneWidget);
@@ -536,24 +591,28 @@ void main() {
     expect(title.letterSpacing, -0.6);
   });
 
-  testWidgets('while the looks are styled: one skeleton, labelled with the plan', (
-    tester,
-  ) async {
-    final plan = DayPlan(
-      date: appToday(),
-      occasion: DayOccasion.workDay,
-      dress: DressLevel.smartCasual,
-    );
-    _tallSurface(tester);
-    _stubGeolocator(tester);
-    await tester.pumpWidget(
-      _host(_StubService(_frame(needsStyling: true, plan: plan)), plans: [plan]),
-    );
-    await _settle(tester);
+  testWidgets(
+    'while the looks are styled: one skeleton, labelled with the plan',
+    (tester) async {
+      final plan = DayPlan(
+        date: appToday(),
+        occasion: DayOccasion.workDay,
+        dress: DressLevel.smartCasual,
+      );
+      _tallSurface(tester);
+      _stubGeolocator(tester);
+      await tester.pumpWidget(
+        _host(
+          _StubService(_frame(needsStyling: true, plan: plan)),
+          plans: [plan],
+        ),
+      );
+      await _settle(tester);
 
-    expect(find.byType(OutfitCardSkeleton), findsOneWidget);
-    expect(find.text('STYLING WORK DAY…'), findsOneWidget);
-  });
+      expect(find.byType(OutfitCardSkeleton), findsOneWidget);
+      expect(find.text('STYLING WORK DAY…'), findsOneWidget);
+    },
+  );
 
   testWidgets('shows the weekly usage meter for free users', (tester) async {
     _tallSurface(tester);
@@ -562,7 +621,7 @@ void main() {
     await _settle(tester);
 
     // Shows "of 10" (display-only) though the stub's backend cap is 21.
-    expect(find.text('0 of 10 outfit ideas used this week'), findsOneWidget);
+    expect(find.text('0 of 21 outfit ideas used this week'), findsOneWidget);
     expect(find.text('Get unlimited'), findsOneWidget);
   });
 
@@ -917,7 +976,7 @@ void main() {
     expect(find.text('Shop the look'), findsNothing);
   });
 
-  testWidgets('shows the resume banner with 0/8 when nothing is saved', (
+  testWidgets('shows the resume banner with 0/5 when nothing is saved', (
     tester,
   ) async {
     _tallSurface(tester);
@@ -927,21 +986,31 @@ void main() {
 
     expect(find.byType(ResumeBanner), findsOneWidget);
     expect(find.text('Complete your ZOURA profile'), findsOneWidget);
-    expect(find.text('0 of 8 steps done'), findsOneWidget);
+    expect(find.text('0 of 5 measurements added'), findsOneWidget);
   });
 
-  testWidgets('resume banner counts saved steps', (tester) async {
+  testWidgets('resume banner counts the required measurements saved', (
+    tester,
+  ) async {
     _tallSurface(tester);
     _stubGeolocator(tester);
     await tester.pumpWidget(
       _host(
         _StubService(_frame()),
-        status: _status(stepsDone: 4, next: 'shoulders'),
+        // Weight and inseam don't count: only the five required.
+        measured: {
+          MeasurementField.height,
+          MeasurementField.chest,
+          MeasurementField.waist,
+          MeasurementField.hips,
+          MeasurementField.weight,
+          MeasurementField.inseam,
+        },
       ),
     );
     await _settle(tester);
 
-    expect(find.text('4 of 8 steps done'), findsOneWidget);
+    expect(find.text('4 of 5 measurements added'), findsOneWidget);
   });
 
   testWidgets('resume banner hides when all required measurements exist', (
@@ -949,17 +1018,41 @@ void main() {
   ) async {
     _tallSurface(tester);
     _stubGeolocator(tester);
-    // A null next step means the 7 required are in — weight (optional)
-    // missing must NOT keep the nudge alive (steps_done 7 of 8).
     await tester.pumpWidget(
-      _host(
-        _StubService(_frame()),
-        status: _status(stepsDone: 7, next: null),
-      ),
+      _host(_StubService(_frame()), measurementsComplete: true),
     );
     await _settle(tester);
 
     expect(find.byType(ResumeBanner), findsNothing);
+  });
+
+  testWidgets('a 2+ day streak shows, with a nudge to log today', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(
+      _host(_StubService(_frame()), streak: const StreakContext(days: 4)),
+    );
+    await _settle(tester);
+
+    expect(find.byType(StreakPill), findsOneWidget);
+    expect(find.text('4-day outfit streak'), findsOneWidget);
+    expect(find.text('Log today’s outfit to keep it going.'), findsOneWidget);
+  });
+
+  testWidgets('no streak card under 2 days', (tester) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(
+      _host(
+        _StubService(_frame()),
+        streak: const StreakContext(days: 1, loggedToday: true),
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byType(StreakPill), findsNothing);
   });
 
   testWidgets(

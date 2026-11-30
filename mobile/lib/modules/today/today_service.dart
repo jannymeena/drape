@@ -17,6 +17,33 @@ import 'models/usage.dart';
 /// Sub-phase 1 covers the read path (dashboard + weekly usage). Sub-phase 2
 /// adds the outfit actions (regenerate / log-as-worn). Sub-phase 3 adds the
 /// read-only history + reasoning detail + mix-and-match swaps.
+/// "Update this outfit" — what to change when regenerating.
+class OutfitChanges {
+  const OutfitChanges({
+    this.reasons = const [],
+    this.note,
+    this.keepItemIds = const [],
+    this.notForMe = false,
+  });
+
+  /// Backend reason names (`too_formal`, `wore_recently`, …), up to 3.
+  final List<String> reasons;
+
+  /// The "Other" text.
+  final String? note;
+  final List<String> keepItemIds;
+
+  /// Never suggest the old look again.
+  final bool notForMe;
+
+  Map<String, dynamic> toJson() => {
+    'reasons': reasons,
+    if (note != null && note!.trim().isNotEmpty) 'note': note!.trim(),
+    'keep_item_ids': keepItemIds,
+    'not_for_me': notForMe,
+  };
+}
+
 class TodayService {
   TodayService(this._dio);
 
@@ -127,10 +154,17 @@ class TodayService {
   /// different items) for the same occasion. Counts against the weekly outfit
   /// limit, so this can throw `ApiException(code: 'limit_reached', 429)`; it can
   /// also 502 if the AI provider fails (`ai_call_failed` / `parse_failed`).
-  Future<Outfit> regenerateOutfit(String outfitId) async {
+  ///
+  /// Change it's "Update this outfit" passes [changes]: the reasons (wire
+  /// names), the "Other" note, the pieces to keep and "Not for me".
+  Future<Outfit> regenerateOutfit(
+    String outfitId, {
+    OutfitChanges? changes,
+  }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/outfits/$outfitId/regenerate',
+        data: changes?.toJson(),
       );
       return Outfit.fromJson(response.data!);
     } on DioException catch (e) {
@@ -172,7 +206,7 @@ class TodayService {
   /// 400s (`invalid_swap`).
   Future<({List<OutfitItem> items, int score})> mixAndMatch(
     String outfitId,
-    List<({String oldItemId, String newItemId})> swaps,
+    List<({String? oldItemId, String? newItemId})> swaps,
   ) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -180,7 +214,10 @@ class TodayService {
         data: {
           'swapped_items': [
             for (final s in swaps)
-              {'old_item_id': s.oldItemId, 'new_item_id': s.newItemId},
+              {
+                if (s.oldItemId != null) 'old_item_id': s.oldItemId,
+                if (s.newItemId != null) 'new_item_id': s.newItemId,
+              },
           ],
         },
       );

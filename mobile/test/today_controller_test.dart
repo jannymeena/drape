@@ -15,6 +15,7 @@ import 'package:mobile/shared/services/dashboard_cache.dart';
 /// A TodayService whose network calls are replaced with canned results, so the
 /// controller's frame + one-call styling logic can be tested without Dio.
 class _FakeTodayService extends TodayService {
+  OutfitChanges? lastChanges;
   _FakeTodayService() : super(Dio());
 
   TodayDashboard? frame;
@@ -67,7 +68,10 @@ class _FakeTodayService extends TodayService {
     if (gate != null) await gate;
     if (failStyling) {
       throw const ApiException(
-          code: 'ai_call_failed', message: 'AI failed', statusCode: 502);
+        code: 'ai_call_failed',
+        message: 'AI failed',
+        statusCode: 502,
+      );
     }
     return TodayLooks(
       outfits: [
@@ -79,7 +83,11 @@ class _FakeTodayService extends TodayService {
   }
 
   @override
-  Future<Outfit> regenerateOutfit(String outfitId) async {
+  Future<Outfit> regenerateOutfit(
+    String outfitId, {
+    OutfitChanges? changes,
+  }) async {
+    lastChanges = changes;
     if (regenError != null) throw regenError!;
     return regenResult!;
   }
@@ -102,38 +110,40 @@ class _FakeDashboardCache extends DashboardCache {
   Future<void> clear() async => saved = null;
 }
 
-Map<String, dynamic> _outfitJson(String id,
-        {bool logged = false, String occasion = 'casual', int? slot}) =>
-    {
-      'id': id,
-      'occasion': occasion,
-      'slot': ?slot,
-      'items': <dynamic>[],
-      'using_starter_wardrobe': false,
-      'is_logged': logged,
-      'worn_count': 0,
-    };
+Map<String, dynamic> _outfitJson(
+  String id, {
+  bool logged = false,
+  String occasion = 'casual',
+  int? slot,
+}) => {
+  'id': id,
+  'occasion': occasion,
+  'slot': ?slot,
+  'items': <dynamic>[],
+  'using_starter_wardrobe': false,
+  'is_logged': logged,
+  'worn_count': 0,
+};
 
 TodayDashboard _dashboard(
   List<String> ids, {
   bool needsStyling = false,
   bool wardrobeReady = true,
-}) =>
-    TodayDashboard.fromJson({
-      'user': {'name': 'Alex'},
-      'outfits': ids.map((id) => _outfitJson(id)).toList(),
-      'usage': {'outfits_generated_today': 0},
-      'banners': <String, dynamic>{},
-      'wardrobe_ready': wardrobeReady,
-      'needs_styling': needsStyling,
-    });
+}) => TodayDashboard.fromJson({
+  'user': {'name': 'Alex'},
+  'outfits': ids.map((id) => _outfitJson(id)).toList(),
+  'usage': {'outfits_generated_today': 0},
+  'banners': <String, dynamic>{},
+  'wardrobe_ready': wardrobeReady,
+  'needs_styling': needsStyling,
+});
 
 CurrentWeekUsage _usage() => CurrentWeekUsage.fromJson({
-      'outfits': {'used': 5, 'limit': 21, 'remaining': 16, 'percentage': 23.8},
-      'mix_and_match': {'used': 0, 'limit': 3, 'remaining': 3, 'percentage': 0.0},
-      'next_reset': '2026-05-25T05:00:00Z',
-      'subscription_tier': 'free',
-    });
+  'outfits': {'used': 5, 'limit': 21, 'remaining': 16, 'percentage': 23.8},
+  'mix_and_match': {'used': 0, 'limit': 3, 'remaining': 3, 'percentage': 0.0},
+  'next_reset': '2026-05-25T05:00:00Z',
+  'subscription_tier': 'free',
+});
 
 void main() {
   late _FakeTodayService service;
@@ -148,23 +158,25 @@ void main() {
     controller = TodayController(service, cache, DebugAnalyticsService());
   });
 
-  test('loadFrame styles the day in one call; looks land in slot order',
-      () async {
-    service.frame = _dashboard([], needsStyling: true);
-    service.lookSlots = [2, 0, 1];
+  test(
+    'loadFrame styles the day in one call; looks land in slot order',
+    () async {
+      service.frame = _dashboard([], needsStyling: true);
+      service.lookSlots = [2, 0, 1];
 
-    await controller.loadFrame();
-    expect(controller.state.styling, isTrue); // skeleton while it runs
-    await pumpEventQueue();
+      await controller.loadFrame();
+      expect(controller.state.styling, isTrue); // skeleton while it runs
+      await pumpEventQueue();
 
-    final slots = controller.state.dashboard!.outfits.map((o) => o.slot);
-    expect(slots, [0, 1, 2]); // cards in slot order
-    expect(controller.state.styling, isFalse);
-    expect(controller.state.stylingError, isNull);
-    expect(controller.state.dashboard!.needsStyling, isFalse);
-    expect(service.styleCalls, 1);
-    expect(cache.saved!.outfits, hasLength(3)); // persisted for next start
-  });
+      final slots = controller.state.dashboard!.outfits.map((o) => o.slot);
+      expect(slots, [0, 1, 2]); // cards in slot order
+      expect(controller.state.styling, isFalse);
+      expect(controller.state.stylingError, isNull);
+      expect(controller.state.dashboard!.needsStyling, isFalse);
+      expect(service.styleCalls, 1);
+      expect(cache.saved!.outfits, hasLength(3)); // persisted for next start
+    },
+  );
 
   test('shop picks load with the frame and again once styled', () async {
     service.frame = _dashboard([], needsStyling: true);
@@ -205,7 +217,12 @@ void main() {
     service.frame = _dashboard([]);
     service.usage = CurrentWeekUsage.fromJson({
       'outfits': {'used': 0, 'limit': 21, 'remaining': 21, 'percentage': 0.0},
-      'mix_and_match': {'used': 0, 'limit': 3, 'remaining': 3, 'percentage': 0.0},
+      'mix_and_match': {
+        'used': 0,
+        'limit': 3,
+        'remaining': 3,
+        'percentage': 0.0,
+      },
       'next_reset': '2026-06-15T05:00:00Z',
       'subscription_tier': 'free',
     });
@@ -218,8 +235,7 @@ void main() {
     expect(service.usageCalls, 1); // just loaded → still fresh, no reload
   });
 
-  test('a failed styling shows a retry, and retryStyling asks again',
-      () async {
+  test('a failed styling shows a retry, and retryStyling asks again', () async {
     service.frame = _dashboard([], needsStyling: true);
     service.failStyling = true;
     await controller.loadFrame();
@@ -286,8 +302,9 @@ void main() {
 
   test('regenerate swaps the fresh outfit into the old card slot', () async {
     await controller.loadFrame();
-    service.regenResult =
-        Outfit.fromJson(_outfitJson('c')); // new id, replaces 'a'
+    service.regenResult = Outfit.fromJson(
+      _outfitJson('c'),
+    ); // new id, replaces 'a'
 
     await controller.regenerate('a');
 
@@ -295,6 +312,36 @@ void main() {
     expect(ids, ['c', 'b']); // position preserved, id swapped
     expect(controller.state.regeneratingIds, isEmpty); // spinner cleared
     expect(service.usageCalls, greaterThan(1)); // banner refreshed post-regen
+  });
+
+  test('Update this outfit sends its changes with the regenerate', () async {
+    await controller.loadFrame();
+    service.regenResult = Outfit.fromJson(_outfitJson('c'));
+
+    await controller.regenerate(
+      'a',
+      changes: const OutfitChanges(
+        reasons: ['too_formal', 'other'],
+        note: 'gallery opening',
+        keepItemIds: ['a-item'],
+        notForMe: true,
+      ),
+    );
+
+    expect(service.lastChanges!.toJson(), {
+      'reasons': ['too_formal', 'other'],
+      'note': 'gallery opening',
+      'keep_item_ids': ['a-item'],
+      'not_for_me': true,
+    });
+    expect(controller.state.dashboard!.outfits.first.id, 'c');
+  });
+
+  test('a plain regenerate sends no changes', () async {
+    await controller.loadFrame();
+    service.regenResult = Outfit.fromJson(_outfitJson('c'));
+    await controller.regenerate('a');
+    expect(service.lastChanges, isNull);
   });
 
   test('regenerate rethrows a 429 and clears the busy flag', () async {
@@ -307,9 +354,11 @@ void main() {
 
     await expectLater(
       controller.regenerate('a'),
-      throwsA(isA<ApiException>()
-          .having((e) => e.statusCode, 'statusCode', 429)
-          .having((e) => e.code, 'code', 'limit_reached')),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 429)
+            .having((e) => e.code, 'code', 'limit_reached'),
+      ),
     );
     expect(controller.state.regeneratingIds, isEmpty);
     // The outfit list is untouched on failure.
@@ -336,8 +385,9 @@ void main() {
     final result = await controller.logWorn('a');
 
     expect(result.toast.message, 'Outfit logged!');
-    final logged =
-        controller.state.dashboard!.outfits.firstWhere((o) => o.id == 'a');
+    final logged = controller.state.dashboard!.outfits.firstWhere(
+      (o) => o.id == 'a',
+    );
     expect(logged.isLogged, isTrue);
     expect(logged.wornCount, 1);
     expect(controller.state.loggingIds, isEmpty);

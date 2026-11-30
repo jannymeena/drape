@@ -27,6 +27,14 @@ class DayPlansController extends StateNotifier<Map<DateTime, DayPlan>> {
   /// A weekly repeat covers [date] (planned or cleared just for that day).
   bool repeats(DateTime date) => _repeating.contains(dayOnly(date));
 
+  /// "Copy last week": the server plans the open days of the coming week
+  /// like last week; the week is then reloaded. Returns the days copied.
+  Future<int> copyLastWeek() async {
+    final copied = await _service.copyLastWeek();
+    await load();
+    return copied;
+  }
+
   /// (Re)loads today + the next six days. Best-effort.
   Future<void> load() async {
     final days = nextSevenDays();

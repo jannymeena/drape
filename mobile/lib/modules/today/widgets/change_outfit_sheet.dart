@@ -8,17 +8,20 @@ import '../../../shared/widgets/thumbnail_image.dart';
 
 /// "What feels off" — the reasons a user can give (up to 3).
 enum ChangeReason {
-  tooFormal('Too formal'),
-  tooCasual('Too casual'),
-  tooWarm('Too warm'),
-  tooCold('Too cold'),
-  notMyColours('Not my colours'),
-  woreRecently('Wore it recently'),
-  notMyStyle('Not my style'),
-  other('Other');
+  tooFormal('Too formal', 'too_formal'),
+  tooCasual('Too casual', 'too_casual'),
+  tooWarm('Too warm', 'too_warm'),
+  tooCold('Too cold', 'too_cold'),
+  notMyColours('Not my colours', 'not_my_colours'),
+  woreRecently('Wore it recently', 'wore_recently'),
+  notMyStyle('Not my style', 'not_my_style'),
+  other('Other', 'other');
 
-  const ChangeReason(this.label);
+  const ChangeReason(this.label, this.wire);
   final String label;
+
+  /// The backend's name for it (`POST /outfits/{id}/regenerate` reasons).
+  final String wire;
 }
 
 /// What the Change it sheet hands back.
@@ -32,7 +35,7 @@ class ChangeRegenerate extends ChangeOutfitResult {
 }
 
 /// "Update this outfit" — restyle around the feedback, keeping the locked
-/// pieces. (Needs the constrained-regenerate endpoint, BACKEND_CHANGES 1.0.)
+/// pieces (`POST /outfits/{id}/regenerate` with the changes).
 class ChangeUpdate extends ChangeOutfitResult {
   final Set<ChangeReason> reasons;
 

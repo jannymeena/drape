@@ -78,7 +78,7 @@ class ResumeBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$stepsDone of $totalSteps steps done',
+                      '$stepsDone of $totalSteps measurements added',
                       style: textTheme.labelSmall?.copyWith(color: _accent),
                     ),
                   ],
