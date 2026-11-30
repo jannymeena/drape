@@ -9,8 +9,10 @@ import 'package:mobile/modules/wardrobe/models/wardrobe_mutations.dart';
 import 'package:mobile/modules/wardrobe/screens/wardrobe_screen.dart';
 import 'package:mobile/modules/wardrobe/wardrobe_service.dart';
 
-/// Switching chips only changes the grid area: the starter progress card and the grow card stay put — on Favorites too, and while
-/// the new chip is still loading.
+/// Switching chips only changes the grid area: the starter progress card
+/// stays put — on Favorites too, and while the new chip is still loading.
+/// The grow card sits under the grid, so it steps aside while the spinner
+/// shows and comes back once the chip has loaded.
 class _Service extends WardrobeService {
   _Service() : super(Dio());
 
@@ -49,7 +51,7 @@ class _Service extends WardrobeService {
 }
 
 void main() {
-  testWidgets('banners and the grow card survive a switch to Favorites',
+  testWidgets('banners survive a switch to Favorites; grow card waits for the grid',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
@@ -72,9 +74,10 @@ void main() {
     service.gates['favorites'] = Completer<void>();
     await tester.tap(find.text('Favorites'));
     await tester.pump();
-    // Favorites still loading: only the grid area changed.
+    // Favorites still loading: the banner stays; no grow card under the spinner.
     expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
-    expect(find.text('Grow Your Wardrobe'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Grow Your Wardrobe'), findsNothing);
     expect(find.text('No favorites yet'), findsNothing);
 
     service.gates['favorites']!.complete();

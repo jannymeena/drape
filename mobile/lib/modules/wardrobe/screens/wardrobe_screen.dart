@@ -131,9 +131,11 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     const SizedBox(height: 16),
                     ..._buildLowCountBanner(),
                     ..._buildBody(context, state, controller),
-                    // Same on every chip, loading or not — only the grid
-                    // area above changes. The full empty state has its own CTA.
-                    if (!_showsFullEmptyState(state)) ...[
+                    // Under the grid once it has something to show — not
+                    // under the loading spinner. The full empty state has its
+                    // own CTA.
+                    if (!_isLoading(state) &&
+                        !_showsFullEmptyState(state)) ...[
                       const SizedBox(height: 24),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -157,7 +159,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     WardrobeController controller,
   ) {
     // Nothing known yet for this filter: spinner, never the empty state.
-    if (!state.hasData && (state.loading || !state.settled)) {
+    if (_isLoading(state)) {
       return const [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 64),
@@ -250,6 +252,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       ],
     ];
   }
+
+  /// Nothing known yet for this filter (the spinner is showing).
+  bool _isLoading(WardrobeState state) =>
+      !state.hasData && (state.loading || !state.settled);
 
   /// The wardrobe has nothing in it at all (known from the wardrobe-wide
   /// count, or from a settled, complete All list before that count arrives).
