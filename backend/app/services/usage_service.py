@@ -192,6 +192,31 @@ def _bump(row: UsageTracking, resource: UsageResource, count: int) -> None:
         row.advisor_questions += count
 
 
+def _limit_error(
+    row: UsageTracking, resource: UsageResource, used: int, limit: int
+) -> "UsageError":
+    return UsageError(
+        "limit_reached",
+        f"Weekly {resource} limit reached ({used}/{limit}). "
+        f"Resets at {row.next_reset.isoformat() if row.next_reset else 'next Monday 05:00'}.",
+        resource=resource,
+        used=used,
+        limit=limit,
+        resets_at=row.next_reset,  # type: ignore[arg-type]
+    )
+
+
+def ensure_available(db: Session, *, user: User, resource: UsageResource) -> None:
+    """Raise UsageError('limit_reached') when nothing is left this week —
+    without using anything (for work that may fail before it counts)."""
+    if _is_pro(user):
+        return
+    row = get_or_create_current_week(db, user=user)
+    used, limit = _resource_used_limit(row, resource)
+    if used >= limit:
+        raise _limit_error(row, resource, used, limit)
+
+
 def check_and_increment(
     db: Session, *, user: User, resource: UsageResource, count: int = 1
 ) -> UsageTracking:
@@ -233,15 +258,7 @@ def check_and_increment(
             limit=limit,
             requested=count,
         )
-        raise UsageError(
-            "limit_reached",
-            f"Weekly {resource} limit reached ({used}/{limit}). "
-            f"Resets at {row.next_reset.isoformat() if row.next_reset else 'next Monday 05:00'}.",
-            resource=resource,
-            used=used,
-            limit=limit,
-            resets_at=row.next_reset,  # type: ignore[arg-type]
-        )
+        raise _limit_error(row, resource, used, limit)
 
     _bump(row, resource, count)
     db.commit()

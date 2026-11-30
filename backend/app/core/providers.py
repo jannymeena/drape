@@ -37,6 +37,8 @@ from app.services.providers.push.base import PushProvider
 from app.services.providers.push.log import LogPushProvider
 from app.services.providers.oauth.base import OAuthVerifier
 from app.services.providers.oauth.real import RealOAuthVerifier
+from app.services.providers.link_preview.base import LinkPreviewProvider
+from app.services.providers.link_preview.http import HttpLinkPreviewProvider
 from app.services.providers.weather.base import WeatherProvider
 from app.services.providers.weather.caching import CachingWeatherProvider
 from app.services.providers.weather.open_meteo import OpenMeteoProvider
@@ -61,6 +63,9 @@ class Providers:
         self.store_billing: StoreBillingProvider | None = self._build_store_billing(s)
         self.push: PushProvider | None = self._build_push(s)
         self.affiliate: AffiliateProvider = self._build_affiliate(s)
+        # Same in every env: reads the product page a user pasted (Buy or
+        # Skip); tests swap in the mock via dependency overrides.
+        self.link_preview: LinkPreviewProvider = HttpLinkPreviewProvider()
         _log.info(
             "providers.built",
             environment=s.environment,
@@ -77,6 +82,7 @@ class Providers:
             store_billing=type(self.store_billing).__name__ if self.store_billing else None,
             push=type(self.push).__name__ if self.push else None,
             affiliate=type(self.affiliate).__name__,
+            link_preview=type(self.link_preview).__name__,
         )
 
     @staticmethod

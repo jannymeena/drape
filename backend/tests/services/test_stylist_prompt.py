@@ -63,15 +63,15 @@ def test_user_prompt_carries_todays_date():
     assert "Today is Thursday 1 October 2026." in prompt
 
 
-def test_advisor_shares_the_stylist_brief(authed_client, db):
-    from tests.api.routes.test_shop import _ShopAI, _use_shop_ai
+def test_stylist_chat_shares_the_stylist_brief(authed_client, db):
+    from tests.api.routes.test_stylist import _AI, _use_ai
 
     user = authed_client.test_user
     user.age_range = "35-44"
     db.commit()
-    _use_shop_ai()
-    authed_client.post("/api/v1/shop/advisor/ask", json={"question": "Dinner look?"})
-    system = _ShopAI.calls[-1]["system"]
+    _use_ai()
+    authed_client.post("/api/v1/stylist/chat", data={"question": "Dinner look?"})
+    system = _AI.calls[-1]["system"]
     assert stylist_prompt.STYLIST_EXPERTISE in system
     assert "Age range: 35-44." in system
 

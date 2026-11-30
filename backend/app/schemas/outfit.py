@@ -30,7 +30,7 @@ def _known_occasion(value: str) -> str:
 
 
 Occasion = Annotated[str, AfterValidator(_known_occasion)]
-GenerationMethod = Literal["anthropic_v1", "manual_mix"]
+GenerationMethod = Literal["anthropic_v1", "manual_mix", "stylist_chat"]
 ToastVariant = Literal["milestone", "streak", "default"]
 
 

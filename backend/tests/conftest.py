@@ -209,15 +209,19 @@ def client(
         get_ai_provider,
         get_garment_image_provider,
         get_image_storage,
+        get_link_preview_provider,
         get_weather_provider,
     )
     from app.db.session import get_db
+    from app.services.providers.link_preview.mock import MockLinkPreviewProvider
 
     app.dependency_overrides[get_ai_provider] = lambda: canned_ai
     app.dependency_overrides[get_weather_provider] = lambda: stub_weather
     app.dependency_overrides[get_image_storage] = lambda: image_storage
     app.dependency_overrides[get_garment_image_provider] = lambda: garment_images
     app.dependency_overrides[get_db] = lambda: db
+    # Never fetch real shop pages from tests.
+    app.dependency_overrides[get_link_preview_provider] = MockLinkPreviewProvider
 
     # Also patch the global providers container so non-Depends call sites pick
     # up the canned providers (e.g. background tasks).

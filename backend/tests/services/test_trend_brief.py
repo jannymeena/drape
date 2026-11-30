@@ -112,17 +112,17 @@ def test_outfit_system_prompt_carries_the_brief(db):
     assert system.index("What's in fashion") < system.index("Respond with ONLY")
 
 
-def test_advisor_sees_the_brief(authed_client, db):
-    from tests.api.routes.test_shop import _ShopAI, _use_shop_ai
+def test_stylist_chat_sees_the_brief(authed_client, db):
+    from tests.api.routes.test_stylist import _AI, _use_ai
 
     user = authed_client.test_user
     user.shopping_style = "womens"
     db.commit()
     db.add(TrendBrief(audience="womens", brief="- Chocolate brown", sources=[], model="m"))
     db.commit()
-    _use_shop_ai()
-    authed_client.post("/api/v1/shop/advisor/ask", json={"question": "What's in?"})
-    assert "- Chocolate brown" in _ShopAI.calls[-1]["system"]
+    _use_ai()
+    authed_client.post("/api/v1/stylist/chat", data={"question": "What's in?"})
+    assert "- Chocolate brown" in _AI.calls[-1]["system"]
 
 
 # ---------------------------------------------------------------------------

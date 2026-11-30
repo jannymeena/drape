@@ -936,7 +936,10 @@ def _outfits_generated_today(db: Session, *, user: User) -> int:
     return int(
         db.scalar(
             select(func.count(Outfit.id)).where(
-                Outfit.user_id == user.id, Outfit.created_at >= start
+                Outfit.user_id == user.id,
+                Outfit.created_at >= start,
+                # Outfits kept from the Stylist chat weren't generated here.
+                Outfit.generation_method != "stylist_chat",
             )
         )
         or 0
@@ -1388,6 +1391,30 @@ def _get_outfit_owned(db: Session, *, user: User, outfit_id: UUID) -> Outfit:
     )
     if outfit is None:
         raise OutfitError("not_found", "Outfit not found")
+    return outfit
+
+
+def save_stylist_outfit(
+    db: Session,
+    *,
+    user: User,
+    items: Sequence[WardrobeItem],
+    occasion: str,
+    reasoning: Optional[str],
+) -> Outfit:
+    """An outfit the Stylist chat put together from the user's pieces, kept
+    as a real outfit the moment they wear or save it (so it lands in their
+    history / favourites like any other). Not tied to a Today slot."""
+    outfit = Outfit(
+        user_id=user.id,
+        occasion=occasion if occasion in occasion_rules.occasion_keys() else "other",
+        items=outfit_items_to_payload([_to_outfit_item(i) for i in items]),
+        ai_reasoning_short=(reasoning or None) and reasoning[:500],
+        generation_method="stylist_chat",
+    )
+    db.add(outfit)
+    db.commit()
+    db.refresh(outfit)
     return outfit
 
 

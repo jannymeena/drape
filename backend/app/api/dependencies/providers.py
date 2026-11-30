@@ -1,4 +1,5 @@
 from app.core.providers import providers
+from app.services.providers.link_preview.base import LinkPreviewProvider
 from app.services.providers.ai.base import AIProvider
 from app.services.providers.background_removal.base import BackgroundRemover
 from app.services.providers.crypto.base import Encryptor
@@ -64,3 +65,7 @@ def get_push_provider() -> PushProvider | None:
 
 def get_affiliate_provider() -> AffiliateProvider:
     return providers.affiliate
+
+
+def get_link_preview_provider() -> LinkPreviewProvider:
+    return providers.link_preview

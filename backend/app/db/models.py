@@ -358,6 +358,17 @@ class BuyDontBuyResult(Base, TimestampMixin):
     verdict: Mapped[str] = mapped_column(String(10), nullable=False)  # buy|dont_buy
     score: Mapped[int] = mapped_column(Integer, nullable=False)  # 0-100
     reasons: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    # photo | link. A link check keeps the page, its product photo URL (the
+    # shop's own, shown in Recent checks) and price; an uploaded photo isn't
+    # kept anywhere.
+    source: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="photo", server_default="photo"
+    )
+    source_url: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    image_url: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    price_cents: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    currency: Mapped[Optional[str]] = mapped_column(String(3), nullable=True)
+    retailer: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
 
 
 class Device(Base, TimestampMixin):
