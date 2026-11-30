@@ -83,4 +83,36 @@ void main() {
     expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
     expect(find.text('Grow Your Wardrobe'), findsOneWidget);
   });
+
+  testWidgets('search hides until the search icon, and clears on close',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        wardrobeServiceProvider.overrideWithValue(_Service()),
+        wardrobeCapacityProvider.overrideWith(
+          (_) async => const WardrobeCapacity(used: 0, isPro: false, visibleTotal: 3),
+        ),
+      ],
+      child: const MaterialApp(home: WardrobeScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Insights'), findsNothing);
+    expect(find.text('Search your pieces...'), findsNothing);
+
+    await tester.tap(find.byTooltip('Search your pieces'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search your pieces...'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Starter 1');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    // Closing cleared the search: every piece is back.
+    expect(find.text('Starter 0'), findsOneWidget);
+  });
 }

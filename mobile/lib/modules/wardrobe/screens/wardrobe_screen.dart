@@ -22,7 +22,7 @@ import '../widgets/starter_seed_card.dart';
 import '../widgets/wardrobe_empty_state.dart';
 import 'item_detail_screen.dart';
 import 'scanner_screen.dart';
-import 'weekly_recap_screen.dart';
+import '../../../shared/widgets/slide_down_reveal.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 
 class WardrobeScreen extends ConsumerStatefulWidget {
@@ -36,6 +36,25 @@ class WardrobeScreen extends ConsumerStatefulWidget {
 }
 
 class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
+  final _search = TextEditingController();
+  bool _searching = false;
+
+  /// Search icon: shows the search bar; the close icon hides it and clears
+  /// the search.
+  void _toggleSearch(WardrobeController controller) {
+    setState(() => _searching = !_searching);
+    if (!_searching && _search.text.isNotEmpty) {
+      _search.clear();
+      controller.setSearch('');
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -69,10 +88,10 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                       title: 'Wardrobe',
                       actions: [
                         TabTopBarAction(
-                          icon: Icons.insights_outlined,
-                          tooltip: 'Insights',
-                          onPressed: () =>
-                              context.goNamed(WeeklyRecapScreen.name),
+                          icon: _searching ? Icons.close : Icons.search,
+                          tooltip:
+                              _searching ? 'Close search' : 'Search your pieces',
+                          onPressed: () => _toggleSearch(controller),
                         ),
                         TabTopBarAction(
                           icon: Icons.add,
@@ -82,11 +101,17 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: _SearchField(onChanged: controller.setSearch),
+                    // The search bar slides down from under the top bar.
+                    SlideDownReveal(
+                      visible: _searching,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                        child: _SearchField(
+                          controller: _search,
+                          onChanged: controller.setSearch,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 16),
                     ..._buildCapacityBanner(),
                     ..._buildStarterBanner(),
                     // Chip 0 is the Favorites view; category chips follow,
@@ -347,8 +372,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
 }
 
 class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
   final ValueChanged<String> onChanged;
-  const _SearchField({required this.onChanged});
+  const _SearchField({required this.controller, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +391,9 @@ class _SearchField extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              controller: controller,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
               onChanged: onChanged,
               decoration: InputDecoration(
                 isCollapsed: true,

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
+import '../../../shared/widgets/slide_down_reveal.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../models/browse.dart';
 import '../shop_browse_controller.dart';
@@ -109,33 +110,9 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                 SliverToBoxAdapter(child: _topBar(context)),
                 // The search bar slides down from under the top bar.
                 SliverToBoxAdapter(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 240),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, a) => SizeTransition(
-                      sizeFactor: a,
-                      alignment: Alignment.topCenter,
-                      child: FadeTransition(
-                        opacity: a,
-                        child: SlideTransition(
-                          position: Tween(
-                            begin: const Offset(0, -0.3),
-                            end: Offset.zero,
-                          ).animate(a),
-                          child: child,
-                        ),
-                      ),
-                    ),
-                    child: _searching
-                        ? KeyedSubtree(
-                            key: const ValueKey('search'),
-                            child: _searchField(context),
-                          )
-                        : const SizedBox(
-                            key: ValueKey('no-search'),
-                            width: double.infinity,
-                          ),
+                  child: SlideDownReveal(
+                    visible: _searching,
+                    child: _searchField(context),
                   ),
                 ),
                 if (s.offline) ...[
