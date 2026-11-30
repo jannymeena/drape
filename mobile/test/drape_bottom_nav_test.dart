@@ -16,7 +16,7 @@ void main() {
       ),
     );
 
-    final labels = ['TODAY', 'WARDROBE', 'STYLIST', 'SHOP', 'PROFILE'];
+    final labels = ['Today', 'Wardrobe', 'Stylist', 'Shop', 'Profile'];
     final xs = [
       for (final l in labels) tester.getCenter(find.text(l)).dx,
     ];
@@ -25,7 +25,7 @@ void main() {
     expect(DrapeNavDestination.values.map((d) => d.name),
         ['today', 'wardrobe', 'stylist', 'shop', 'profile']);
 
-    await tester.tap(find.text('STYLIST'));
+    await tester.tap(find.text('Stylist'));
     expect(tapped, DrapeNavDestination.stylist);
   });
 }

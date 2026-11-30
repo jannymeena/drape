@@ -5,6 +5,9 @@ import '../theme/app_colors.dart';
 /// Order = the shell's branch order in `router_provider.dart`.
 enum DrapeNavDestination { today, wardrobe, stylist, shop, profile }
 
+/// The app's tab bar (`handoff/Shop_Tab/shop_curated_deals`): a white bar
+/// with a soft shadow, sentence-case labels, and a pill behind the active
+/// tab's icon.
 class DrapeBottomNav extends StatelessWidget {
   final DrapeNavDestination current;
   final ValueChanged<DrapeNavDestination> onSelected;
@@ -15,50 +18,41 @@ class DrapeBottomNav extends StatelessWidget {
     required this.onSelected,
   });
 
+  static const _items = [
+    (DrapeNavDestination.today, 'Today', Icons.roofing_outlined),
+    (DrapeNavDestination.wardrobe, 'Wardrobe', Icons.checkroom_outlined),
+    (DrapeNavDestination.stylist, 'Stylist', Icons.auto_awesome_outlined),
+    (DrapeNavDestination.shop, 'Shop', Icons.shopping_bag_outlined),
+    (DrapeNavDestination.profile, 'Profile', Icons.account_circle_outlined),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.ivory,
-        border: Border(top: BorderSide(color: AppColors.taupeSoft, width: 1)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.espressoDark.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 72,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _Item(
-                label: 'TODAY',
-                icon: Icons.calendar_today_outlined,
-                selected: current == DrapeNavDestination.today,
-                onTap: () => onSelected(DrapeNavDestination.today),
-              ),
-              _Item(
-                label: 'WARDROBE',
-                icon: Icons.checkroom_outlined,
-                selected: current == DrapeNavDestination.wardrobe,
-                onTap: () => onSelected(DrapeNavDestination.wardrobe),
-              ),
-              _Item(
-                label: 'STYLIST',
-                icon: Icons.auto_awesome_outlined,
-                selected: current == DrapeNavDestination.stylist,
-                onTap: () => onSelected(DrapeNavDestination.stylist),
-              ),
-              _Item(
-                label: 'SHOP',
-                icon: Icons.shopping_bag_outlined,
-                selected: current == DrapeNavDestination.shop,
-                onTap: () => onSelected(DrapeNavDestination.shop),
-              ),
-              _Item(
-                label: 'PROFILE',
-                icon: Icons.account_circle_outlined,
-                selected: current == DrapeNavDestination.profile,
-                onTap: () => onSelected(DrapeNavDestination.profile),
-              ),
+              for (final (dest, label, icon) in _items)
+                _Item(
+                  label: label,
+                  icon: icon,
+                  selected: current == dest,
+                  onTap: () => onSelected(dest),
+                ),
             ],
           ),
         ),
@@ -82,26 +76,40 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.espresso : AppColors.taupe;
+    final color = selected ? AppColors.espressoDark : AppColors.inkSoft;
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              // Five tabs share the width: 10sp keeps WARDROBE on one line.
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontSize: 10,
-                    letterSpacing: 0.8,
-                  ),
-            ),
-          ],
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 36,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 52,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.sand : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  fontSize: 11,
+                  letterSpacing: 0,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
