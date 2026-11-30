@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../modules/profile/profile_hub_service.dart';
 import '../../modules/shop/shop_browse_controller.dart';
+import '../../modules/wardrobe/wardrobe_controller.dart';
 import '../theme/app_colors.dart';
 import 'drape_bottom_nav.dart';
 
@@ -56,13 +57,17 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
   @override
   void didUpdateWidget(MainShellScaffold old) {
     super.didUpdateWidget(old);
-    // Back to a Shop already loaded (from the tab bar or any link): show it
-    // as is and refresh it quietly.
+    // Back to a Shop or Wardrobe already loaded (from the tab bar or any
+    // link): show it as is and refresh it quietly.
     final now = navigationShell.currentIndex;
-    if (now != old.navigationShell.currentIndex &&
-        _destinations[now] == DrapeNavDestination.shop &&
-        ref.exists(shopBrowseProvider)) {
-      ref.read(shopBrowseProvider.notifier).refreshQuietly();
+    if (now == old.navigationShell.currentIndex) return;
+    switch (_destinations[now]) {
+      case DrapeNavDestination.shop when ref.exists(shopBrowseProvider):
+        ref.read(shopBrowseProvider.notifier).refreshQuietly();
+      case DrapeNavDestination.wardrobe
+          when ref.exists(wardrobeControllerProvider):
+        ref.read(wardrobeControllerProvider.notifier).refreshQuietly();
+      default:
     }
   }
 

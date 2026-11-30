@@ -8,6 +8,7 @@ import 'package:mobile/modules/wardrobe/models/wardrobe_item.dart';
 import 'package:mobile/modules/wardrobe/models/wardrobe_mutations.dart';
 import 'package:mobile/modules/wardrobe/screens/wardrobe_screen.dart';
 import 'package:mobile/modules/wardrobe/wardrobe_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Switching chips only changes the grid area: the starter progress card
 /// stays put — on Favorites too, and while the new chip is still loading.
@@ -51,6 +52,9 @@ class _Service extends WardrobeService {
 }
 
 void main() {
+  // Nothing kept on the phone from an earlier visit: the first load runs.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('banners survive a switch to Favorites; grow card waits for the grid',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 4000);

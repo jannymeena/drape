@@ -210,6 +210,42 @@ class WardrobeItem {
   }
 }
 
+extension WardrobeItemJson on WardrobeItem {
+  /// The wire shape [WardrobeItem.fromJson] reads — used to keep the grid on
+  /// the phone between launches (and to tell whether a refresh changed it).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'category': category,
+    'subcategory': subcategory,
+    'images': images,
+    'primary_image_url': primaryImageUrl,
+    'color_hex': colorHex,
+    'color_name': colorName,
+    'pattern': pattern,
+    'material': material,
+    'formality': formality,
+    'season': season,
+    'brand': brand,
+    'purchase_price': purchasePrice,
+    'purchase_date': purchaseDate?.toIso8601String(),
+    'description': description,
+    'worn_count': wornCount,
+    'last_worn': lastWorn?.toIso8601String(),
+    'cost_per_wear': costPerWear,
+    'is_favorite': isFavorite,
+    'favorited_at': favoritedAt?.toIso8601String(),
+    'is_starter_wardrobe': isStarterWardrobe,
+    'product_url': productUrl,
+    'added_via': addedVia,
+    'ai_detection_confidence': aiDetectionConfidence,
+    'images_pending': imagesPending,
+    'mannequin_images': mannequinImages,
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': updatedAt.toIso8601String(),
+  };
+}
+
 class WardrobeListResult {
   const WardrobeListResult({
     required this.items,

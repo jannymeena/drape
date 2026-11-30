@@ -18,10 +18,11 @@ class SessionStore {
   static const _kLoggedIn = 'mock_logged_in';
 
   /// Shared-prefs keys holding one account's data — the Shop's kept
-  /// catalogue and saved items. Dropped with the session, so the next
-  /// account on this device never sees them.
+  /// catalogue and saved items, the Wardrobe's first page. Dropped with the
+  /// session, so the next account on this device never sees them.
   static const shopBrowseCacheKey = 'shop_browse_cache_v1';
   static const shopSavedCacheKey = 'shop_saved_cache_v1';
+  static const wardrobeCacheKey = 'wardrobe_first_page_v1';
 
   /// Current session state, kept in sync with shared prefs. The router watches
   /// this for gating; seed it once at startup via [load].
@@ -49,6 +50,7 @@ class SessionStore {
     await prefs.remove(_kLoggedIn);
     await prefs.remove(shopBrowseCacheKey);
     await prefs.remove(shopSavedCacheKey);
+    await prefs.remove(wardrobeCacheKey);
     state.value = false;
   }
 }

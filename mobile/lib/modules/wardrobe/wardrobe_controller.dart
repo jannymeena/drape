@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/session_epoch.dart';
+import '../../shared/services/session_store.dart';
 import 'image_pick.dart';
 import 'models/wardrobe_item.dart';
 import 'models/wardrobe_mutations.dart';
@@ -87,9 +90,25 @@ class WardrobeController extends StateNotifier<WardrobeState> {
     this._service, {
     this.pendingFastPoll = const Duration(seconds: 4),
     this.pendingSlowPoll = const Duration(seconds: 30),
+    this.keepOnPhone = false,
   }) : super(const WardrobeState());
 
   final WardrobeService _service;
+
+  /// Keep the unfiltered first page on the phone, so the tab opens with it
+  /// after a restart (the app's provider turns this on).
+  final bool keepOnPhone;
+  static const _keptKey = SessionStore.wardrobeCacheKey;
+  bool _refreshing = false;
+
+  /// Bumped by every add / edit / delete: a background refresh that started
+  /// before one is stale and must not paint over it.
+  int _edits = 0;
+
+  void _edited() {
+    _allItems = null;
+    _edits++;
+  }
 
   static const _pageSize = 50;
 
@@ -126,6 +145,113 @@ class WardrobeController extends StateNotifier<WardrobeState> {
         .toList();
   }
 
+  /// Opening the tab. The very first time (nothing kept on the phone) it
+  /// loads with a spinner; otherwise the kept grid shows at once and is
+  /// refreshed in the background ([refreshQuietly]).
+  Future<void> open() async {
+    if (state.settled || state.loading) return refreshQuietly();
+    if (keepOnPhone) {
+      final kept = await _kept();
+      // A chip tapped meanwhile has started its own load.
+      final untouched = !state.settled &&
+          !state.loading &&
+          state.category == WardrobeCategoryFilter.all &&
+          !state.favoritesOnly;
+      if (!mounted || !untouched) return;
+      if (kept != null) {
+        state = state.copyWith(
+          items: kept.items,
+          total: kept.total,
+          settled: true,
+        );
+        if (_isUnfilteredComplete(state)) _allItems = state.items;
+        return refreshQuietly();
+      }
+    }
+    return load();
+  }
+
+  /// Background refresh of the grid on screen: no spinner, and the grid only
+  /// changes when its items differ (added, removed, edited, worn, hearted,
+  /// photos ready…). Failures keep what's showing.
+  Future<void> refreshQuietly() async {
+    if (_refreshing || state.loading) return;
+    if (!state.settled || (state.error != null && !state.hasData)) {
+      return load();
+    }
+    final category = state.category;
+    final favoritesOnly = state.favoritesOnly;
+    final edits = _edits;
+    _refreshing = true;
+    try {
+      final result = await _service.getItems(
+        category: category.query,
+        isFavorite: favoritesOnly ? true : null,
+        limit: _pageSize,
+        offset: 0,
+      );
+      final stale = !mounted ||
+          edits != _edits ||
+          state.loading ||
+          state.category != category ||
+          state.favoritesOnly != favoritesOnly;
+      if (stale) return;
+      if (_changed(state, result)) {
+        state = state.copyWith(items: result.items, total: result.total);
+        if (_isUnfilteredComplete(state)) _allItems = state.items;
+      }
+      _keep(category, favoritesOnly, result);
+      _watchPending();
+    } on ApiException {
+      // Keep showing what we have.
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  /// Whether [fresh] (a first page) differs from what [s] shows. Pages
+  /// loaded past the first stay when the first page is unchanged.
+  static bool _changed(WardrobeState s, WardrobeListResult fresh) {
+    if (s.total != fresh.total || s.items.length < fresh.items.length) {
+      return true;
+    }
+    String sig(Iterable<WardrobeItem> l) =>
+        jsonEncode([for (final i in l) i.toJson()]);
+    return sig(s.items.take(fresh.items.length)) != sig(fresh.items);
+  }
+
+  Future<WardrobeListResult?> _kept() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_keptKey);
+      if (raw == null) return null;
+      return WardrobeListResult.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null; // unreadable (e.g. an older shape): load normally
+    }
+  }
+
+  /// Keeps an unfiltered first page for the next launch.
+  void _keep(
+    WardrobeCategoryFilter category,
+    bool favoritesOnly,
+    WardrobeListResult result,
+  ) {
+    if (!keepOnPhone ||
+        category != WardrobeCategoryFilter.all ||
+        favoritesOnly) {
+      return;
+    }
+    final raw = jsonEncode({
+      'items': [for (final i in result.items) i.toJson()],
+      'total': result.total,
+    });
+    unawaited(
+      SharedPreferences.getInstance()
+          .then((p) => p.setString(_keptKey, raw))
+          .catchError((_) => false),
+    );
+  }
+
   /// Loads the first page for the current filter. Keeps the existing items
   /// visible while refreshing so the grid doesn't flash empty. A response for
   /// a filter the user has already left is dropped.
@@ -150,6 +276,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
         total: result.total,
       );
       if (_isUnfilteredComplete(state)) _allItems = state.items;
+      _keep(category, favoritesOnly, result);
       _pendingSince = null; // a fresh load gets the full watch again
       _watchPending();
     } on ApiException catch (e) {
@@ -224,7 +351,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
   /// it isn't (e.g. opened via deep link), the toggle still persists. Rethrows
   /// for UI feedback.
   Future<void> toggleFavorite(String itemId) async {
-    _allItems = null;
+    _edited();
     final index = state.items.indexWhere((i) => i.id == itemId);
     final original = index >= 0 ? state.items[index] : null;
 
@@ -286,7 +413,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
   /// Creates an item, then reloads the grid (so filters/order stay correct).
   /// Rethrows (incl. 429 `limit_reached`) for UI feedback.
   Future<WardrobeItem> createItem(WardrobeItemInput input) async {
-    _allItems = null;
+    _edited();
     final created = await _service.createItem(input);
     await load();
     return created;
@@ -300,7 +427,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
     WardrobeItemInput input,
     List<PickedImage> images,
   ) async {
-    _allItems = null;
+    _edited();
     var created = await _service.createItem(input);
     if (images.isNotEmpty) {
       created = await _service.addImages(created.id, images);
@@ -316,7 +443,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
   Future<({int created, bool limitReached, ApiException? error})> createBatch(
     List<({WardrobeItemInput input, PickedImage? image})> entries,
   ) async {
-    _allItems = null;
+    _edited();
     var created = 0;
     var limitReached = false;
     ApiException? error;
@@ -342,7 +469,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
   /// Attaches photos to an existing item and swaps the returned item into the
   /// grid.
   Future<WardrobeItem> addImages(String itemId, List<PickedImage> images) async {
-    _allItems = null;
+    _edited();
     final updated = await _service.addImages(itemId, images);
     _replaceItem(itemId, updated);
     _pendingSince = null;
@@ -352,7 +479,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
 
   /// Applies a partial update and swaps the returned item into the grid.
   Future<WardrobeItem> updateItem(String itemId, WardrobeItemInput input) async {
-    _allItems = null;
+    _edited();
     final updated = await _service.updateItem(itemId, input);
     _replaceItem(itemId, updated);
     return updated;
@@ -360,7 +487,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
 
   /// Deletes an item and removes it from the grid.
   Future<void> deleteItem(String itemId) async {
-    _allItems = null;
+    _edited();
     await _service.deleteItem(itemId);
     final remaining = state.items.where((i) => i.id != itemId).toList();
     state = state.copyWith(
@@ -407,7 +534,7 @@ class WardrobeController extends StateNotifier<WardrobeState> {
       try {
         final fresh = await _service.getItem(id);
         if (!mounted) return;
-        _allItems = null;
+        _edited();
         _replaceItem(id, fresh);
       } on ApiException {
         // Deleted meanwhile, or offline: the next round tries again.
@@ -428,5 +555,8 @@ final wardrobeControllerProvider =
   // User-scoped: rebuilt on login/logout so the keep-items-visible refresh
   // never shows the previous account's grid to the next one.
   ref.watch(sessionEpochProvider);
-  return WardrobeController(ref.read(wardrobeServiceProvider));
+  return WardrobeController(
+    ref.read(wardrobeServiceProvider),
+    keepOnPhone: true,
+  );
 });

@@ -60,7 +60,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     super.initState();
     ref.read(analyticsProvider).capture(AnalyticsEvents.wardrobeTabViewed);
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref.read(wardrobeControllerProvider.notifier).load(),
+      (_) => ref.read(wardrobeControllerProvider.notifier).open(),
     );
   }
 
