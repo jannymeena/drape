@@ -60,22 +60,17 @@ import '../../modules/profile/screens/invite_earn_screen.dart';
 import '../../modules/profile/screens/privacy_and_data_screen.dart';
 import '../../modules/profile/screens/profile_hub_screen.dart';
 import '../../modules/profile/screens/report_bug_screen.dart';
-import '../../modules/shop/models/shop.dart';
-import '../../modules/shop/screens/ai_advisor_conversation_screen.dart';
-import '../../modules/shop/screens/ai_advisor_history_screen.dart';
-import '../../modules/shop/screens/ai_advisor_initial_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_choose_image_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_confirm_product_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_limit_reached_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_scan_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_scanning_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_verdict_buy_screen.dart';
-import '../../modules/shop/screens/buy_dont_buy_verdict_dont_buy_screen.dart';
-import '../../modules/shop/screens/gap_analysis_screen.dart';
 import '../../modules/shop/screens/in_app_browser_screen.dart';
 import '../../modules/shop/screens/shop_feed_screen.dart';
 import '../../modules/shop/screens/wishlist_screen.dart';
 import '../../modules/today/screens/ai_reasoning_detail_screen.dart';
+import '../../modules/stylist/models/stylist.dart' show BuyCheck;
+import '../../modules/stylist/screens/buy_check_link_screen.dart';
+import '../../modules/stylist/screens/buy_check_verdict_screen.dart';
+import '../../modules/stylist/screens/buy_or_skip_screen.dart';
+import '../../modules/stylist/screens/gap_analyzer_screen.dart';
+import '../../modules/stylist/screens/stylist_chat_screen.dart';
+import '../../modules/stylist/screens/stylist_history_screen.dart';
 import '../../modules/stylist/screens/stylist_screen.dart';
 import '../../modules/my_outfits/screens/my_outfits_screen.dart';
 import '../../modules/notifications/screens/notifications_screen.dart';
@@ -506,6 +501,45 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: StylistScreen.path,
                 name: StylistScreen.name,
                 builder: (_, _) => const StylistScreen(),
+                routes: [
+                  GoRoute(
+                    path: StylistChatScreen.path,
+                    name: StylistChatScreen.name,
+                    builder: (_, state) => StylistChatScreen(
+                      args: state.extra is StylistChatArgs
+                          ? state.extra! as StylistChatArgs
+                          : const StylistChatArgs(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: StylistHistoryScreen.path,
+                    name: StylistHistoryScreen.name,
+                    builder: (_, _) => const StylistHistoryScreen(),
+                  ),
+                  GoRoute(
+                    path: GapAnalyzerScreen.path,
+                    name: GapAnalyzerScreen.name,
+                    builder: (_, _) => const GapAnalyzerScreen(),
+                  ),
+                  GoRoute(
+                    path: BuyOrSkipScreen.path,
+                    name: BuyOrSkipScreen.name,
+                    builder: (_, _) => const BuyOrSkipScreen(),
+                    routes: [
+                      GoRoute(
+                        path: BuyCheckLinkScreen.path,
+                        name: BuyCheckLinkScreen.name,
+                        builder: (_, _) => const BuyCheckLinkScreen(),
+                      ),
+                      GoRoute(
+                        path: BuyCheckVerdictScreen.path,
+                        name: BuyCheckVerdictScreen.name,
+                        builder: (_, state) =>
+                            BuyCheckVerdictScreen(check: state.extra! as BuyCheck),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -517,68 +551,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 name: ShopFeedScreen.name,
                 builder: (_, _) => const ShopFeedScreen(),
                 routes: [
-                  GoRoute(
-                    path: AiAdvisorInitialScreen.path,
-                    name: AiAdvisorInitialScreen.name,
-                    builder: (_, _) => const AiAdvisorInitialScreen(),
-                  ),
-                  GoRoute(
-                    path: AiAdvisorConversationScreen.path,
-                    name: AiAdvisorConversationScreen.name,
-                    builder: (_, state) => AiAdvisorConversationScreen(
-                      question: state.uri.queryParameters['q'],
-                      conversationId: state.uri.queryParameters['id'],
-                    ),
-                  ),
-                  GoRoute(
-                    path: AiAdvisorHistoryScreen.path,
-                    name: AiAdvisorHistoryScreen.name,
-                    builder: (_, _) => const AiAdvisorHistoryScreen(),
-                  ),
-                  GoRoute(
-                    path: GapAnalysisScreen.path,
-                    name: GapAnalysisScreen.name,
-                    builder: (_, _) => const GapAnalysisScreen(),
-                  ),
-                  GoRoute(
-                    path: BuyDontBuyScanScreen.path,
-                    name: BuyDontBuyScanScreen.name,
-                    builder: (_, _) => const BuyDontBuyScanScreen(),
-                  ),
-                  GoRoute(
-                    path: BuyDontBuyScanningScreen.path,
-                    name: BuyDontBuyScanningScreen.name,
-                    builder: (_, _) => const BuyDontBuyScanningScreen(),
-                  ),
-                  GoRoute(
-                    path: ConfirmProductScreen.path,
-                    name: ConfirmProductScreen.name,
-                    builder: (_, _) => const ConfirmProductScreen(),
-                  ),
-                  GoRoute(
-                    path: ChooseProductImageScreen.path,
-                    name: ChooseProductImageScreen.name,
-                    builder: (_, _) => const ChooseProductImageScreen(),
-                  ),
-                  GoRoute(
-                    path: BuyDontBuyVerdictBuyScreen.path,
-                    name: BuyDontBuyVerdictBuyScreen.name,
-                    builder: (_, state) => BuyDontBuyVerdictBuyScreen(
-                      verdict: state.extra as BuyDontBuyVerdict?,
-                    ),
-                  ),
-                  GoRoute(
-                    path: BuyDontBuyVerdictDontBuyScreen.path,
-                    name: BuyDontBuyVerdictDontBuyScreen.name,
-                    builder: (_, state) => BuyDontBuyVerdictDontBuyScreen(
-                      verdict: state.extra as BuyDontBuyVerdict?,
-                    ),
-                  ),
-                  GoRoute(
-                    path: BuyDontBuyLimitReachedScreen.path,
-                    name: BuyDontBuyLimitReachedScreen.name,
-                    builder: (_, _) => const BuyDontBuyLimitReachedScreen(),
-                  ),
                   GoRoute(
                     path: InAppBrowserScreen.path,
                     name: InAppBrowserScreen.name,

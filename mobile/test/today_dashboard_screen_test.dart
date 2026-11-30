@@ -18,6 +18,8 @@ import 'package:mobile/modules/today/screens/today_dashboard_screen.dart';
 import 'package:mobile/modules/today/today_service.dart';
 import 'package:mobile/modules/shop/models/shop.dart';
 import 'package:mobile/modules/shop/shop_service.dart';
+import 'package:mobile/modules/stylist/models/stylist.dart';
+import 'package:mobile/modules/stylist/stylist_service.dart';
 import 'package:mobile/modules/today/widgets/outfit_card_skeleton.dart';
 import 'package:mobile/modules/today/widgets/outfit_carousel.dart';
 import 'package:mobile/modules/today/widgets/outfit_collage.dart';
@@ -155,7 +157,7 @@ OnboardingStatus _status({int stepsDone = 0, String? next = 'height'}) =>
 Widget _host(
   TodayService service, {
   OnboardingStatus? status,
-  GapAnalysis? gaps,
+  GapAnalyzer? gaps,
   List<DayPlan> plans = const [],
   List<AppNotification> notifications = const [],
   WardrobeCapacity? capacity,
@@ -173,8 +175,9 @@ Widget _host(
     ),
     // Shop the look stays off the network: no feed, and gaps only when given.
     shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),
-    gapAnalysisProvider.overrideWith(
-      (ref) async => gaps ?? const GapAnalysis(gaps: [], isTeaser: false),
+    gapAnalyzerProvider.overrideWith(
+      (ref) async =>
+          gaps ?? const GapAnalyzer(ready: true, itemCount: 12, minItems: 10),
     ),
     todayServiceProvider.overrideWithValue(service),
     dashboardCacheProvider.overrideWithValue(_NullCache()),
@@ -590,9 +593,15 @@ void main() {
     await tester.pumpWidget(
       _host(
         _StubService(_frame()),
-        gaps: const GapAnalysis(
+        gaps: const GapAnalyzer(
+          ready: true,
+          itemCount: 12,
+          minItems: 10,
           gaps: [
-            GapItem(
+            AnalyzerGap(
+              label: '',
+              title: '',
+              priority: 'high',
               category: 'outerwear',
               have: 0,
               recommended: 2,
@@ -600,7 +609,6 @@ void main() {
               outfitsUnlocked: 6,
             ),
           ],
-          isTeaser: false,
         ),
       ),
     );
@@ -637,9 +645,15 @@ void main() {
           },
       ],
     });
-    const gaps = GapAnalysis(
+    const gaps = GapAnalyzer(
+      ready: true,
+      itemCount: 12,
+      minItems: 10,
       gaps: [
-        GapItem(
+        AnalyzerGap(
+          label: '',
+          title: '',
+          priority: 'high',
           category: 'shoes',
           have: 0,
           recommended: 3,
@@ -647,7 +661,6 @@ void main() {
           outfitsUnlocked: 6,
         ),
       ],
-      isTeaser: false,
     );
     await tester.pumpWidget(
       _host(
@@ -684,9 +697,15 @@ void main() {
     await tester.pumpWidget(
       _host(
         _StubService(_frame(wardrobeMode: 'starter')),
-        gaps: const GapAnalysis(
+        gaps: const GapAnalyzer(
+          ready: true,
+          itemCount: 12,
+          minItems: 10,
           gaps: [
-            GapItem(
+            AnalyzerGap(
+              label: '',
+              title: '',
+              priority: 'high',
               category: 'shoes',
               have: 0,
               recommended: 3,
@@ -694,7 +713,6 @@ void main() {
               outfitsUnlocked: 1,
             ),
           ],
-          isTeaser: false,
         ),
       ),
     );
@@ -947,7 +965,7 @@ void main() {
     _tallSurface(tester);
     _stubGeolocator(tester);
     var shoes = 0;
-    final shop = _CountingShopService(() => shoes);
+    final shop = _CountingStylistService(() => shoes);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -963,7 +981,7 @@ void main() {
           ),
           dayPlansServiceProvider.overrideWithValue(FakeDayPlansService()),
           shopFeedProvider.overrideWith((ref) => Completer<ShopFeed>().future),
-          shopServiceProvider.overrideWithValue(shop),
+          stylistServiceProvider.overrideWithValue(shop),
           todayServiceProvider.overrideWithValue(_StubService(_frame())),
           dashboardCacheProvider.overrideWithValue(_NullCache()),
           onboardingStatusProvider.overrideWith((ref) async => _status()),
@@ -987,20 +1005,25 @@ void main() {
   });
 }
 
-class _CountingShopService extends ShopService {
-  _CountingShopService(this.shoes) : super(Dio());
+class _CountingStylistService extends StylistService {
+  _CountingStylistService(this.shoes) : super(Dio());
   final int Function() shoes;
   int gapCalls = 0;
 
   @override
-  Future<GapAnalysis> gapAnalysis() async {
+  Future<GapAnalyzer> gapAnalyzer() async {
     gapCalls++;
     final have = shoes();
-    return GapAnalysis(
-      isTeaser: false,
+    return GapAnalyzer(
+      ready: true,
+      itemCount: 12,
+      minItems: 10,
       gaps: [
         if (have < 3)
-          GapItem(
+          AnalyzerGap(
+            label: '',
+            title: '',
+            priority: 'high',
             category: 'shoes',
             have: have,
             recommended: 3,

@@ -18,8 +18,8 @@ import '../../onboarding/onboarding_service.dart';
 import '../../profile/profile_service.dart';
 import '../../profile/screens/profile_hub_screen.dart';
 import '../../shop/models/shop.dart';
-import '../../shop/screens/gap_analysis_screen.dart';
-import '../../shop/shop_service.dart';
+import '../../stylist/screens/gap_analyzer_screen.dart';
+import '../../stylist/stylist_service.dart' show gapAnalyzerProvider;
 import '../../wardrobe/widgets/add_to_wardrobe_sheet.dart';
 import '../../wardrobe/widgets/starter_seed_card.dart';
 import '../day_plans_controller.dart';
@@ -623,7 +623,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     final starter = state.dashboard?.wardrobeMode == WardrobeMode.starter;
     final topGap = starter || shop?.kind == 'missing'
         ? null
-        : ref.watch(gapAnalysisProvider).valueOrNull?.gaps.firstOrNull;
+        : ref.watch(gapAnalyzerProvider).valueOrNull?.gaps.firstOrNull;
     final gap = topGap == null
         ? null
         : GapPick(
@@ -640,13 +640,11 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       picks: picks,
       gap: gap,
       onPickTap: (p) => openProductLink(context, p.url),
-      onViewGap: () => context.goNamed(GapAnalysisScreen.name),
+      onViewGap: () => context.goNamed(GapAnalyzerScreen.name),
     );
   }
 }
 
-/// Pinned "Today" bar: serif title, notifications bell, favourites heart.
-/// (Profile lives in the bottom nav.)
 /// First-paint skeleton shown only briefly while the (fast) read-only frame
 /// loads and no cached dashboard is available — never a full-screen spinner.
 class _FrameLoading extends StatelessWidget {
