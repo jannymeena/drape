@@ -52,6 +52,8 @@ ansible-playbook provision.yml
 # Prefer a plain ALTER TABLE when the delta is a nullable column or two.
 ansible-playbook deploy.yml
 ansible-playbook reset-db.yml -e confirm=zoura_tbd
+# …keeping the AWIN catalog and its AI tags (no re-tagging cost; done 2026-11-30):
+ansible-playbook reset-db.yml -e confirm=zoura_tbd -e keep_products=true
 
 # Logs / status / SQL
 ssh -i ~/.ssh/zoura-tbd.pem ubuntu@15.223.99.152

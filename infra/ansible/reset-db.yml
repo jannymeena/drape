@@ -13,6 +13,14 @@
 # Usage:
 #   ansible-playbook deploy.yml                       # get the new code on the box first
 #   ansible-playbook reset-db.yml -e confirm=zoura_tbd
+#   ansible-playbook reset-db.yml -e confirm=zoura_tbd -e keep_products=true
+#
+# keep_products=true carries the `products` table (the AWIN catalog and its AI
+# tags) across the wipe, so the catalog worker doesn't pay to re-tag every
+# product: it only tags rows whose name/category/retailer changed. Rows are
+# reloaded by column name, so new nullable columns are fine; a column the new
+# schema dropped fails the load, and the play stops before the app (and its
+# tagger) starts.
 #
 # The confirm value must equal the database name; without it the play stops
 # before touching anything.
@@ -25,6 +33,8 @@
   become: true
 
   vars:
+    keep_products: false
+    products_file: /var/lib/postgresql/products-keep.csv
     db_name: zoura_tbd
     db_owner: zoura
     app_service: zoura
@@ -54,6 +64,14 @@
     - name: Stop the app so it releases its connections
       systemd: { name: "{{ app_service }}", state: stopped }
 
+    # After the stop, so the tagger can't change rows mid-export.
+    - name: Save the product catalog and its tags
+      when: keep_products | bool
+      become_user: postgres
+      command: >-
+        psql -d {{ db_name }} -v ON_ERROR_STOP=1 -c
+        "COPY products TO '{{ products_file }}' WITH (FORMAT csv, HEADER true)"
+
     # --force terminates any sessions still attached (psql left open over SSH,
     # a stuck worker); without it the drop fails on a single stray connection.
     - name: Drop the database
@@ -70,7 +88,8 @@
         psql -d {{ db_name }} -c "CREATE EXTENSION IF NOT EXISTS vector"
 
     # Builds the full schema from the (squashed) init migration. Product data
-    # is re-synced by the app's catalog worker after it starts.
+    # is re-synced by the app's catalog worker after it starts (and re-tagged,
+    # unless keep_products reloads it below).
     - name: Run migrations onto the empty database
       become_user: "{{ db_owner }}"
       command: "{{ venv }}/bin/alembic upgrade head"
@@ -79,6 +98,26 @@
 
     - name: Show the migration output
       debug: { var: alembic.stdout_lines }
+
+    # The header line names the saved columns; COPY maps them by name.
+    - name: Reload the product catalog and its tags
+      when: keep_products | bool
+      become_user: postgres
+      shell: |
+        set -euo pipefail
+        cols=$(head -1 {{ products_file }})
+        psql -d {{ db_name }} -v ON_ERROR_STOP=1 -c "COPY products ($cols) FROM '{{ products_file }}' WITH (FORMAT csv, HEADER true)"
+        psql -d {{ db_name }} -Atc "select count(*) || ' products, ' || count(tagged_at) || ' tagged' from products"
+      args: { executable: /bin/bash }
+      register: products_reload
+
+    - name: Show the reloaded catalog
+      when: keep_products | bool
+      debug: { var: products_reload.stdout_lines }
+
+    - name: Remove the saved catalog file
+      when: keep_products | bool
+      file: { path: "{{ products_file }}", state: absent }
 
     - name: Start the app
       systemd: { name: "{{ app_service }}", state: started }
