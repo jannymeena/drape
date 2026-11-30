@@ -103,11 +103,28 @@ class StylistHistoryScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      ago(c.updatedAt),
-                                      style: t.labelSmall?.copyWith(
-                                        color: AppColors.taupe,
-                                      ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ago(c.updatedAt),
+                                          style: t.labelSmall?.copyWith(
+                                            color: AppColors.taupe,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        // From the weekly chat allowance.
+                                        Text(
+                                          c.chatsUsed == 1
+                                              ? '1 chat'
+                                              : '${c.chatsUsed} chats',
+                                          style: t.labelSmall?.copyWith(
+                                            color: AppColors.espresso,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

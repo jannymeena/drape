@@ -321,6 +321,10 @@ class ChatConversation {
   final UsageCounters? usage;
   final WeatherAttribution? weatherAttribution;
 
+  /// Chats this conversation used from the weekly allowance: one per
+  /// answered question (a failed turn uses nothing and leaves no reply).
+  int get chatsUsed => messages.where((m) => m.role == 'assistant').length;
+
   factory ChatConversation.fromJson(Map<String, dynamic> j) => ChatConversation(
     id: j['id'] as String,
     title: j['title'] as String? ?? '',

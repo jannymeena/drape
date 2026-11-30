@@ -19,12 +19,13 @@ class SessionStore {
 
   /// Shared-prefs keys holding one account's data — the Shop's kept
   /// catalogue and saved items, the Wardrobe's first page, the Stylist's
-  /// home. Dropped with the
+  /// home and chat history. Dropped with the
   /// session, so the next account on this device never sees them.
   static const shopBrowseCacheKey = 'shop_browse_cache_v1';
   static const shopSavedCacheKey = 'shop_saved_cache_v1';
   static const wardrobeCacheKey = 'wardrobe_first_page_v1';
   static const stylistHomeCacheKey = 'stylist_home_v1';
+  static const chatHistoryCacheKey = 'stylist_chat_history_v1';
 
   /// Current session state, kept in sync with shared prefs. The router watches
   /// this for gating; seed it once at startup via [load].
@@ -54,6 +55,7 @@ class SessionStore {
     await prefs.remove(shopSavedCacheKey);
     await prefs.remove(wardrobeCacheKey);
     await prefs.remove(stylistHomeCacheKey);
+    await prefs.remove(chatHistoryCacheKey);
     state.value = false;
   }
 }

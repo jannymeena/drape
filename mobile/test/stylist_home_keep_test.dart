@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/modules/profile/models/profile_hub.dart';
+import 'package:mobile/modules/profile/profile_hub_service.dart';
 import 'package:mobile/modules/stylist/models/stylist.dart';
 import 'package:mobile/modules/stylist/stylist_service.dart';
 import 'package:mobile/modules/wardrobe/models/wardrobe_mutations.dart';
@@ -58,6 +60,8 @@ ProviderContainer _container(_Service s) {
   final c = ProviderContainer(
     overrides: [
       stylistServiceProvider.overrideWithValue(s),
+      // The measurements count it listens to: never loads here.
+      profileHubProvider.overrideWith((_) => Completer<ProfileHub>().future),
       // The wardrobe-size listener: a fixed wardrobe, no network.
       wardrobeCapacityProvider.overrideWith(
         (_) async =>

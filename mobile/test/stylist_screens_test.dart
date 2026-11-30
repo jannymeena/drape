@@ -210,6 +210,10 @@ void main() {
   ) async {
     await _pump(tester, const StylistScreen(), _Service());
     expect(find.text('Hi Kugan, I’m your Zoura stylist.'), findsOneWidget);
+    // No "Curated prompts" note and no notifications bell on the Stylist.
+    expect(find.text('Curated prompts'), findsNothing);
+    expect(find.byIcon(Icons.notifications_none), findsNothing);
+    expect(find.byTooltip('Chat history'), findsOneWidget);
     expect(find.text('24 wardrobe items'), findsOneWidget);
     expect(find.text('Your measurements'), findsOneWidget);
     expect(find.text('Earth tones'), findsOneWidget);

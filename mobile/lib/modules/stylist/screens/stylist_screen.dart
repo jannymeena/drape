@@ -7,7 +7,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
-import '../../notifications/screens/notifications_screen.dart';
+import '../../profile/profile_hub_service.dart';
 import '../../profile/widgets/measurements_sheet.dart';
 import '../../wardrobe/image_pick.dart';
 import '../models/stylist.dart';
@@ -104,12 +104,6 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                           onPressed: () =>
                               context.pushNamed(StylistHistoryScreen.name),
                         ),
-                        TabTopBarAction(
-                          icon: Icons.notifications_none,
-                          tooltip: 'Notifications',
-                          onPressed: () =>
-                              context.pushNamed(NotificationsScreen.name),
-                        ),
                       ],
                     ),
                     if (chatsLeft != null)
@@ -169,7 +163,7 @@ class _HomeBody extends StatelessWidget {
       children: [
         _Greeting(home: h),
         const SizedBox(height: 28),
-        const StylistSectionLabel('Try asking', trailing: 'Curated prompts'),
+        const StylistSectionLabel('Try asking'),
         const SizedBox(height: 12),
         for (final p in h.prompts) ...[
           _PromptRow(prompt: p, onTap: () => onAsk(p.text)),
@@ -298,22 +292,36 @@ class _Greeting extends StatelessWidget {
                 label:
                     '${h.wardrobeCount} wardrobe item${h.wardrobeCount == 1 ? '' : 's'}',
               ),
-              h.hasMeasurements
-                  ? const _UseChip(
-                      icon: Icons.straighten,
-                      label: 'Your measurements',
-                    )
-                  : _UseChip(
-                      icon: Icons.add,
-                      label: 'Add measurements',
-                      onTap: () => showMeasurementsSheet(context),
-                    ),
+              _MeasurementsChip(complete: h.hasMeasurements),
               if (h.palette != null)
                 _UseChip(icon: Icons.palette_outlined, label: h.palette!),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Your measurements" once the set is complete (everything but weight);
+/// before that, how far along it is ("4 of 8 measurements", like Profile)
+/// or "Add measurements" — both open the measurements sheet.
+class _MeasurementsChip extends ConsumerWidget {
+  const _MeasurementsChip({required this.complete});
+
+  final bool complete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (complete) {
+      return const _UseChip(icon: Icons.straighten, label: 'Your measurements');
+    }
+    final added =
+        ref.watch(profileHubProvider).valueOrNull?.measurementsAdded ?? 0;
+    return _UseChip(
+      icon: added == 0 ? Icons.add : Icons.straighten,
+      label: added == 0 ? 'Add measurements' : '$added of 8 measurements',
+      onTap: () => showMeasurementsSheet(context),
     );
   }
 }

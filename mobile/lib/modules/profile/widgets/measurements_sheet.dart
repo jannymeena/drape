@@ -297,7 +297,8 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
     final invalid = _specs.any(_outOfRange);
     return ProfileEditSheet(
       title: 'Measurements',
-      subtitle: 'Add height, chest, waist and hips for the best fit.',
+      subtitle:
+          'Fill in all of them for fit-aware picks — weight is optional.',
       dirty: !_loading && _changes.isNotEmpty,
       canSave: !_loading && _loadError == null && !invalid,
       onSave: _save,

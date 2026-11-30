@@ -10,6 +10,7 @@ import '../../shared/providers/network_provider.dart';
 import '../../shared/providers/session_epoch.dart';
 import '../../shared/services/session_store.dart';
 import '../wardrobe/image_pick.dart';
+import '../profile/profile_hub_service.dart';
 import '../wardrobe/wardrobe_service.dart';
 import 'models/stylist.dart';
 
@@ -47,10 +48,13 @@ class StylistService {
     }
   }
 
-  Future<void> _keep(String raw) async {
+  Future<void> _keep(String raw) =>
+      _keepString(SessionStore.stylistHomeCacheKey, raw);
+
+  Future<void> _keepString(String key, String raw) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(SessionStore.stylistHomeCacheKey, raw);
+      await prefs.setString(key, raw);
     } catch (_) {
       // Not kept this time; the next fetch tries again.
     }
@@ -91,13 +95,32 @@ class StylistService {
     return ChatConversation.fromJson(r.data!);
   });
 
-  Future<List<ChatConversation>> history() => _call(() async {
+  Future<List<ChatConversation>> history() async =>
+      parseHistory(await historyRaw());
+
+  /// `GET /stylist/chat/history` as fetched (JSON), and kept on the phone so
+  /// the history opens with it next time.
+  Future<String> historyRaw() => _call(() async {
     final r = await _dio.get<Map<String, dynamic>>('/stylist/chat/history');
-    return [
-      for (final c in (r.data!['conversations'] as List))
-        ChatConversation.fromJson((c as Map).cast<String, dynamic>()),
-    ];
+    final raw = jsonEncode(r.data!);
+    unawaited(_keepString(SessionStore.chatHistoryCacheKey, raw));
+    return raw;
   });
+
+  /// The history as last fetched, if it's on the phone.
+  Future<String?> keptHistoryRaw() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(SessionStore.chatHistoryCacheKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static List<ChatConversation> parseHistory(String raw) => [
+    for (final c in ((jsonDecode(raw) as Map)['conversations'] as List))
+      ChatConversation.fromJson((c as Map).cast<String, dynamic>()),
+  ];
 
   Future<void> feedback(String conversationId, int index, String? value) =>
       _call(() async {
@@ -179,27 +202,69 @@ final stylistServiceProvider = Provider<StylistService>((ref) {
 /// background fetch keeps the kept home on screen. Re-run (invalidated) on
 /// every return to the tab, after a chat or buy check, and when the
 /// wardrobe's size changes.
-final stylistHomeProvider = StreamProvider.autoDispose<StylistHome>((
-  ref,
-) async* {
-  // What the stylist "knows" follows the wardrobe.
+final stylistHomeProvider = StreamProvider.autoDispose<StylistHome>((ref) {
+  // What the stylist "knows" follows the wardrobe and the measurements.
   refetchOnWardrobeCountChange(ref);
-  final service = ref.read(stylistServiceProvider);
+  ref.listen<int?>(
+    profileHubProvider.select((h) => h.valueOrNull?.measurementsAdded),
+    (prev, next) {
+      if (prev != null && next != null && prev != next) ref.invalidateSelf();
+    },
+  );
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  return _homeStream(ref.read(stylistServiceProvider), () => disposed);
+});
+
+Stream<StylistHome> _homeStream(
+  StylistService service,
+  bool Function() disposed,
+) async* {
   final kept = await service.keptHome();
   if (kept != null) yield kept;
   try {
     final fresh = await service.home();
     if (fresh.signature != kept?.signature) yield fresh;
   } on ApiException {
-    if (kept == null) rethrow;
+    // With a kept home on screen (or nobody left to show it to), keep quiet.
+    if (kept == null && !disposed()) rethrow;
   }
-});
+}
 
-final chatHistoryProvider = FutureProvider.autoDispose<List<ChatConversation>>((
-  ref,
-) {
-  return ref.read(stylistServiceProvider).history();
-});
+/// Chat history: the copy kept on the phone shows at once (no spinner after
+/// the very first visit), and a background fetch replaces it only when it
+/// changed. A failed fetch keeps the kept copy on screen. Re-run after each
+/// chat turn.
+final chatHistoryProvider =
+    StreamProvider.autoDispose<List<ChatConversation>>((ref) {
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      return _historyStream(ref.read(stylistServiceProvider), () => disposed);
+    });
+
+Stream<List<ChatConversation>> _historyStream(
+  StylistService service,
+  bool Function() disposed,
+) async* {
+  final kept = await service.keptHistoryRaw();
+  var shown = false;
+  if (kept != null) {
+    try {
+      yield StylistService.parseHistory(kept);
+      shown = true;
+    } catch (_) {
+      // An older shape: wait for the fresh copy.
+    }
+  }
+  try {
+    final fresh = await service.historyRaw();
+    if (!shown || fresh != kept) yield StylistService.parseHistory(fresh);
+  } on ApiException {
+    // Nobody left to show it to (refreshed after a chat while the history
+    // isn't open), or a kept copy is up: drop it quietly.
+    if (!shown && !disposed()) rethrow;
+  }
+}
 
 final buyCheckHistoryProvider = FutureProvider.autoDispose<BuyCheckHistory>((
   ref,
