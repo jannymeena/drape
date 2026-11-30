@@ -413,63 +413,43 @@ class _MessageBlock extends StatelessWidget {
   }
 }
 
+/// "Grow Your Wardrobe": the whole card opens the add sheet.
 class _GrowYourWardrobeCard extends StatelessWidget {
   final VoidCallback onAdd;
   const _GrowYourWardrobeCard({required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-      decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      label: 'Add new item',
+      child: Material(
         color: AppColors.ivory,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.taupeSoft),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryDim,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Icon(Icons.add, color: AppColors.espresso),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Grow Your Wardrobe',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Digitize your favorite pieces to unlock personalized styling recommendations.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 16),
-          Material(
-            color: AppColors.espresso,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: onAdd,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Text(
-                  'Add New Item',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.taupeSoft),
+        ),
+        child: InkWell(
+          onTap: onAdd,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+            child: Column(
+              children: [
+                Text(
+                  'Grow Your Wardrobe',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  'Digitize your favorite pieces to unlock personalized styling recommendations.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
