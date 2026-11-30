@@ -9,7 +9,6 @@ import '../models/shop.dart';
 import '../shop_service.dart';
 import '../widgets/wishlist_toast.dart';
 import 'in_app_browser_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
 
 class WishlistScreen extends ConsumerWidget {
   static const path = 'wishlist';
@@ -36,13 +35,36 @@ class WishlistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items =
         ref.watch(wishlistProvider).valueOrNull ?? const <WishlistEntry>[];
+    final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: AppColors.ivory,
+      // Flutter's AppBar, styled as the app's pushed-screen header: espresso
+      // back arrow, bold left-aligned title, flat on the page.
+      appBar: AppBar(
+        backgroundColor: AppColors.ivory,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 0,
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back, color: AppColors.espresso),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'Wishlist',
+          style: text.titleLarge?.copyWith(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Wishlist', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
