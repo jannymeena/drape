@@ -53,7 +53,7 @@ Future<void> _pump(WidgetTester tester, ShopBrowseState s) async {
 
 void main() {
   testWidgets(
-    'the shop: gap, Buy or Don’t Buy, For you and curated essentials',
+    'the shop: For you and curated essentials; no gap card, no Buy or Don’t Buy, no commission note',
     (tester) async {
       await _pump(
         tester,
@@ -75,12 +75,9 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('Based on your Gap Analyzer: a neutral tailored outer layer'),
-        findsOneWidget,
-      );
-      expect(find.text('Pairs with 9 of your pieces'), findsOneWidget);
-      expect(find.text('Buy or Don’t Buy'), findsOneWidget);
+      expect(find.textContaining('Gap Analyzer'), findsNothing);
+      expect(find.text('Buy or Don’t Buy'), findsNothing);
+      expect(find.textContaining('may earn a commission'), findsNothing);
       expect(find.text('94% Match'), findsOneWidget);
       expect(find.text('Curated essentials'), findsOneWidget);
       expect(find.text('Showing 2 results'), findsOneWidget);

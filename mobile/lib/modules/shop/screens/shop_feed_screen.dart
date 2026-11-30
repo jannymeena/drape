@@ -16,7 +16,6 @@ import '../shop_browse_controller.dart';
 import '../widgets/shop_filters_sheet.dart';
 import '../widgets/shop_product_card.dart';
 import '../widgets/wishlist_toast.dart';
-import 'buy_dont_buy_scan_screen.dart';
 import 'wishlist_screen.dart';
 
 /// The Shop tab (`handoff/Shop_Tab/shop_curated_deals`): search, filter chips,
@@ -188,21 +187,6 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                     ],
                   ] else ...[
                     if (f.isEmpty) ...[
-                      if (b.gap case final gap?)
-                        SliverToBoxAdapter(
-                          child: _GapCard(
-                            gap: gap,
-                            onSeeAll: () => _c.setFilters(
-                              f.copyWith(categories: {gap.category}),
-                            ),
-                          ),
-                        ),
-                      SliverToBoxAdapter(
-                        child: _BuyDontBuyRow(
-                          onTap: () =>
-                              context.pushNamed(BuyDontBuyScanScreen.name),
-                        ),
-                      ),
                       if (b.forYou.isNotEmpty) ...[
                         _heading(
                           context,
@@ -219,7 +203,6 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                           serif: true,
                         ),
                         _carousel(b.deals, sale: true),
-                        SliverToBoxAdapter(child: _commission(context)),
                       ],
                     ],
                     _heading(
@@ -254,7 +237,6 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                         ),
                       ),
                   ],
-                  SliverToBoxAdapter(child: _commission(context)),
                 ],
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
               ],
@@ -552,147 +534,6 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
       ),
     ),
   );
-
-  Widget _commission(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-    child: Row(
-      children: [
-        const Icon(Icons.info_outline, size: 14, color: AppColors.taupe),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            'Zoura may earn a commission when you buy. Your price is never affected.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.taupe),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _GapCard extends StatelessWidget {
-  const _GapCard({required this.gap, required this.onSeeAll});
-
-  final BrowseGap gap;
-  final VoidCallback onSeeAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Material(
-        color: AppColors.ivoryDim,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onSeeAll,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.sand,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.track_changes,
-                    color: AppColors.espressoDark,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Based on your Gap Analyzer: ${gap.phrase}',
-                        style: text.titleSmall?.copyWith(color: AppColors.ink),
-                      ),
-                      if (gap.pairsWith > 0)
-                        Text(
-                          'Pairs with ${gap.pairsWith} of your pieces',
-                          style: text.bodySmall?.copyWith(
-                            color: AppColors.inkSoft,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Text(
-                  'See all →',
-                  style: text.labelLarge?.copyWith(
-                    color: AppColors.espressoDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BuyDontBuyRow extends StatelessWidget {
-  const _BuyDontBuyRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.taupeSoft),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.qr_code_scanner,
-                  color: AppColors.espressoDark,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Buy or Don’t Buy',
-                        style: text.titleSmall?.copyWith(color: AppColors.ink),
-                      ),
-                      Text(
-                        'Scan a piece before you buy — see if it works with your wardrobe',
-                        style: text.bodySmall?.copyWith(
-                          color: AppColors.inkSoft,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.inkSoft),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _OfflineBanner extends StatelessWidget {
