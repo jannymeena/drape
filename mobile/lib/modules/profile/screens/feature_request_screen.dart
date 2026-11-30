@@ -7,7 +7,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../settings_service.dart';
 import 'feature_request_success_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 class FeatureRequestScreen extends ConsumerStatefulWidget {
   static const path = 'feature-request';
@@ -87,7 +87,9 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Feature Requests', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Feature Requests', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

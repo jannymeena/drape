@@ -12,6 +12,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../profile_labels.dart';
 import '../widgets/hub_widgets.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// `GET /referrals`.
 class ReferralFriend {
@@ -105,14 +106,7 @@ class InviteEarnScreen extends ConsumerWidget {
     final async = ref.watch(referralProgressProvider);
     return Scaffold(
       backgroundColor: AppColors.ivory,
-      appBar: AppBar(
-        backgroundColor: AppColors.ivory,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          'Invite and Earn',
-          style: HubText.title(context).copyWith(fontSize: 17),
-        ),
-      ),
+      appBar: const SubPageAppBar(title: 'Invite and Earn'),
       body: async.when(
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppColors.espresso),

@@ -5,7 +5,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../widgets/faq_accordion.dart';
 import 'contact_us_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Merges the `help_center_faqs` + `frequently_asked_questions` mockups
 /// (same accordion UX) into one screen reachable from both the Help Center
@@ -113,7 +113,9 @@ class _FaqsScreenState extends State<FaqsScreen> {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'FAQs', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'FAQs', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

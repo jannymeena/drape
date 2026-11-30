@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/segmented_tabs.dart';
-import '../../../shared/widgets/titled_screen_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../../favourites/widgets/favourites_view.dart';
 import '../widgets/history_view.dart';
 
@@ -45,7 +45,8 @@ class _MyOutfitsScreenState extends State<MyOutfitsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TitledScreenHeader(
+            SubPageAppBar(
+              primary: false,
               title: 'My Outfits',
               onBack: () => Navigator.of(context).maybePop(),
             ),

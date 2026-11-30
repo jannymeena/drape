@@ -43,12 +43,10 @@ void main() {
     await _pump(tester);
 
     expect(find.text('Notifications'), findsOneWidget);
-    // Same title style as "Plan your week": Newsreader 24, semibold, upright.
+    // The shared pushed-screen app bar: bold, left-aligned title.
     final title = tester.widget<Text>(find.text('Notifications')).style!;
-    expect(title.fontFamily, startsWith('Newsreader'));
-    expect(title.fontSize, 24);
-    expect(title.fontWeight, FontWeight.w600);
-    expect(title.fontStyle, isNot(FontStyle.italic));
+    expect(title.fontWeight, FontWeight.w700);
+    expect(find.byType(AppBar), findsOneWidget);
     // No "Atelier Updates · N new · month" line and no sign-off footer.
     expect(find.text('Atelier Updates'), findsNothing);
     expect(find.textContaining(RegExp(r'\d+ new')), findsNothing);

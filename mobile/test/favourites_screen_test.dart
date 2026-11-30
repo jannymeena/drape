@@ -6,7 +6,7 @@ import 'package:mobile/modules/my_outfits/screens/my_outfits_screen.dart';
 import 'package:mobile/modules/today/models/outfit.dart';
 import 'package:mobile/modules/wardrobe/models/wardrobe_item.dart';
 import 'package:mobile/shared/models/api_error.dart';
-import 'package:mobile/shared/widgets/titled_screen_header.dart';
+import 'package:mobile/shared/widgets/sub_page_app_bar.dart';
 
 Outfit _outfit(String id, {int worn = 0, String colour = 'black'}) =>
     Outfit.fromJson({
@@ -75,11 +75,11 @@ void main() {
       items: () async => [_item('i1', 'Ribbed Knit')],
     );
 
-    // My Outfits: shared header (centred title, back arrow), opening on the
-    // Favourites side of the Favourites | History switch.
-    expect(find.byType(TitledScreenHeader), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
-    expect(tester.getCenter(find.text('My Outfits')).dx, closeTo(195, 1));
+    // My Outfits: the shared app bar (back arrow, title on the left),
+    // opening on the Favourites side of the Favourites | History switch.
+    expect(find.byType(SubPageAppBar), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(tester.getCenter(find.text('My Outfits')).dx, lessThan(195));
     expect(find.text('Favourites'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     // Counts on both tabs; the selected one in a badge.

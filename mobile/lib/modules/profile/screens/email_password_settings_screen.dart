@@ -8,7 +8,7 @@ import '../../../shared/widgets/drape_toast.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_service.dart';
 import '../profile_service.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 // Decisions 2026-07-07 vs the mockup: the 2FA card is absent (2FA is cut for
 // v1) and so is the "Recent Sign-In Activity" card (the backend keeps no
@@ -133,7 +133,9 @@ class _EmailPasswordSettingsScreenState
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Email & Password', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Email & Password', onBack: () => context.pop()),
             Expanded(
               child: userAsync.when(
                 loading: () => const Center(

@@ -10,7 +10,7 @@ import '../../../shared/services/share_service.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../models/wardrobe_analytics.dart';
 import '../wardrobe_service.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Shares the headline (free) utilization stat. Falls back to a generic line
 /// when the score isn't loaded yet.
@@ -396,13 +396,16 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NestedHeader(
+    return SubPageAppBar(
+      primary: false,
       title: 'Intelligence Report',
       onBack: onBack,
-      action: IconButton(
-        icon: const Icon(Icons.share, color: AppColors.gold),
-        onPressed: onShare,
-      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.share, color: AppColors.gold),
+          onPressed: onShare,
+        ),
+      ],
     );
   }
 }

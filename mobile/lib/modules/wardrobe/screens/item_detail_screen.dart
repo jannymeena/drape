@@ -17,7 +17,7 @@ import '../wardrobe_service.dart';
 import '../widgets/remove_confirmation_modal.dart';
 import '../widgets/wardrobe_picture.dart';
 import 'manual_entry_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Wardrobe item detail (`GET /wardrobe/items/{id}`). SP2 wires the actions:
 /// log-worn, delete, favorite (in the ⋮ menu), and edit. The "appeared in N
@@ -242,11 +242,13 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasMenu =
         onEdit != null || onToggleFavorite != null || onAddPhoto != null;
-    return NestedHeader(
+    return SubPageAppBar(
+      primary: false,
       title: 'Item Details',
       onBack: onBack,
-      action: hasMenu
-          ? PopupMenuButton<String>(
+      actions: [
+        if (hasMenu)
+          PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert, color: AppColors.espresso),
               onSelected: (value) {
                 if (value == 'edit') onEdit?.call();
@@ -263,8 +265,8 @@ class _TopBar extends StatelessWidget {
                   ),
                 ),
               ],
-            )
-          : null,
+            ),
+      ],
     );
   }
 }

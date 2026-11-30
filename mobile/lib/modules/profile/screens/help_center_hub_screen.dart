@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/theme/app_colors.dart';
 import 'contact_us_screen.dart';
 import 'faqs_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 class HelpCenterHubScreen extends StatelessWidget {
   static const path = 'help-center';
@@ -27,7 +27,9 @@ class HelpCenterHubScreen extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Help Center', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Help Center', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

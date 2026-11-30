@@ -12,6 +12,7 @@ import '../widgets/hub_widgets.dart';
 import '../widgets/profile_edit_sheet.dart';
 import 'delete_account_screen.dart';
 import 'export_my_data_screen.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Privacy and Data (`handoff/Profile_Settings/privacy_and_data_zoura`): the
 /// personalization switch, what Zoura keeps (all stored in Canada), and the
@@ -30,14 +31,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
     final async = ref.watch(profileHubProvider);
     return Scaffold(
       backgroundColor: AppColors.ivory,
-      appBar: AppBar(
-        backgroundColor: AppColors.ivory,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          'Privacy and Data',
-          style: HubText.title(context).copyWith(fontSize: 17),
-        ),
-      ),
+      appBar: const SubPageAppBar(title: 'Privacy and Data'),
       body: async.when(
         loading: () => const _Skeleton(),
         error: (e, _) =>

@@ -1,14 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
-import '../../../shared/widgets/titled_screen_header.dart';
-import '../../profile/screens/profile_hub_screen.dart' show ProfileHubScreen;
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
-/// Header of every screen pushed from the Stylist tab: back, the centred
-/// serif title ("Stylist"), an optional action and the profile button.
+/// Header of every screen pushed from the Stylist tab: the shared
+/// [SubPageAppBar] titled "Stylist" (or [title]), with an optional action.
 class StylistHeader extends StatelessWidget {
   const StylistHeader({
     super.key,
@@ -24,13 +22,17 @@ class StylistHeader extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => TitledScreenHeader(
+  Widget build(BuildContext context) => SubPageAppBar(
+    primary: false,
     title: title,
-    onBack: () => context.canPop() ? context.pop() : null,
-    onProfile: () => context.goNamed(ProfileHubScreen.name),
-    actionIcon: actionIcon,
-    actionTooltip: actionTooltip,
-    onAction: onAction,
+    actions: [
+      if (actionIcon != null)
+        IconButton(
+          tooltip: actionTooltip,
+          icon: Icon(actionIcon, color: AppColors.espresso),
+          onPressed: onAction,
+        ),
+    ],
   );
 }
 

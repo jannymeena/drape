@@ -7,7 +7,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../settings_service.dart';
 import 'bug_report_success_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 class ReportBugScreen extends ConsumerStatefulWidget {
   static const path = 'report-bug';
@@ -71,7 +71,9 @@ class _ReportBugScreenState extends ConsumerState<ReportBugScreen> {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Report a Bug', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Report a Bug', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

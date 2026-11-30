@@ -6,7 +6,7 @@ import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../models/app_settings.dart';
 import '../settings_service.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 enum _Freq { daily, weekly, never }
 
@@ -81,7 +81,9 @@ class _NotificationsPreferencesScreenState
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Notifications', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Notifications', onBack: () => context.pop()),
             Expanded(
               child: async.when(
                 loading: () => const Center(

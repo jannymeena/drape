@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/drape_toast.dart';
-import '../../../shared/widgets/titled_screen_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../../profile/screens/notifications_preferences_screen.dart';
-import '../../profile/screens/profile_hub_screen.dart';
 import '../../today/models/day_plan.dart';
 import '../../today/widgets/plan_day_sheet.dart';
 import '../models/app_notification.dart';
@@ -66,14 +65,21 @@ class NotificationsScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            TitledScreenHeader(
+            SubPageAppBar(
+              primary: false,
               title: 'Notifications',
               onBack: () => Navigator.of(context).maybePop(),
-              actionIcon: Icons.settings_outlined,
-              actionTooltip: 'Notification settings',
-              onAction: () =>
-                  context.goNamed(NotificationsPreferencesScreen.name),
-              onProfile: () => context.goNamed(ProfileHubScreen.name),
+              actions: [
+                IconButton(
+                  tooltip: 'Notification settings',
+                  icon: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.espresso,
+                  ),
+                  onPressed: () =>
+                      context.goNamed(NotificationsPreferencesScreen.name),
+                ),
+              ],
             ),
             Expanded(
               child: ListView(

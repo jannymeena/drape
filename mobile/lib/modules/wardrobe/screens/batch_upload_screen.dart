@@ -12,7 +12,7 @@ import '../models/scan_detection.dart';
 import '../models/wardrobe_mutations.dart';
 import '../wardrobe_controller.dart';
 import '../wardrobe_service.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 enum _ScanStatus { pending, scanning, ok, error }
 
@@ -209,7 +209,9 @@ class _BatchUploadScreenState extends ConsumerState<BatchUploadScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            NestedHeader(title: 'Add to Wardrobe', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Add to Wardrobe', onBack: () => context.pop()),
             _ProgressLabel(
               scanning: _scanning,
               scanned: _scannedCount,

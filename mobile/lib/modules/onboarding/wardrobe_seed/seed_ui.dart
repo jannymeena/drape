@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../shared/theme/app_colors.dart';
-import '../../../shared/widgets/titled_screen_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_choice_card.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -89,9 +89,8 @@ BoxDecoration seedCard({Color color = AppColors.white}) => BoxDecoration(
   border: Border.all(color: BlueprintChoiceCard.line),
 );
 
-/// A titled header: the app's pushed-screen header (`TitledScreenHeader` —
-/// back arrow, centred Newsreader title), with the seed progress line under
-/// it when [progress] is given.
+/// A titled header: the app's pushed-screen header ([SubPageAppBar]), with
+/// the seed progress line under it when [progress] is given.
 class SeedTitledHeader extends StatelessWidget {
   const SeedTitledHeader({
     super.key,
@@ -109,7 +108,7 @@ class SeedTitledHeader extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TitledScreenHeader(title: title, onBack: onBack),
+        SubPageAppBar(primary: false, title: title, onBack: onBack),
         if (progress case final p?)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

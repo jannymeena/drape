@@ -5,6 +5,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../pro/pro_store.dart';
 import '../widgets/hub_widgets.dart';
 import 'pro_upgrade_sheet.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Free vs Pro (`handoff/Profile_Settings/free_vs_pro_zoura`): the limits
 /// the backend enforces on Free (`GET /billing/plans`) against Pro's
@@ -29,14 +30,7 @@ class FreeVsProScreen extends ConsumerWidget {
     final store = ref.watch(proStoreProvider);
     return Scaffold(
       backgroundColor: AppColors.ivory,
-      appBar: AppBar(
-        backgroundColor: AppColors.ivory,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          'Free vs Pro',
-          style: HubText.title(context).copyWith(fontSize: 17),
-        ),
-      ),
+      appBar: const SubPageAppBar(title: 'Free vs Pro'),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

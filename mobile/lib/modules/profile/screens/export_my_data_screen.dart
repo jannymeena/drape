@@ -10,7 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../settings_service.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Export status — combines the "request form" and "history added" mockup
 /// variants into a single screen with state.
@@ -87,7 +87,9 @@ class _ExportMyDataScreenState extends ConsumerState<ExportMyDataScreen> {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Export My Data', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Export My Data', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

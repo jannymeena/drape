@@ -13,7 +13,7 @@ import '../widgets/settings_section.dart';
 import 'feature_request_screen.dart';
 import 'help_center_hub_screen.dart';
 import 'report_bug_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
 
 class ContactUsScreen extends ConsumerStatefulWidget {
   static const path = 'contact';
@@ -101,7 +101,9 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
         bottom: false,
         child: Column(
           children: [
-            NestedHeader(title: 'Support', onBack: () => context.pop()),
+            SubPageAppBar(
+              primary: false,
+              title: 'Support', onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
