@@ -20,17 +20,19 @@ class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key});
 
   Future<void> _remove(
-      BuildContext context, WidgetRef ref, WishlistEntry entry) async {
+    BuildContext context,
+    WidgetRef ref,
+    WishlistEntry entry,
+  ) async {
     try {
-      await ref
-          .read(shopServiceProvider)
-          .removeFromWishlist(entry.product.id);
+      await ref.read(shopServiceProvider).removeFromWishlist(entry.product.id);
       ref.invalidate(wishlistProvider);
       if (context.mounted) showWishlistToast(context, added: false);
     } on ApiException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -50,12 +52,14 @@ class WishlistScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
-                  Text('CURATED SELECTION',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.taupe,
-                            letterSpacing: 1.4,
-                            fontWeight: FontWeight.w700,
-                          )),
+                  Text(
+                    'CURATED SELECTION',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppColors.taupe,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'A collection of pieces that elevate your personal aesthetic. Each item is selected to harmonize with your existing wardrobe.',
@@ -68,38 +72,17 @@ class WishlistScreen extends ConsumerWidget {
                     for (final entry in items) ...[
                       _WishCard(
                         entry: entry,
-                        onOpen: () =>
-                            context.goNamed(InAppBrowserScreen.name),
+                        onOpen: () => context.goNamed(InAppBrowserScreen.name),
                         onBuy: entry.product.productUrl.isEmpty
                             ? null
                             : () => openProductLink(
-                                context, entry.product.productUrl),
+                                context,
+                                entry.product.productUrl,
+                              ),
                         onRemove: () => _remove(context, ref, entry),
                       ),
                       const SizedBox(height: 16),
                     ],
-                  const SizedBox(height: 16),
-                  const Divider(color: AppColors.taupeSoft),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Text(
-                      '"Style is a way to say who you are without having to speak."',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.taupe,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Center(
-                    child: Text('— RACHEL ZOE',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.taupe,
-                              letterSpacing: 1.4,
-                              fontWeight: FontWeight.w700,
-                            )),
-                  ),
                 ],
               ),
             ),
@@ -126,6 +109,7 @@ class _WishCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return Material(
       color: AppColors.ivoryWarm,
       borderRadius: BorderRadius.circular(14),
@@ -134,70 +118,126 @@ class _WishCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ProductPhoto(url: entry.product.imageUrl),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(entry.product.name,
-                        style: Theme.of(context).textTheme.titleMedium),
-                    Text(entry.product.brand,
-                        style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 10),
-                    Row(
+          // Text fits beside the photo: name and brand at the top, price and
+          // Buy at the bottom, so the card is as tall as the photo (it only
+          // grows if the system text size needs more room).
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: _ProductPhoto(url: entry.product.imageUrl),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: _ProductPhoto.size,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                            _money(entry.currentPriceCents ??
-                                entry.addedPriceCents),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(width: 8),
-                        if (entry.hasDrop)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.sageDim.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(4),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.product.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleSmall?.copyWith(
+                                      color: AppColors.ink,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                  Text(
+                                    entry.product.brand,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Text(
-                                'PRICE DROP ${_money(entry.priceDropCents)}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: AppColors.sageContent,
-                                      letterSpacing: 0.8,
-                                      fontWeight: FontWeight.w700,
-                                    )),
-                          ),
+                            const SizedBox(width: 6),
+                            Semantics(
+                              button: true,
+                              label: 'Remove from wishlist',
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: onRemove,
+                                child: const Padding(
+                                  padding: EdgeInsets.only(left: 4, bottom: 4),
+                                  child: Icon(
+                                    Icons.delete_outline,
+                                    color: AppColors.taupe,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Text(
+                              _money(
+                                entry.currentPriceCents ??
+                                    entry.addedPriceCents,
+                              ),
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            if (entry.hasDrop)
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.sageDim.withValues(
+                                        alpha: 0.6,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      'PRICE DROP ${_money(entry.priceDropCents)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.labelSmall?.copyWith(
+                                        color: AppColors.sageContent,
+                                        letterSpacing: 0.8,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              const Spacer(),
+                            if (onBuy != null) ...[
+                              const SizedBox(width: 8),
+                              BuyPill(onTap: onBuy!),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
-                    if (onBuy != null) ...[
-                      const SizedBox(height: 10),
-                      BuyPill(onTap: onBuy!),
-                    ],
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  GestureDetector(
-                    onTap: onRemove,
-                    child: const Icon(Icons.delete_outline,
-                        color: AppColors.taupe, size: 20),
                   ),
-                  const SizedBox(height: 16),
-                  const Icon(Icons.ios_share, color: AppColors.taupe, size: 18),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -214,12 +254,16 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Icon(Icons.favorite_border, color: AppColors.taupe, size: 44),
           const SizedBox(height: 12),
-          Text('Your wishlist is empty',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Your wishlist is empty',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 4),
-          Text('Tap the heart on any product to save it here.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            'Tap the heart on any product to save it here.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     );
@@ -234,7 +278,7 @@ class _ProductPhoto extends StatelessWidget {
 
   final String url;
 
-  static const _size = 88.0;
+  static const size = 88.0;
 
   @override
   Widget build(BuildContext context) {
@@ -246,8 +290,8 @@ class _ProductPhoto extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        width: _size,
-        height: _size,
+        width: size,
+        height: size,
         color: AppColors.tanFixed,
         alignment: Alignment.center,
         child: url.isEmpty
@@ -256,11 +300,11 @@ class _ProductPhoto extends StatelessWidget {
                 imageUrl: url,
                 cacheManager: shopImageCache,
                 thumbMaxAge: const Duration(days: 7),
-                width: _size,
-                height: _size,
+                width: size,
+                height: size,
                 fit: BoxFit.cover,
-                memCacheWidth:
-                    (_size * MediaQuery.devicePixelRatioOf(context)).round(),
+                memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
                 fadeInDuration: const Duration(milliseconds: 150),
                 placeholder: (_, _) => const SizedBox.shrink(),
                 errorWidget: (_, _, _) => hanger,

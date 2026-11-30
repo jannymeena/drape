@@ -6,17 +6,21 @@ import 'package:mobile/modules/shop/screens/wishlist_screen.dart';
 import 'package:mobile/modules/shop/shop_service.dart';
 import 'package:mobile/shared/widgets/thumbnail_image.dart';
 
-WishlistEntry _entry(String id, String imageUrl) => WishlistEntry.fromJson({
+WishlistEntry _entry(String id, String imageUrl, {int drop = 0}) =>
+    WishlistEntry.fromJson({
       'product': {
         'id': id,
-        'name': 'Velvet Dress $id',
+        'name': "boohoo Women's Velvet Bardot Crepe Dress in Chocolate | "
+            'Size: 12 $id',
         'brand': 'boohoo',
         'category': 'dresses',
         'price_cents': 4500,
         'image_url': imageUrl,
-        'product_url': '',
+        'product_url': 'https://example.com/buy',
       },
       'added_price_cents': 4500,
+      'price_drop_cents': drop,
+      'current_price_cents': 4500 - drop,
     });
 
 void main() {
@@ -25,7 +29,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         wishlistProvider.overrideWith(
-          (_) async => [_entry('a', url), _entry('b', '')],
+          (_) async => [_entry('a', url, drop: 500), _entry('b', '')],
         ),
       ],
       child: const MaterialApp(home: WishlistScreen()),
@@ -40,5 +44,21 @@ void main() {
     // …and the hanger only for a product with no photo.
     expect(find.byType(ThumbnailImage), findsOneWidget);
     expect(find.byIcon(Icons.checkroom_outlined), findsOneWidget);
+
+    // Long names fit beside the photo: each card is the photo (88) plus its
+    // padding (2 × 14), no taller — price drop and Buy included.
+    final cardHeights = [
+      for (final w in tester.widgetList(find.byType(InkWell)))
+        tester.renderObject<RenderBox>(find.byWidget(w)).size.height,
+    ].where((h) => h > 40); // skip the small Buy pills
+    expect(cardHeights, [88 + 28, 88 + 28]);
+    expect(find.text('PRICE DROP \$5.00'), findsOneWidget);
+    expect(find.text('BUY'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    // No share icon, no closing quote.
+    expect(find.byIcon(Icons.ios_share), findsNothing);
+    expect(find.textContaining('Style is a way'), findsNothing);
+    expect(find.textContaining('RACHEL ZOE'), findsNothing);
   });
 }
