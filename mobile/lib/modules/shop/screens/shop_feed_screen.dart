@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -86,6 +87,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
     final s = ref.watch(shopBrowseProvider);
     final b = s.browse;
     final f = s.filters;
+    final rows3 = _rowExtent(MediaQuery.sizeOf(context).width) * 3;
     return Scaffold(
       backgroundColor: AppColors.ivory,
       body: SafeArea(
@@ -95,12 +97,17 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
           onRefresh: _c.load,
           child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
-              if (n.metrics.pixels > n.metrics.maxScrollExtent - 600) {
+              // Fetch the next page while the last 3 rows are still below
+              // the screen, so it's there before the user reaches the end.
+              if (n.metrics.axis == Axis.vertical &&
+                  n.metrics.pixels > n.metrics.maxScrollExtent - rows3) {
                 _c.loadMore();
               }
               return false;
             },
             child: CustomScrollView(
+              // Build (and start loading photos for) 3 rows past the screen.
+              scrollCacheExtent: ScrollCacheExtent.pixels(rows3),
               slivers: [
                 SliverToBoxAdapter(child: _topBar(context)),
                 if (_searching)
@@ -510,18 +517,28 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
     ),
   );
 
+  // The results grid's geometry — `_grid` uses the same numbers.
+  static const _gridPadding = 20.0;
+  static const _gridGap = 14.0;
+  static const _gridRowGap = 18.0;
+  static const _gridAspect = 0.58;
+
+  /// Height of one row of the 2-up grid on a screen this wide.
+  static double _rowExtent(double width) =>
+      (width - _gridPadding * 2 - _gridGap) / 2 / _gridAspect + _gridRowGap;
+
   Widget _grid(
     List<BrowseProduct> items, {
     String? Function(BrowseProduct)? badge,
     bool hearts = true,
   }) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
+    padding: const EdgeInsets.symmetric(horizontal: _gridPadding),
     sliver: SliverGrid(
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 18,
-        childAspectRatio: 0.58,
+        crossAxisSpacing: _gridGap,
+        mainAxisSpacing: _gridRowGap,
+        childAspectRatio: _gridAspect,
       ),
       delegate: SliverChildBuilderDelegate(
         (_, i) => ShopProductCard(

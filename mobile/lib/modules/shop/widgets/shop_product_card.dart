@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../today/widgets/today_shop_section.dart';
 import '../models/browse.dart';
+import '../shop_image_cache.dart';
 
 /// A Shop card (`handoff/Shop_Tab/shop_curated_deals`): the photo with a
 /// heart, an optional badge on it (match / reason / sale / "Cached"), the
@@ -65,12 +67,27 @@ class ShopProductCard extends StatelessWidget {
                             Icons.checkroom_outlined,
                             color: AppColors.taupe,
                           )
-                        : Image.network(
-                            p.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Icon(
-                              Icons.checkroom_outlined,
-                              color: AppColors.taupe,
+                        : LayoutBuilder(
+                            // Decode at the size it's drawn, not the feed's
+                            // full-resolution photo.
+                            builder: (context, box) => CachedNetworkImage(
+                              imageUrl: p.imageUrl,
+                              cacheManager: shopImageCache,
+                              fit: BoxFit.cover,
+                              memCacheWidth:
+                                  box.maxWidth.isFinite && box.maxWidth > 0
+                                  ? (box.maxWidth *
+                                            MediaQuery.devicePixelRatioOf(
+                                              context,
+                                            ))
+                                        .round()
+                                  : null,
+                              fadeInDuration: const Duration(milliseconds: 150),
+                              placeholder: (_, _) => const SizedBox.shrink(),
+                              errorWidget: (_, _, _) => const Icon(
+                                Icons.checkroom_outlined,
+                                color: AppColors.taupe,
+                              ),
                             ),
                           ),
                   ),
