@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// A wardrobe item's picture, as the card and the item screen show it.
 ///
@@ -23,6 +24,7 @@ class WardrobePicture extends StatelessWidget {
     this.processing = false,
     this.backgroundAsset,
     this.shotPadding = EdgeInsets.zero,
+    this.thumbnail = false,
   });
 
   final String? imageUrl;
@@ -31,6 +33,33 @@ class WardrobePicture extends StatelessWidget {
   final bool processing;
   final String? backgroundAsset;
   final EdgeInsets shotPadding;
+
+  /// In a grid of many: use the small thumbnail kept on the phone (made
+  /// after the first download). A single big picture uses the full photo.
+  final bool thumbnail;
+
+  Widget _image(
+    String url, {
+    required int? memCacheWidth,
+    required BoxFit fit,
+    required PlaceholderWidgetBuilder placeholder,
+    required LoadingErrorWidgetBuilder errorWidget,
+  }) => thumbnail
+      ? ThumbnailImage(
+          imageUrl: url,
+          memCacheWidth: memCacheWidth,
+          fit: fit,
+          placeholder: placeholder,
+          errorWidget: errorWidget,
+        )
+      : CachedNetworkImage(
+          imageUrl: url,
+          memCacheWidth: memCacheWidth,
+          fadeInDuration: _fadeIn,
+          fit: fit,
+          placeholder: placeholder,
+          errorWidget: errorWidget,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -46,24 +75,29 @@ class WardrobePicture extends StatelessWidget {
             Image.asset(backgroundAsset!, fit: BoxFit.cover),
           Padding(
             padding: shotPadding,
-            child: CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.contain,
-              // The background is already the card; just the spinner.
-              placeholder: (_, _) => const WardrobePictureLoading(
-                surface: Colors.transparent,
+            child: _Sized(
+              (width) => _image(
+                url,
+                memCacheWidth: width,
+                fit: BoxFit.contain,
+                // The background is already the card; just the spinner.
+                placeholder: (_, _) =>
+                    const WardrobePictureLoading(surface: Colors.transparent),
+                errorWidget: (_, _, _) => const BrokenImageTile(),
               ),
-              errorWidget: (_, _, _) => const BrokenImageTile(),
             ),
           ),
         ],
       );
     } else {
-      picture = CachedNetworkImage(
-        imageUrl: url,
-        fit: BoxFit.cover,
-        placeholder: (_, _) => const WardrobePictureLoading(),
-        errorWidget: (_, _, _) => const BrokenImageTile(),
+      picture = _Sized(
+        (width) => _image(
+          url,
+          memCacheWidth: width,
+          fit: BoxFit.cover,
+          placeholder: (_, _) => const WardrobePictureLoading(),
+          errorWidget: (_, _, _) => const BrokenImageTile(),
+        ),
       );
     }
     if (!processing) return picture;
@@ -74,8 +108,29 @@ class WardrobePicture extends StatelessWidget {
   }
 }
 
-/// A picture still downloading: the card's surface, with a small spinner in
-/// it, so the grid shows where each photo goes before it arrives.
+const _fadeIn = Duration(milliseconds: 150);
+
+/// Decodes the picture at the size it's drawn (times the screen's pixel
+/// ratio) rather than the photo's full size, so the in-memory image cache
+/// holds a whole grid's worth and scrolling back doesn't decode again.
+class _Sized extends StatelessWidget {
+  const _Sized(this.builder);
+
+  final Widget Function(int? width) builder;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => builder(
+      box.maxWidth.isFinite && box.maxWidth > 0
+          ? (box.maxWidth * MediaQuery.devicePixelRatioOf(context)).round()
+          : null,
+    ),
+  );
+}
+
+/// A picture still loading: the card's surface, with a small spinner in
+/// it, so the grid shows where each photo goes before it arrives. (From a
+/// thumbnail on the phone it's gone before the eye notices.)
 class WardrobePictureLoading extends StatelessWidget {
   const WardrobePictureLoading({super.key, this.surface = AppColors.ivoryWarm});
 

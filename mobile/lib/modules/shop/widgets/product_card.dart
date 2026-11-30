@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 class ProductData {
   final String id;
@@ -71,7 +71,7 @@ class ProductCard extends StatelessWidget {
                               child: Icon(Icons.checkroom_outlined,
                                   color: AppColors.taupeSoft, size: 40),
                             )
-                          : CachedNetworkImage(
+                          : ThumbnailImage(
                               imageUrl: product.imageUrl!,
                               fit: BoxFit.cover,
                               errorWidget: (_, _, _) =>

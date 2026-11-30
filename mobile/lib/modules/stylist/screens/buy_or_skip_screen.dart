@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart' show Geolocator;
@@ -15,6 +14,7 @@ import '../widgets/stylist_widgets.dart';
 import 'buy_check_link_screen.dart';
 import 'buy_check_verdict_screen.dart';
 import 'stylist_history_screen.dart' show StylistHistoryScreen;
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// Buy or Skip (`handoff/Stylist_Tab/buy_or_don_t_buy_*`): check a piece
 /// against the wardrobe from a photo or a product link before buying;
@@ -385,7 +385,7 @@ class _RecentRow extends StatelessWidget {
                                   : Icons.photo_outlined,
                               color: AppColors.taupe,
                             )
-                          : CachedNetworkImage(
+                          : ThumbnailImage(
                               imageUrl: c.imageUrl!,
                               fit: BoxFit.cover,
                             ),

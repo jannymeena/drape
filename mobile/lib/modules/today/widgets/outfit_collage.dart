@@ -1,12 +1,12 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'flat_lay/flat_lay_compose.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// One garment in an outfit picture.
 ///
@@ -159,7 +159,7 @@ class _CutoutPiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = cell.cutoutUrl!;
-    final image = CachedNetworkImage(
+    final image = ThumbnailImage(
       imageUrl: url,
       fit: BoxFit.fill,
       width: side,
@@ -185,7 +185,7 @@ class _CutoutPiece extends StatelessWidget {
             AppColors.espressoDeep.withValues(alpha: alpha),
             BlendMode.srcIn,
           ),
-          child: CachedNetworkImage(
+          child: ThumbnailImage(
             imageUrl: url,
             fit: BoxFit.fill,
             width: side,
@@ -226,7 +226,7 @@ class _PlainPiece extends StatelessWidget {
       showPill: true,
       child: url == null
           ? placeholder
-          : CachedNetworkImage(
+          : ThumbnailImage(
               imageUrl: url,
               fit: BoxFit.contain,
               width: double.infinity,

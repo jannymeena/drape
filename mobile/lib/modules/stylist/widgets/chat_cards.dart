@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
@@ -7,6 +6,7 @@ import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../today/models/outfit.dart' show WeatherContext;
 import '../models/stylist.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// The stylist's avatar beside an answer.
 class StylistMark extends StatelessWidget {
@@ -156,7 +156,7 @@ Widget _photo(String? url, {BoxFit fit = BoxFit.cover}) => ColoredBox(
       ? const Center(
           child: Icon(Icons.checkroom_outlined, color: AppColors.taupe),
         )
-      : CachedNetworkImage(
+      : ThumbnailImage(
           imageUrl: url,
           fit: fit,
           errorWidget: (_, _, _) => const Center(

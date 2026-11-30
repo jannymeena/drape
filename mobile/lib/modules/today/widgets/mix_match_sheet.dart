@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +19,7 @@ import '../today_controller.dart';
 import 'dashed_outline.dart';
 import 'plan_day_sheet.dart';
 import 'weather_chip.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// All wardrobe items, for picking swap-ins. AutoDispose so it refetches each
 /// time the sheet opens (the wardrobe may have changed).
@@ -738,7 +738,7 @@ class _PieceImage extends StatelessWidget {
     );
     final url = piece.imageUrl;
     if (url == null || url.isEmpty) return placeholder;
-    return CachedNetworkImage(
+    return ThumbnailImage(
       imageUrl: url,
       fit: BoxFit.cover,
       errorWidget: (_, _, _) => const BrokenImageTile(),

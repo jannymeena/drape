@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../today/widgets/today_shop_section.dart';
 import '../models/browse.dart';
 import '../shop_image_cache.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// A Shop card (`handoff/Shop_Tab/shop_curated_deals`): the photo with a
 /// heart, an optional badge on it (match / reason / sale / "Cached"), the
@@ -70,9 +70,10 @@ class ShopProductCard extends StatelessWidget {
                         : LayoutBuilder(
                             // Decode at the size it's drawn, not the feed's
                             // full-resolution photo.
-                            builder: (context, box) => CachedNetworkImage(
+                            builder: (context, box) => ThumbnailImage(
                               imageUrl: p.imageUrl,
                               cacheManager: shopImageCache,
+                              thumbMaxAge: const Duration(days: 7),
                               fit: BoxFit.cover,
                               memCacheWidth:
                                   box.maxWidth.isFinite && box.maxWidth > 0

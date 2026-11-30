@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../models/outfit.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// Lists the pieces of an outfit the user doesn't own yet, each with its price
 /// and a Buy link. Opened from the card's "Shop the look" button.
@@ -57,7 +57,7 @@ class ShopTheLookSheet extends StatelessWidget {
                         height: 56,
                         child: p.primaryImageUrl == null
                             ? const ColoredBox(color: AppColors.ivoryWarm)
-                            : CachedNetworkImage(imageUrl: p.primaryImageUrl!, fit: BoxFit.cover),
+                            : ThumbnailImage(imageUrl: p.primaryImageUrl!, fit: BoxFit.cover),
                       ),
                     ),
                     const SizedBox(width: 12),

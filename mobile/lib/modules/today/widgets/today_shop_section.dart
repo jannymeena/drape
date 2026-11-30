@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'outfit_card.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// One product tile in Today's "Shop the look" row.
 class ShopPick {
@@ -139,7 +139,7 @@ class _PickTile extends StatelessWidget {
                         color: AppColors.ivoryWarm,
                         child: pick.imageUrl == null || pick.imageUrl!.isEmpty
                             ? placeholder
-                            : CachedNetworkImage(
+                            : ThumbnailImage(
                                 imageUrl: pick.imageUrl!,
                                 fit: BoxFit.cover,
                                 errorWidget: (_, _, _) => placeholder,

@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +17,7 @@ import '../../wardrobe/widgets/add_to_wardrobe_sheet.dart';
 import '../models/stylist.dart';
 import '../stylist_service.dart';
 import '../widgets/stylist_widgets.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// Gap Analyzer (`handoff/Stylist_Tab/gap_analyzer_*`): the wardrobe's
 /// versatility score, the pieces worth adding (each with what it unlocks and
@@ -414,7 +414,7 @@ class _GapCard extends StatelessWidget {
                             Icons.checkroom_outlined,
                             color: AppColors.taupe,
                           )
-                        : CachedNetworkImage(
+                        : ThumbnailImage(
                             imageUrl: gap.imageUrl!,
                             fit: BoxFit.cover,
                             errorWidget: (_, _, _) => const Icon(
@@ -680,7 +680,7 @@ class _NotEnough extends ConsumerWidget {
                                             Icons.checkroom_outlined,
                                             color: AppColors.taupe,
                                           )
-                                        : CachedNetworkImage(
+                                        : ThumbnailImage(
                                             imageUrl: s.imageUrl!,
                                             fit: BoxFit.cover,
                                           ),

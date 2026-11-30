@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../models/outfit.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// "What feels off" — the reasons a user can give (up to 3).
 enum ChangeReason {
@@ -399,7 +399,7 @@ class _PieceTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: url == null || url.isEmpty
                           ? placeholder
-                          : CachedNetworkImage(
+                          : ThumbnailImage(
                               imageUrl: url,
                               fit: BoxFit.cover,
                               errorWidget: (_, _, _) =>

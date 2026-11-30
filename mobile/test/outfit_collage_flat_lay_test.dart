@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/modules/today/models/outfit.dart';
 import 'package:mobile/modules/today/widgets/outfit_collage.dart';
 import 'package:mobile/shared/widgets/buy_pill.dart';
 import 'package:mobile/shared/widgets/garment_placeholder.dart';
+import 'package:mobile/shared/widgets/thumbnail_image.dart';
 
 const _coat = GarmentCell(
   cutoutUrl: 'http://img/coat.webp',
@@ -40,8 +40,9 @@ Future<void> _pump(WidgetTester tester, List<GarmentCell> cells) async {
   await tester.pump();
 }
 
+// Collage pieces use the thumbnail kept on the phone (full photo until then).
 Finder _network(String url) =>
-    find.byWidgetPredicate((w) => w is CachedNetworkImage && w.imageUrl == url);
+    find.byWidgetPredicate((w) => w is ThumbnailImage && w.imageUrl == url);
 
 void main() {
   testWidgets('pieces lie on one of the bundled surfaces', (tester) async {
@@ -84,7 +85,7 @@ void main() {
 
     expect(_network('http://img/shirt.jpg'), findsOneWidget);
     // Fitted whole, no frame (no white-edged card round it).
-    final shirt = tester.widget<CachedNetworkImage>(
+    final shirt = tester.widget<ThumbnailImage>(
       _network('http://img/shirt.jpg'),
     );
     expect(shirt.fit, BoxFit.contain);

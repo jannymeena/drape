@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +19,7 @@ import '../../wardrobe/models/wardrobe_item.dart';
 import '../../wardrobe/screens/item_detail_screen.dart';
 import '../../wardrobe/wardrobe_service.dart';
 import '../favourites_providers.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// The Favourites tab of My Outfits (Stitch `favourites_zoura`): Outfits /
 /// Items with counts, a "We are learning your taste" card, and a two-column
@@ -574,7 +574,7 @@ class _ItemTile extends StatelessWidget {
         color: AppColors.ivoryWarm,
         child: url == null
             ? placeholder
-            : CachedNetworkImage(
+            : ThumbnailImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => const BrokenImageTile(),

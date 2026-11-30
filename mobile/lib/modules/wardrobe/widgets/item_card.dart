@@ -72,6 +72,7 @@ class ItemCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: WardrobePicture(
+                        thumbnail: true,
                         imageUrl: item.imageUrl,
                         placeholder: _placeholder(),
                         mannequinShot: item.mannequinShot,

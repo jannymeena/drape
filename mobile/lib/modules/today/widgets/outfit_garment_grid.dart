@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'outfit_collage.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 
 /// An outfit's picture as its garments' own photos in a grid — for looks
 /// the flat-lay can't compose: starter-wardrobe looks (shop photos) and
@@ -97,7 +97,7 @@ class _Tile extends StatelessWidget {
     final url = cell.imageUrl;
     final photo = url == null
         ? placeholder
-        : CachedNetworkImage(
+        : ThumbnailImage(
             imageUrl: url,
             // The lead fills its tile; the small ones show the whole piece.
             fit: lead ? BoxFit.cover : BoxFit.contain,
