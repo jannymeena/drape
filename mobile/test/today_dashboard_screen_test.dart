@@ -852,7 +852,12 @@ void main() {
     await _settle(tester);
 
     expect(find.byTooltip('Notifications, 2 unread'), findsOneWidget);
-    final badge = tester.widget<Badge>(find.byType(Badge));
+    final badge = tester.widget<Badge>(
+      find.descendant(
+        of: find.byTooltip('Notifications, 2 unread'),
+        matching: find.byType(Badge),
+      ),
+    );
     expect(badge.isLabelVisible, isTrue);
   });
 

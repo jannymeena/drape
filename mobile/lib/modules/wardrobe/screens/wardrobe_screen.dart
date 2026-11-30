@@ -23,7 +23,7 @@ import '../widgets/wardrobe_empty_state.dart';
 import 'item_detail_screen.dart';
 import 'scanner_screen.dart';
 import 'weekly_recap_screen.dart';
-import '../../../shared/widgets/zoura_header.dart';
+import '../../../shared/widgets/tab_top_bar.dart';
 
 class WardrobeScreen extends ConsumerStatefulWidget {
   static const path = '/wardrobe';
@@ -56,10 +56,6 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         bottom: false,
         child: Column(
           children: [
-            _TopBar(
-              onAdd: _openAddSheet,
-              onInsights: () => context.goNamed(WeeklyRecapScreen.name),
-            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () {
@@ -69,13 +65,23 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                      child: Text(
-                        'Wardrobe',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
+                    TabTopBar(
+                      title: 'Wardrobe',
+                      actions: [
+                        TabTopBarAction(
+                          icon: Icons.insights_outlined,
+                          tooltip: 'Insights',
+                          onPressed: () =>
+                              context.goNamed(WeeklyRecapScreen.name),
+                        ),
+                        TabTopBarAction(
+                          icon: Icons.add,
+                          tooltip: 'Add pieces',
+                          onPressed: _openAddSheet,
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 8),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: _SearchField(onChanged: controller.setSearch),
@@ -337,28 +343,6 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   void _openAddSheet() {
     ref.read(analyticsProvider).capture(AnalyticsEvents.wardrobeFabTapped);
     showAddToWardrobeSheet(context, ref);
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  final VoidCallback onAdd;
-  final VoidCallback onInsights;
-  const _TopBar({required this.onAdd, required this.onInsights});
-
-  @override
-  Widget build(BuildContext context) {
-    return ZouraTopBar(
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.insights_outlined, color: AppColors.espresso),
-          onPressed: onInsights,
-        ),
-        IconButton(
-          icon: const Icon(Icons.add, color: AppColors.espresso),
-          onPressed: onAdd,
-        ),
-      ],
-    );
   }
 }
 

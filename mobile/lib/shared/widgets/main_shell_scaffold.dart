@@ -35,3 +35,75 @@ class MainShellScaffold extends StatelessWidget {
     );
   }
 }
+
+/// The tabs' bodies: every visited tab stays alive (scroll position, state)
+/// but only the current one is on screen, and it fades in quickly on
+/// switch instead of cutting — the hard cut is what made switching feel
+/// abrupt. Hidden tabs are offstage with their tickers paused.
+class FadeBranchContainer extends StatefulWidget {
+  const FadeBranchContainer({
+    super.key,
+    required this.currentIndex,
+    required this.children,
+  });
+
+  final int currentIndex;
+  final List<Widget> children;
+
+  @override
+  State<FadeBranchContainer> createState() => _FadeBranchContainerState();
+}
+
+class _FadeBranchContainerState extends State<FadeBranchContainer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+  late final Animation<double> _opacity = CurvedAnimation(
+    parent: _fade,
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void didUpdateWidget(FadeBranchContainer old) {
+    super.didUpdateWidget(old);
+    if (old.currentIndex != widget.currentIndex) _fade.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.ivory,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < widget.children.length; i++)
+            _branch(i, widget.children[i]),
+        ],
+      ),
+    );
+  }
+
+  Widget _branch(int i, Widget child) {
+    final active = i == widget.currentIndex;
+    return Offstage(
+      offstage: !active,
+      child: TickerMode(
+        enabled: active,
+        // Same widget shape either way, so a tab's state survives switching.
+        child: FadeTransition(
+          opacity: active ? _opacity : kAlwaysCompleteAnimation,
+          child: child,
+        ),
+      ),
+    );
+  }
+}

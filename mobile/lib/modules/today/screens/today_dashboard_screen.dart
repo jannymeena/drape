@@ -8,6 +8,7 @@ import '../../../shared/providers/push_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/widgets/tab_top_bar.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/drape_toast.dart';
@@ -318,10 +319,24 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   }
 
   Widget _appBar() {
-    return _TodayAppBar(
-      unreadNotifications: ref.watch(unreadNotificationsProvider),
-      onNotifications: () => context.pushNamed(NotificationsScreen.name),
-      onFavourites: () => context.pushNamed(MyOutfitsScreen.name),
+    final unread = ref.watch(unreadNotificationsProvider);
+    return TabTopBar.sliver(
+      title: 'Today',
+      pinned: true,
+      actions: [
+        TabTopBarAction(
+          icon: Icons.notifications_none,
+          tooltip:
+              unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
+          dot: unread > 0,
+          onPressed: () => context.pushNamed(NotificationsScreen.name),
+        ),
+        TabTopBarAction(
+          icon: Icons.favorite_border,
+          tooltip: 'Favourites',
+          onPressed: () => context.pushNamed(MyOutfitsScreen.name),
+        ),
+      ],
     );
   }
 
@@ -632,67 +647,6 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
 
 /// Pinned "Today" bar: serif title, notifications bell, favourites heart.
 /// (Profile lives in the bottom nav.)
-class _TodayAppBar extends StatelessWidget {
-  final VoidCallback onNotifications;
-  final VoidCallback onFavourites;
-
-  /// Unread count; > 0 puts a red dot on the bell.
-  final int unreadNotifications;
-  const _TodayAppBar({
-    required this.onNotifications,
-    required this.onFavourites,
-    this.unreadNotifications = 0,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverAppBar(
-      pinned: true,
-      automaticallyImplyLeading: false,
-      backgroundColor: AppColors.ivory,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 2,
-      shadowColor: const Color(0x14512F1B),
-      toolbarHeight: 60,
-      centerTitle: false,
-      titleSpacing: 24,
-      title: Text(
-        'Today',
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-          color: AppColors.espressoDark,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      actions: [
-        IconButton(
-          tooltip: unreadNotifications > 0
-              ? 'Notifications, $unreadNotifications unread'
-              : 'Notifications',
-          icon: Badge(
-            isLabelVisible: unreadNotifications > 0,
-            smallSize: 8,
-            backgroundColor: const Color(0xFFC24040),
-            child: const Icon(
-              Icons.notifications_none,
-              color: AppColors.espressoDark,
-            ),
-          ),
-          onPressed: onNotifications,
-        ),
-        IconButton(
-          tooltip: 'Favourites',
-          icon: const Icon(
-            Icons.favorite_border,
-            color: AppColors.espressoDark,
-          ),
-          onPressed: onFavourites,
-        ),
-        const SizedBox(width: 8),
-      ],
-    );
-  }
-}
-
 /// First-paint skeleton shown only briefly while the (fast) read-only frame
 /// loads and no cached dashboard is available — never a full-screen spinner.
 class _FrameLoading extends StatelessWidget {

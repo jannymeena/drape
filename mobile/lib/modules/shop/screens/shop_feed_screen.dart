@@ -8,9 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
-import '../../profile/profile_hub_service.dart';
-import '../../profile/screens/profile_hub_screen.dart'
-    show ProfileAvatar, ProfileHubScreen;
+import '../../../shared/widgets/tab_top_bar.dart';
 import '../models/browse.dart';
 import '../shop_browse_controller.dart';
 import '../widgets/shop_filters_sheet.dart';
@@ -266,49 +264,27 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
 
   // ─── Pieces ─────────────────────────────────────────────────────────────
 
-  Widget _topBar(BuildContext context) {
-    final hub = ref.watch(profileHubProvider).valueOrNull;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 12, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Shop',
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-          ),
-          IconButton(
-            tooltip: _searching ? 'Close search' : 'Search the shop',
-            onPressed: () => setState(() {
-              _searching = !_searching;
-              if (!_searching && _search.text.isNotEmpty) {
-                _search.clear();
-                _onSearch('');
-              }
-            }),
-            icon: Icon(
-              _searching ? Icons.close : Icons.search,
-              color: AppColors.inkSoft,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Saved items',
-            onPressed: () => context.pushNamed(WishlistScreen.name),
-            icon: const Icon(Icons.favorite_border, color: AppColors.inkSoft),
-          ),
-          GestureDetector(
-            onTap: () => context.goNamed(ProfileHubScreen.name),
-            child: ProfileAvatar(
-              url: hub?.account.avatarUrl,
-              name: hub?.account.displayName ?? '',
-              size: 34,
-            ),
-          ),
-        ],
+  Widget _topBar(BuildContext context) => TabTopBar(
+    title: 'Shop',
+    actions: [
+      TabTopBarAction(
+        icon: _searching ? Icons.close : Icons.search,
+        tooltip: _searching ? 'Close search' : 'Search the shop',
+        onPressed: () => setState(() {
+          _searching = !_searching;
+          if (!_searching && _search.text.isNotEmpty) {
+            _search.clear();
+            _onSearch('');
+          }
+        }),
       ),
-    );
-  }
+      TabTopBarAction(
+        icon: Icons.favorite_border,
+        tooltip: 'Saved items',
+        onPressed: () => context.pushNamed(WishlistScreen.name),
+      ),
+    ],
+  );
 
   Widget _searchField(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

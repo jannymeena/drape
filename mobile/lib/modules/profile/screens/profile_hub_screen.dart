@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/tab_top_bar.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../auth/auth_controller.dart';
@@ -527,17 +528,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         ].every((s) => s.isEmpty) &&
         !showTheme;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-      children: [
-        _TitleBar(
-          searching: _searching,
-          onSearch: () => setState(() {
-            _searching = !_searching;
-            if (!_searching) _search.clear();
-          }),
-          onNotifications: () => context.pushNamed(NotificationsScreen.name),
-        ),
+    final rest = <Widget>[
         if (_searching) ...[
           _SearchField(controller: _search, onChanged: (_) => setState(() {})),
           const SizedBox(height: 12),
@@ -622,6 +613,35 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
             ).copyWith(color: AppColors.inkSoft.withValues(alpha: 0.7)),
           ),
         ],
+    ];
+    // The bar spans the full width like on every tab; the rest is inset.
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 32),
+      children: [
+        TabTopBar(
+          title: 'Profile',
+          showAvatar: false,
+          actions: [
+            TabTopBarAction(
+              icon: Icons.notifications_none,
+              tooltip: 'Notifications',
+              onPressed: () => context.pushNamed(NotificationsScreen.name),
+            ),
+            TabTopBarAction(
+              icon: _searching ? Icons.close : Icons.search,
+              tooltip: _searching ? 'Close search' : 'Search settings',
+              onPressed: () => setState(() {
+                _searching = !_searching;
+                if (!_searching) _search.clear();
+              }),
+            ),
+          ],
+        ),
+        for (final w in rest)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: w,
+          ),
       ],
     );
   }
@@ -641,51 +661,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
 }
 
 // ─── Pieces ─────────────────────────────────────────────────────────────────
-
-class _TitleBar extends StatelessWidget {
-  const _TitleBar({
-    required this.searching,
-    required this.onSearch,
-    required this.onNotifications,
-  });
-
-  final bool searching;
-  final VoidCallback onSearch;
-  final VoidCallback onNotifications;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Profile',
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: onNotifications,
-            icon: const Icon(
-              Icons.notifications_none,
-              color: AppColors.inkSoft,
-            ),
-          ),
-          IconButton(
-            tooltip: searching ? 'Close search' : 'Search settings',
-            onPressed: onSearch,
-            icon: Icon(
-              searching ? Icons.close : Icons.search,
-              color: AppColors.inkSoft,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _SearchField extends StatelessWidget {
   const _SearchField({required this.controller, required this.onChanged});

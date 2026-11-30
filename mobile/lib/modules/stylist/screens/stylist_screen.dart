@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/tab_top_bar.dart';
 import '../../shop/screens/ai_advisor_initial_screen.dart';
 
 /// The Stylist tab. Placeholder until its design lands: points at the AI
@@ -22,22 +23,7 @@ class StylistScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 60,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Stylist',
-                    style: text.headlineMedium?.copyWith(
-                      color: AppColors.espressoDark,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const TabTopBar(title: 'Stylist'),
             Expanded(
               child: Center(
                 child: Padding(

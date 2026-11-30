@@ -372,9 +372,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // ─── Main app shell (Today / Wardrobe / Stylist / Shop / Profile) ──
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             MainShellScaffold(navigationShell: navigationShell),
+        // Tabs keep their state (like indexedStack) but fade in on switch.
+        navigatorContainerBuilder: (context, navigationShell, children) =>
+            FadeBranchContainer(
+              currentIndex: navigationShell.currentIndex,
+              children: children,
+            ),
         branches: [
           StatefulShellBranch(
             navigatorKey: _todayNavKey,

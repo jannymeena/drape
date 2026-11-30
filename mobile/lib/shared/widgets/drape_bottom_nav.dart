@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 
@@ -74,6 +75,8 @@ class _Item extends StatelessWidget {
     required this.onTap,
   });
 
+  static const _duration = Duration(milliseconds: 220);
+
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppColors.espressoDark : AppColors.inkSoft;
@@ -81,32 +84,56 @@ class _Item extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 36,
+        label: label,
+        excludeSemantics: true,
+        // No ripple: the pill sliding open is the feedback (a splash on
+        // top of it read as flicker), plus a light haptic tick.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (!selected) HapticFeedback.selectionClick();
+            onTap();
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+              SizedBox(
                 width: 52,
                 height: 30,
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.sand : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // The pill grows out from the icon's centre.
+                    AnimatedContainer(
+                      duration: _duration,
+                      curve: Curves.easeOutCubic,
+                      width: selected ? 52 : 20,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.sand
+                            : AppColors.sand.withValues(alpha: 0),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(end: color),
+                      duration: _duration,
+                      builder: (_, c, _) => Icon(icon, color: c, size: 22),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: color, size: 22),
               ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                maxLines: 1,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              AnimatedDefaultTextStyle(
+                duration: _duration,
+                style: Theme.of(context).textTheme.labelSmall!.copyWith(
                   color: color,
                   fontSize: 11,
                   letterSpacing: 0,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
+                child: Text(label, maxLines: 1),
               ),
             ],
           ),
