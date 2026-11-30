@@ -260,18 +260,22 @@ def weekly_report(db: Session, *, user: User) -> WeeklyReport:
             .limit(WEEKLY_TOP_ITEMS_LIMIT)
         ).all()
     )
-    name_by_id: dict = {}
+    by_id: dict = {}
     if top_rows:
         ids = [r[0] for r in top_rows]
         rows = db.scalars(
             select(WardrobeItem).where(WardrobeItem.id.in_(ids))
         ).all()
-        name_by_id = {i.id: i.name for i in rows}
+        by_id = {i.id: i for i in rows}
     top_items = [
         WeeklyReportTopItem(
             item_id=item_id,
-            name=name_by_id.get(item_id, "(deleted)"),
+            name=by_id[item_id].name if item_id in by_id else "(deleted)",
             worn_count=int(c),
+            image_url=(by_id[item_id].cutout_url or by_id[item_id].primary_image_url)
+            if item_id in by_id
+            else None,
+            category=by_id[item_id].category if item_id in by_id else None,
         )
         for item_id, c in top_rows
     ]

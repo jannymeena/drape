@@ -2024,6 +2024,91 @@ def get_history(
 
 
 # ---------------------------------------------------------------------------
+# Favourites and logging a past day
+# ---------------------------------------------------------------------------
+
+FAVOURITES_LIMIT = 100
+# How far back History's "Add what you wore" may go.
+LOG_PAST_MAX_DAYS = 365
+
+
+def favourite_outfits(db: Session, *, user: User) -> list[Outfit]:
+    """Every outfit the user hearted — any day, from Today, the Stylist or
+    History — most recently hearted first."""
+    return list(
+        db.scalars(
+            select(Outfit)
+            .where(Outfit.user_id == user.id, Outfit.is_favorite.is_(True))
+            .order_by(Outfit.favorited_at.desc().nulls_last(), Outfit.created_at.desc())
+            .limit(FAVOURITES_LIMIT)
+        )
+    )
+
+
+def log_past_outfit(
+    db: Session, *, user: User, day: date, item_ids: Sequence[UUID]
+) -> Outfit:
+    """History's "Add what you wore": an outfit of the user's own pieces,
+    logged as worn on a past day (noon, their time). Its pieces get a wear
+    on that day; the streak is left as it is (it counts days as they
+    happen)."""
+    today = user_today(user, now_utc=_now())
+    if day >= today:
+        raise OutfitError("invalid_day", "Pick a day before today.")
+    if day < today - timedelta(days=LOG_PAST_MAX_DAYS):
+        raise OutfitError("invalid_day", "That day is too far back.")
+    ids = list(dict.fromkeys(item_ids))
+    rows = {
+        r.id: r
+        for r in db.scalars(
+            select(WardrobeItem).where(
+                WardrobeItem.user_id == user.id, WardrobeItem.id.in_(ids)
+            )
+        )
+    }
+    if len(rows) != len(ids):
+        raise OutfitError("invalid_items", "Only your own pieces can be logged.")
+    items = [_to_outfit_item(rows[i]) for i in ids]
+    roles = [r for r in (_role(i) for i in items) if r not in (None, "accessory")]
+    if len(roles) != len(set(roles)):
+        raise OutfitError("invalid_items", "A look can't have two pieces for one slot.")
+    if len(items) < _MIN_ITEMS_PER_OUTFIT:
+        raise OutfitError(
+            "invalid_items", f"A look needs at least {_MIN_ITEMS_PER_OUTFIT} pieces."
+        )
+
+    from app.core.localtime import user_tz
+
+    worn_at = datetime.combine(day, datetime.min.time().replace(hour=12), tzinfo=user_tz(user))
+    worn_at = worn_at.astimezone(timezone.utc)
+    outfit = Outfit(
+        user_id=user.id,
+        occasion="other",
+        items=outfit_items_to_payload(items),
+        compatibility_score=_compatibility_score(items),
+        generation_method="logged_past",
+        is_logged=True,
+        logged_at=worn_at,
+        worn_count=1,
+    )
+    db.add(outfit)
+    db.flush()
+    db.add(OutfitHistory(user_id=user.id, outfit_id=outfit.id, logged_at=worn_at, shared=False))
+    from app.services import wardrobe_service
+
+    wardrobe_service.record_outfit_wear(
+        db,
+        user=user,
+        item_ids=[i.item_id for i in items if not i.is_starter_wardrobe],
+        worn_date=day,
+    )
+    db.commit()
+    db.refresh(outfit)
+    _log.info("outfit.logged_past", user_id=str(user.id), outfit_id=str(outfit.id), day=str(day))
+    return outfit
+
+
+# ---------------------------------------------------------------------------
 # Banners (today dashboard)
 # ---------------------------------------------------------------------------
 

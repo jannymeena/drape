@@ -61,6 +61,10 @@ class WeeklyReportTopItem(BaseModel):
     item_id: UUID
     name: str
     worn_count: int
+    # The piece's photo (its cut-out when there is one); null when deleted
+    # or never photographed — the app shows a placeholder.
+    image_url: str | None = None
+    category: str | None = None
 
 
 class WeeklyReport(BaseModel):

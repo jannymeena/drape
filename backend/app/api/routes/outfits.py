@@ -17,7 +17,9 @@ from app.api.routes.today import _to_outfit_response
 from app.db.models import User
 from app.db.session import get_db
 from app.schemas.outfit import (
+    FavouriteOutfitsResponse,
     HistoryFilter,
+    LogPastOutfitRequest,
     LogOutfitResponse,
     MixAndMatchRequest,
     MixAndMatchResponse,
@@ -88,6 +90,33 @@ def _translate_usage(
             "plans": PLAN_SUMMARY,
         },
     )
+
+
+@router.get("/favorites", response_model=FavouriteOutfitsResponse)
+def favorites(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> FavouriteOutfitsResponse:
+    """Every hearted outfit, the most recently hearted first."""
+    return FavouriteOutfitsResponse(
+        outfits=[_to_outfit_response(o) for o in outfit_service.favourite_outfits(db, user=user)]
+    )
+
+
+@router.post("/log-past", response_model=OutfitResponse, status_code=status.HTTP_201_CREATED)
+def log_past(
+    payload: LogPastOutfitRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> OutfitResponse:
+    """History's "Add what you wore": log the pieces worn on a past day."""
+    try:
+        outfit = outfit_service.log_past_outfit(
+            db, user=user, day=payload.date, item_ids=payload.item_ids
+        )
+    except OutfitError as e:
+        raise _translate(e)
+    return _to_outfit_response(outfit)
 
 
 @router.get("/history", response_model=OutfitHistoryResponse)

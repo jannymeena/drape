@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
+from datetime import date as date_type
 from uuid import UUID
 
 from pydantic import (
@@ -37,7 +38,7 @@ def _known_occasion(value: str) -> str:
 
 
 Occasion = Annotated[str, AfterValidator(_known_occasion)]
-GenerationMethod = Literal["anthropic_v1", "manual_mix", "stylist_chat"]
+GenerationMethod = Literal["anthropic_v1", "manual_mix", "stylist_chat", "logged_past"]
 ToastVariant = Literal["milestone", "streak", "default"]
 
 
@@ -330,6 +331,19 @@ class HistoryEntry(BaseModel):
     worn_count: int
     image_url: str | None
     items: list[OutfitItem]
+
+
+class FavouriteOutfitsResponse(BaseModel):
+    """Every hearted outfit, the most recently hearted first."""
+
+    outfits: list[OutfitResponse]
+
+
+class LogPastOutfitRequest(BaseModel):
+    """History's "Add what you wore": the pieces worn on a past day."""
+
+    date: date_type
+    item_ids: list[UUID] = Field(min_length=2, max_length=6)
 
 
 class OutfitHistoryResponse(BaseModel):
