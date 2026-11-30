@@ -26,6 +26,7 @@ from app.api.routes import (
     billing,
     day_plans,
     devices,
+    notifications,
     shop,
     stylist,
 )
@@ -136,6 +137,7 @@ app.include_router(usage.router, prefix=settings.api_v1_prefix)
 app.include_router(analytics.router, prefix=settings.api_v1_prefix)
 app.include_router(billing.router, prefix=settings.api_v1_prefix)
 app.include_router(devices.router, prefix=settings.api_v1_prefix)
+app.include_router(notifications.router, prefix=settings.api_v1_prefix)
 app.include_router(shop.router, prefix=settings.api_v1_prefix)
 app.include_router(stylist.router, prefix=settings.api_v1_prefix)
 app.include_router(settings_routes.router, prefix=settings.api_v1_prefix)

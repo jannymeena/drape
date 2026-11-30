@@ -46,6 +46,7 @@ from app.api.routes.day_plans import to_day_response
 from app.services import (
     banner_service,
     day_plan_service,
+    notification_service,
     outfit_service,
     push_service,
     today_shop_service,
@@ -92,6 +93,12 @@ def _translate_usage(
             title="You've hit this week's free limit",
             body=str(err),
             data={"route": "paywall"},
+        )
+        notification_service.limit_reached(
+            db,
+            user_id=user.id,
+            resource=str(err.resource or "outfits"),
+            message=str(err),
         )
     return HTTPException(
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,

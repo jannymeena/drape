@@ -110,7 +110,9 @@ def on_wardrobe_change(db: Session, *, user: User) -> None:
     inviter = db.get(User, user.referred_by_id)
     if inviter is None:
         return
-    earned = _activated(db, inviter.id) // REWARD_EVERY
+    activated = _activated(db, inviter.id)
+    earned = activated // REWARD_EVERY
+    rewarded = inviter.referral_rewards_granted < earned
     while inviter.referral_rewards_granted < earned:
         start = max(_now(), inviter.pro_granted_until or _now())
         inviter.pro_granted_until = start + timedelta(days=REWARD_DAYS)
@@ -120,6 +122,18 @@ def on_wardrobe_change(db: Session, *, user: User) -> None:
             user_id=str(inviter.id),
             until=inviter.pro_granted_until.isoformat(),
         )
+    # The inviter's feed: who joined, and how close the next free month is.
+    from app.services import notification_service
+
+    notification_service.referral_joined(
+        db,
+        inviter_id=inviter.id,
+        friend_id=user.id,
+        friend_name=_short_name(user.display_name),
+        activated=activated,
+        reward_every=REWARD_EVERY,
+        rewarded=rewarded,
+    )
     _log.info("referral.activated", user_id=str(user.id), inviter_id=str(inviter.id))
 
 

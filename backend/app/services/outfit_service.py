@@ -1725,6 +1725,15 @@ def log_outfit(
             ],
             worn_date=today,
         )
+        # A streak milestone lands in the Notifications feed.
+        from app.services import notification_service
+
+        notification_service.streak_milestone(
+            db,
+            user_id=user.id,
+            days=streak.current_streak,
+            started=streak.streak_started_at,
+        )
     db.commit()
     db.refresh(outfit)
     db.refresh(streak)

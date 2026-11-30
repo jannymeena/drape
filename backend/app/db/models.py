@@ -391,6 +391,35 @@ class Device(Base, TimestampMixin):
     token: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
 
 
+class Notification(Base, TimestampMixin):
+    """One entry in the user's in-app Notifications feed (newest first, kept
+    30 days). Written by the events that deserve one — a referred friend
+    activating, a logging-streak milestone, the weekly free limit — and read
+    by the app; nothing here is pushed to the phone. `dedupe_key` stops the
+    same event landing twice (e.g. one limit entry per resource per week)."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("user_id", "dedupe_key"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)  # referral|streak|limit_reached
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    body: Mapped[str] = mapped_column(String(300), nullable=False)
+    data: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    dedupe_key: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    read_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
 class Subscription(Base, TimestampMixin):
     """One row per user. `users.subscription_tier` stays the fast entitlement
     switch every gate reads; this row is the billing record behind it.

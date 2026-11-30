@@ -28,7 +28,7 @@ from app.schemas.outfit import (
     payload_to_outfit_items,
 )
 from app.core.providers import providers
-from app.services import outfit_service, push_service, usage_service
+from app.services import notification_service, outfit_service, push_service, usage_service
 from app.services.outfit_service import OutfitError
 from app.services.providers.ai.base import AIProvider
 from app.services.providers.weather.base import WeatherProvider
@@ -67,6 +67,12 @@ def _translate_usage(
             title="You've hit this week's free limit",
             body=str(err),
             data={"route": "paywall"},
+        )
+        notification_service.limit_reached(
+            db,
+            user_id=user.id,
+            resource=str(err.resource or "outfits"),
+            message=str(err),
         )
     return HTTPException(
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
