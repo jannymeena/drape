@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
+import '../../../shared/widgets/sub_page_app_bar.dart';
+import '../../../shared/widgets/thumbnail_image.dart';
 import '../models/shop.dart';
+import '../shop_image_cache.dart';
 import '../shop_service.dart';
 import '../widgets/wishlist_toast.dart';
 import 'in_app_browser_screen.dart';
@@ -35,31 +38,9 @@ class WishlistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items =
         ref.watch(wishlistProvider).valueOrNull ?? const <WishlistEntry>[];
-    final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: AppColors.ivory,
-      // Flutter's AppBar, styled as the app's pushed-screen header: espresso
-      // back arrow, bold left-aligned title, flat on the page.
-      appBar: AppBar(
-        backgroundColor: AppColors.ivory,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 0,
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back, color: AppColors.espresso),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Wishlist',
-          style: text.titleLarge?.copyWith(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      appBar: const SubPageAppBar(title: 'Wishlist'),
       body: SafeArea(
         top: false,
         bottom: false,
@@ -156,17 +137,7 @@ class _WishCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(
-                  color: AppColors.tanFixed,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(Icons.checkroom_outlined,
-                    color: AppColors.espresso, size: 32),
-              ),
+              _ProductPhoto(url: entry.product.imageUrl),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -250,6 +221,50 @@ class _EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall),
         ],
+      ),
+    );
+  }
+}
+
+/// The product's photo, from the same week-long cache (and kept thumbnail)
+/// as the Shop feed — a saved piece is usually already on the phone. The
+/// hanger shows only when the feed has no photo or it fails to load.
+class _ProductPhoto extends StatelessWidget {
+  const _ProductPhoto({required this.url});
+
+  final String url;
+
+  static const _size = 88.0;
+
+  @override
+  Widget build(BuildContext context) {
+    const hanger = Icon(
+      Icons.checkroom_outlined,
+      color: AppColors.espresso,
+      size: 32,
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: _size,
+        height: _size,
+        color: AppColors.tanFixed,
+        alignment: Alignment.center,
+        child: url.isEmpty
+            ? hanger
+            : ThumbnailImage(
+                imageUrl: url,
+                cacheManager: shopImageCache,
+                thumbMaxAge: const Duration(days: 7),
+                width: _size,
+                height: _size,
+                fit: BoxFit.cover,
+                memCacheWidth:
+                    (_size * MediaQuery.devicePixelRatioOf(context)).round(),
+                fadeInDuration: const Duration(milliseconds: 150),
+                placeholder: (_, _) => const SizedBox.shrink(),
+                errorWidget: (_, _, _) => hanger,
+              ),
       ),
     );
   }
