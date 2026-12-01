@@ -160,7 +160,10 @@ async def test_prompt_carries_the_occasions_rule(db, make_user):
     _wardrobe(db, user)
     ai = _Scripted(["Tee", "Shorts", "Sandals"])
     await _generate(db, user, ai, "casual")
-    assert "Occasion: Casual.\nA complete outfit for it is usually: top + bottom + shoes" in ai.prompts[0]
+    # Styling's rule: shoes optional, but ahead of the other extras.
+    assert "Occasion: Casual.\nA complete outfit for it is usually: top + bottom; or dress.\n" in ai.prompts[0]
+    assert "Shoes: finish the look with a pair from the wardrobe that suits it" in ai.prompts[0]
+    assert "Optional, only if it improves the look: outerwear, accessory." in ai.prompts[0]
 
 
 async def test_the_stylist_decides_what_complete_is(db, make_user):

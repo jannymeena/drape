@@ -5,9 +5,11 @@ Architecture:
   * Two modes, never mixed (`wardrobe_mode`): while the user's starter
     wardrobe is active, outfits come only from its pieces (the whole catalog
     for their genders, to shop) and Today styles one look; otherwise only
-    from the user's own pieces, up to `DAILY_OUTFIT_TARGET` looks. A starter
-    wardrobe without shoes (menswear) styles complete outfits without them
-    (`_shoeless`, `_NO_SHOES_NOTE`).
+    from the user's own pieces, up to `DAILY_OUTFIT_TARGET` looks.
+  * Shoes are optional in both modes (`_styling_rule`): the stylist finishes
+    a look with a suitable pair when there is one (before a layer or
+    accessories) and leaves shoes out when there are none, or none that
+    suit — shoes are never why a look can't be made.
   * Every piece is classified with the occasions it suits
     (item_occasion_service); the stylist is offered only the pieces that
     suit the occasion.
@@ -178,7 +180,7 @@ def _now() -> datetime:
 
 def wardrobe_mode(db: Session, *, user: User) -> str:
     """`starter` while the user's starter wardrobe is active (until their own
-    pieces meet `REAL_WARDROBE_TARGETS`, or they turn it off), else
+    pieces meet their `real_wardrobe_targets`, or they turn it off), else
     `wardrobe`."""
     assignment = starter_wardrobe_service.get_assignment(db, user_id=user.id)
     return MODE_STARTER if assignment is not None and assignment.is_active else MODE_WARDROBE
@@ -256,8 +258,10 @@ def _complete_looks(
 ) -> Iterator[list[WardrobeItem]]:
     """Every distinct complete look the items can make for the rule, one per
     base combination (top x bottom, or dress), in the rule's shape order;
-    non-base roles (shoes) take their first piece. Pieces of the occasion's
-    formality come first, so the earliest looks are the most fitting."""
+    non-base roles take their first piece. Optional shoes join when a pair
+    of the occasion's formality is there (never just any pair). Pieces of
+    the occasion's formality come first, so the earliest looks are the most
+    fitting."""
     ordered = sorted(items, key=lambda i: not _fits_formality(i, rule))
     by_role: dict[str, list[WardrobeItem]] = {}
     for it in ordered:
@@ -270,6 +274,8 @@ def _complete_looks(
             continue
         base_roles = [r for r in shape if r in _BASE_ROLES]
         rest = [by_role[r][0] for r in shape if r not in _BASE_ROLES]
+        if "shoes" not in shape and "shoes" in rule.optional:
+            rest += [s for s in by_role.get("shoes", [])[:1] if _fits_formality(s, rule)]
         for combo in itertools.product(*(by_role[r] for r in base_roles)):
             key = _base_of(combo)
             if key in seen:
@@ -334,9 +340,9 @@ _LOOKS_RESPONSE_FORMAT = (
     + "".join(f"      {line}\n" for line in _OUTFIT_FIELDS.rstrip("\n").split("\n"))
     + "    }\n"
     "  ],\n"
-    '  "missing": ["shoes", ...]   // only when "outfits" is empty: the pieces '
-    "(from top, bottom, dress, outerwear, shoes, accessory) the wardrobe would "
-    "need for one complete outfit for the occasion\n"
+    '  "missing": ["bottom", ...]   // only when "outfits" is empty: the pieces '
+    "(from top, bottom, dress, outerwear, accessory — never shoes) the wardrobe "
+    "would need for one complete outfit for the occasion\n"
     "}\n"
 )
 
@@ -818,25 +824,25 @@ def _prompt_items(pool: list[WardrobeItem]) -> list[WardrobeItem]:
     return ranked[:_MAX_PROMPT_ITEMS]
 
 
-_NO_SHOES_NOTE = (
-    "These pieces are from a shop's starter collection, which has no shoes: "
-    "style complete outfits without shoes, and never list shoes as missing."
-)
-
-
-def _shoeless(rule: occasion_rules.Rule) -> occasion_rules.Rule:
-    """[rule] with shoes left out of what makes an outfit complete — for a
-    starter wardrobe whose catalog has none (boohooMAN's feed carries no
-    shoes), so the stylist, the heuristic look and the 'missing' list don't
-    hold an outfit back for want of them."""
+def _styling_rule(occasion: str, shopping_style: Optional[str]) -> occasion_rules.Rule:
+    """The occasion's rule as styling applies it, in both modes: shoes are
+    optional — a look is complete without them — but come first among the
+    extras, before a layer or accessories. The stylist finishes a look with
+    a suitable pair when there is one and leaves shoes out when there are
+    none, or none that suit (slippers for a dinner); the rule's prompt block
+    says so. Shoes are never why a look can't be made, nor listed missing."""
+    rule = occasion_rules.rule_for(occasion, shopping_style)
     shapes = [[r for r in shape if r != "shoes"] for shape in rule.complete_when]
-    return rule.model_copy(update={"complete_when": [s for s in shapes if s] or [["top", "bottom"]]})
-
-
-def _starter_without_shoes(mode: str, items: Sequence[WardrobeItem]) -> bool:
-    return mode == MODE_STARTER and "shoes" not in occasion_rules.roles_of(
-        i.category for i in items
+    return rule.model_copy(
+        update={
+            "complete_when": [s for s in shapes if s] or [["top", "bottom"]],
+            "optional": ["shoes", *(r for r in rule.optional if r != "shoes")],
+        }
     )
+
+
+def _without_shoes(missing: list[str]) -> list[str]:
+    return [r for r in missing if r != "shoes"]
 
 
 _REPEAT_NOTE = (
@@ -1058,18 +1064,14 @@ def today_outfits_state(db: Session, *, user: User) -> TodayOutfits:
     if styling is None:
         # Nothing to style yet; with enough pieces the client asks the user
         # to plan the day.
-        casual = occasion_rules.rule_for("casual", user.shopping_style)
-        if _starter_without_shoes(mode, items):
-            casual = _shoeless(casual)
+        casual = _styling_rule("casual", user.shopping_style)
         missing = _missing_for(casual, items) if too_few else []
         return TodayOutfits(None, mode, [], False, not too_few, missing)
 
     outfits = _shown(_plan_outfits(db, user=user, styling=styling, mode=mode), mode)
     if outfits:
         return TodayOutfits(styling, mode, outfits, False, True, [])
-    rule = occasion_rules.rule_for(styling.occasion, user.shopping_style)
-    if _starter_without_shoes(mode, items):
-        rule = _shoeless(rule)
+    rule = _styling_rule(styling.occasion, user.shopping_style)
     if too_few:
         return TodayOutfits(styling, mode, [], False, False, _missing_for(rule, items))
     run = _last_run(db, user=user, styling=styling, mode=mode)
@@ -1107,14 +1109,11 @@ async def style_today(
         return TodayLooks(state.outfits, state.missing_roles)
     styling, mode = state.styling, state.mode
     occasion = styling.occasion
-    rule = occasion_rules.rule_for(occasion, user.shopping_style)
+    rule = _styling_rule(occasion, user.shopping_style)
     items = _user_wardrobe(db, user_id=user.id, mode=mode)
     await item_occasion_service.ensure_classified(db, ai=ai, items=items)
     candidates = _prompt_items(item_occasion_service.applicable(items, occasion))
     limit = max_looks(mode)
-    no_shoes = _starter_without_shoes(mode, items)
-    if no_shoes:
-        rule = _shoeless(rule)
 
     proposals: list[StructuredOutfitProposal] = []
     missing: list[str] = []
@@ -1130,13 +1129,11 @@ async def style_today(
                 today=user_today(user, now_utc=_now()),
                 rule=rule,
                 styling=styling,
-                note=_NO_SHOES_NOTE if no_shoes else "",
                 looks=limit,
                 **_wearer(db, user=user),
             )
             proposals, missing = _parse_looks(text, _item_ref_map(candidates), occasion)
-            if no_shoes:
-                missing = [r for r in missing if r != "shoes"]
+            missing = _without_shoes(missing)
         except OutfitError as exc:
             if exc.code != "parse_failed" or next(_complete_looks(candidates, rule), None) is None:
                 raise
@@ -1245,10 +1242,7 @@ async def generate_one(
     if not all_items:
         raise OutfitError("no_wardrobe", "Add a few of your own pieces to get outfits.")
     occasion = styling.occasion
-    rule = occasion_rules.rule_for(occasion, user.shopping_style)
-    no_shoes = _starter_without_shoes(mode, all_items)
-    if no_shoes:
-        rule = _shoeless(rule)
+    rule = _styling_rule(occasion, user.shopping_style)
     await item_occasion_service.ensure_classified(db, ai=ai, items=all_items)
     suited = item_occasion_service.applicable(all_items, occasion)
     if len(suited) < _MIN_ITEMS_PER_OUTFIT:
@@ -1257,9 +1251,12 @@ async def generate_one(
     pool = [i for i in suited if i.id not in excluded_set]
     # Kept pieces are in, whatever the occasion filter thought of them.
     pool += [k for k in keep if k.id not in {p.id for p in pool}]
-    if next(_complete_looks(pool, rule), None) is None:
-        # Leaving out the prior look's pieces (regenerate) left nothing like
-        # a complete look; style from every suitable piece instead.
+    others = _other_looks(db, user=user, styling=styling, mode=mode, slot=slot)
+    avoid = {_base_of(payload_to_outfit_items(o.items)) for o in others}
+    avoid |= disliked_looks(db, user=user)
+    if not any(_base_of(look) not in avoid for look in _complete_looks(pool, rule)):
+        # Leaving out the prior look's pieces (regenerate) left no complete
+        # look unlike today's others; style from every suitable piece instead.
         pool = suited
     if len(pool) < _MIN_ITEMS_PER_OUTFIT:
         # Can't form a valid outfit (the proposal schema requires
@@ -1270,9 +1267,6 @@ async def generate_one(
             f"Add at least {_MIN_ITEMS_PER_OUTFIT} wardrobe items to generate an outfit.",
         )
 
-    others = _other_looks(db, user=user, styling=styling, mode=mode, slot=slot)
-    avoid = {_base_of(payload_to_outfit_items(o.items)) for o in others}
-    avoid |= disliked_looks(db, user=user)
     other_sections = [
         (f"Look {o.slot + 1}", [i.name for i in payload_to_outfit_items(o.items)])
         for o in others
@@ -1299,9 +1293,7 @@ async def generate_one(
             rule=rule,
             styling=styling,
             other_sections=other_sections,
-            note="\n\n".join(
-                n for n in (_NO_SHOES_NOTE if no_shoes else "", feedback, note) if n
-            ),
+            note="\n\n".join(n for n in (feedback, note) if n),
             **wearer,
         )
         return _parse_proposal(text, _item_ref_map(candidates), occasion)

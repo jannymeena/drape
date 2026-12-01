@@ -162,8 +162,18 @@ def prompt_block(occasion: str, rule: Rule) -> str:
         f"Occasion: {label(occasion)}.",
         f"A complete outfit for it is usually: {shapes}.",
     ]
-    if rule.optional:
-        lines.append(f"Optional, only if it improves the look: {', '.join(rule.optional)}.")
+    extras = [r for r in rule.optional if r != "shoes"]
+    if "shoes" in rule.optional:
+        # Styling's rule (outfit_service._styling_rule): shoes optional, but
+        # ahead of the other extras.
+        lines.append(
+            "Shoes: finish the look with a pair from the wardrobe that suits it "
+            "whenever there is one; they come before a layer or accessories. If "
+            "none suits the occasion, or there are none, leave shoes out: the "
+            "look still counts, and shoes are never missing."
+        )
+    if extras:
+        lines.append(f"Optional, only if it improves the look: {', '.join(extras)}.")
     if rule.formality:
         lines.append(f"Formality: {' or '.join(f.replace('_', ' ') for f in rule.formality)}.")
     if rule.guidance:

@@ -88,7 +88,7 @@ def list_for_user(
     # Starter items are listed only in starter mode — while the starter
     # wardrobe is active, the same test Today uses (`outfit_service.
     # wardrobe_mode`). In wardrobe mode (retired once the user's own
-    # pieces meet REAL_WARDROBE_TARGETS, turned off, or never assigned) the
+    # pieces meet their real_wardrobe_targets, turned off, or never assigned) the
     # user sees only their own pieces: doc 3 §Banner States 3, "user now sees 100% real wardrobe". The
     # rows are kept rather than deleted so the transition counts stay
     # auditable and a re-assign can revive them; this is the one place that
@@ -190,6 +190,19 @@ def create_item(
     return item
 
 
+def _check_keeps_minimum(
+    db: Session, *, user: User, losing: str, gaining: Optional[str] = None
+) -> None:
+    """In wardrobe mode, the user's own pieces can't drop below the minimum
+    (`starter_wardrobe_service.check_keeps_minimum`)."""
+    try:
+        starter_wardrobe_service.check_keeps_minimum(
+            db, user=user, losing=losing, gaining=gaining
+        )
+    except starter_wardrobe_service.StarterWardrobeError as e:
+        raise WardrobeError(e.code, str(e)) from e
+
+
 def get_item(db: Session, *, user: User, item_id: UUID) -> WardrobeItem:
     return _get_owned(db, user=user, item_id=item_id)
 
@@ -199,6 +212,9 @@ def update_item(
 ) -> WardrobeItem:
     item = _get_owned(db, user=user, item_id=item_id)
     changes = payload.model_dump(exclude_unset=True)
+    if not item.is_starter_wardrobe and changes.get("category") not in (None, item.category):
+        # Re-filing a piece takes it out of its category's count.
+        _check_keeps_minimum(db, user=user, losing=item.category, gaining=changes["category"])
     for k, v in changes.items():
         setattr(item, k, v)
     if "purchase_price" in changes:
@@ -223,6 +239,8 @@ def update_item(
 
 def delete_item(db: Session, *, user: User, item_id: UUID) -> None:
     item = _get_owned(db, user=user, item_id=item_id)
+    if not item.is_starter_wardrobe:
+        _check_keeps_minimum(db, user=user, losing=item.category)
     db.delete(item)
     db.flush()
     starter_wardrobe_service.recompute_transition(db, user=user)

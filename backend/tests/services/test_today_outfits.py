@@ -197,20 +197,21 @@ async def test_none_suitable_is_remembered_until_the_wardrobe_changes(db, make_u
     user = make_user()
     _plan_today(db, user)
     _wardrobe(db, user, tops=2, bottoms=1, shoes=0)
-    ai = _Stylist(missing=["shoes", "nonsense"])
+    # Shoes are never missing; unknown roles are dropped.
+    ai = _Stylist(missing=["outerwear", "shoes", "nonsense"])
     looks = await _style(db, user, ai)
-    assert looks.outfits == [] and looks.missing_roles == ["shoes"]
+    assert looks.outfits == [] and looks.missing_roles == ["outerwear"]
 
     state = outfit_service.today_outfits_state(db, user=user)
     assert (state.needs_styling, state.wardrobe_ready, state.missing_roles) == (
         False,
         False,
-        ["shoes"],
+        ["outerwear"],
     )
     again = await _style(db, user, ai)
-    assert again.missing_roles == ["shoes"] and len(ai.prompts) == 1
+    assert again.missing_roles == ["outerwear"] and len(ai.prompts) == 1
 
-    make_wardrobe_item(db, user, name="Loafers", category="shoes")
+    make_wardrobe_item(db, user, name="Trench", category="outerwear")
     assert outfit_service.today_outfits_state(db, user=user).needs_styling is True
 
 
@@ -275,7 +276,7 @@ async def test_a_shoeless_starter_wardrobe_styles_without_shoes(db, make_user):
 
     ai = _Stylist()
     [outfit] = (await _style(db, user, ai)).outfits
-    assert "no shoes" in ai.prompts[0]
+    assert "leave shoes out" in ai.prompts[0]
     assert "A complete outfit for it is usually: top + bottom." in ai.prompts[0]
     assert {i.category for i in payload_to_outfit_items(outfit.items)} >= {"tops", "bottoms"}
 
@@ -293,14 +294,22 @@ async def test_a_shoeless_starter_wardrobe_styles_without_shoes(db, make_user):
     assert looks.outfits == [] and "shoes" not in looks.missing_roles
 
 
-async def test_own_wardrobe_without_shoes_still_needs_them(db, make_user):
+async def test_shoes_are_optional_in_wardrobe_mode_too(db, make_user):
+    """Own pieces with no shoes (or none that suit) still make looks: the
+    stylist is told to finish with a suitable pair when there is one, and
+    shoes are never what's missing."""
     user = make_user()
     _plan_today(db, user)
     _wardrobe(db, user, tops=2, bottoms=1, shoes=0)
-    ai = _Stylist(missing=["shoes"])
+    ai = _Stylist()
     looks = await _style(db, user, ai)
-    assert "no shoes" not in ai.prompts[0]
-    assert looks.missing_roles == ["shoes"]
+    assert len(looks.outfits) == 2
+    assert "Shoes: finish the look with a pair from the wardrobe" in ai.prompts[0]
+    assert "they come before a layer or accessories" in ai.prompts[0]
+
+    _plan_today(db, user, occasion="date_dinner", dress_level="smart_casual")
+    none = await _style(db, user, _Stylist(missing=["shoes"]))
+    assert none.outfits == [] and "shoes" not in none.missing_roles
 
 
 async def test_turning_starter_off_switches_to_own_pieces(db, make_user):

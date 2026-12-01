@@ -3,7 +3,8 @@
 Two endpoints scoped to the bearer-token user:
   - POST /starter-wardrobe/assign      pick a capsule of AWIN products +
                                        materialize it into /wardrobe
-  - POST /starter-wardrobe/deactivate  manual opt-out
+  - POST /starter-wardrobe/deactivate  manual opt-out ("Enable wardrobe
+                                       mode"); 409 below the minimum
 
 Auto-deactivation once the user has enough real items is handled inside
 starter_wardrobe_service.recompute_transition (called from wardrobe_service
@@ -33,6 +34,11 @@ router = APIRouter(prefix="/starter-wardrobe", tags=["starter-wardrobe"])
 def _translate(err: StarterWardrobeError) -> HTTPException:
     if err.code == "not_assigned":
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(err))
+    if err.code == "below_minimum":
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"error": "below_minimum", "message": str(err)},
+        )
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err))
 
 

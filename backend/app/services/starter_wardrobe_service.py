@@ -15,8 +15,15 @@ whose product left the feed, and copies re-tagged fields onto the rest.
 While the assignment is active the user is in starter mode: outfits come
 only from these pieces (one look a day on Today, to shop), never mixed with
 their own. The transition-tracking row counts real vs starter items; once
-the user's own pieces meet every REAL_WARDROBE_TARGETS category the starter
-assignment auto-deactivates and outfits switch to the user's own pieces.
+the user's own pieces meet every one of *their* suggested rows
+(`real_wardrobe_targets`: the base mix, plus dresses for womenswear) the
+starter assignment auto-deactivates and outfits switch to the user's own
+pieces. From REAL_WARDROBE_MINIMUMS on, the user may switch
+early ("Enable wardrobe mode", `deactivate`); in wardrobe mode their pieces
+can't drop back below that minimum (`check_keeps_minimum`).
+
+The thresholds are shared with the app — see SHARED_VALUES.md at the repo
+root before changing them.
 """
 from __future__ import annotations
 
@@ -40,17 +47,41 @@ from app.services import catalog_service
 _log = structlog.get_logger("starter_wardrobe")
 
 
-# What the user's own pieces must cover before the starter wardrobe retires
-# ("Enable wardrobe mode"): enough of each kind to style a look on its own —
-# not a blind count, ten tops don't make an outfit. The same mix the app's
-# Build My Wardrobe card counts towards (mobile `seedTargets`, less the one
-# dress) and the gap analysis measures.
+# The suggested mix, per category: every user's rows. A user's own list is
+# `real_wardrobe_targets` (these, plus WOMENSWEAR_TARGETS for womenswear);
+# once their own pieces meet every row the starter wardrobe retires on its
+# own — not a blind count, ten tops don't make an outfit. Add a category by
+# adding a row here (and to mobile). Mobile `seedTargets` (`target`); see
+# SHARED_VALUES.md.
 REAL_WARDROBE_TARGETS: dict[str, int] = {
     "tops": 5,
     "bottoms": 4,
     "shoes": 3,
     "outerwear": 2,
 }
+
+# Rows added for users shown womenswear (`counts_dresses`). Mobile
+# `seedDressRow`; see SHARED_VALUES.md.
+WOMENSWEAR_TARGETS: dict[str, int] = {
+    "dresses": 2,
+}
+
+# The minimum: enough to style a look on its own (shoes and a layer are
+# optional in styling). From here the user may enable wardrobe mode early,
+# and in wardrobe mode deletes can't go below it. Mobile `seedTargets`
+# (`minimum`); see SHARED_VALUES.md.
+REAL_WARDROBE_MINIMUMS: dict[str, int] = {
+    "tops": 2,
+    "bottoms": 2,
+    "shoes": 0,
+    "outerwear": 0,
+}
+
+# Womenswear only: this many dresses meets the minimum in place of the tops
+# and bottoms. Mobile `seedDressMinimum`; see SHARED_VALUES.md.
+DRESS_MINIMUM = 2
+
+_SEPARATES = ("tops", "bottoms")
 
 
 class StarterWardrobeError(Exception):
@@ -106,9 +137,69 @@ def real_counts_by_category(db: Session, *, user_id: UUID) -> dict[str, int]:
     return {category: int(n) for category, n in rows}
 
 
-def real_wardrobe_ready(counts: dict[str, int]) -> bool:
-    """Every REAL_WARDROBE_TARGETS category is met."""
-    return all(counts.get(c, 0) >= n for c, n in REAL_WARDROBE_TARGETS.items())
+def counts_dresses(user: User) -> bool:
+    """Users shown womenswear: their rows add WOMENSWEAR_TARGETS, and
+    dresses can stand in for tops and bottoms in the minimum."""
+    return "women" in catalog_service.genders_for(user)
+
+
+def real_wardrobe_targets(user: User) -> dict[str, int]:
+    """The user's suggested rows: the base mix, plus the womenswear rows."""
+    if counts_dresses(user):
+        return {**REAL_WARDROBE_TARGETS, **WOMENSWEAR_TARGETS}
+    return dict(REAL_WARDROBE_TARGETS)
+
+
+def real_wardrobe_ready(counts: dict[str, int], targets: dict[str, int]) -> bool:
+    """Every one of the user's rows ([targets]) is met."""
+    return all(counts.get(c, 0) >= n for c, n in targets.items())
+
+
+def real_wardrobe_minimum_met(counts: dict[str, int], *, dresses: bool) -> bool:
+    """Every REAL_WARDROBE_MINIMUMS category is met — with [dresses],
+    `DRESS_MINIMUM` dresses stand in for the tops and bottoms."""
+    others = all(
+        counts.get(c, 0) >= n for c, n in REAL_WARDROBE_MINIMUMS.items() if c not in _SEPARATES
+    )
+    separates = all(counts.get(c, 0) >= REAL_WARDROBE_MINIMUMS[c] for c in _SEPARATES)
+    return others and (separates or (dresses and counts.get("dresses", 0) >= DRESS_MINIMUM))
+
+
+def check_keeps_minimum(
+    db: Session, *, user: User, losing: str, gaining: Optional[str] = None
+) -> None:
+    """Raises `below_minimum` when, in wardrobe mode, losing one of the
+    user's own [losing] pieces (deleted, or re-filed as [gaining]) would take
+    their wardrobe from the minimum to below it. A wardrobe already below it
+    (switched before the minimum existed) isn't held hostage."""
+    if losing == gaining:
+        return
+    assignment = get_assignment(db, user_id=user.id)
+    if assignment is not None and assignment.is_active:
+        return  # starter mode: outfits don't use the user's own pieces
+    counts = real_counts_by_category(db, user_id=user.id)
+    dresses = counts_dresses(user)
+    if not real_wardrobe_minimum_met(counts, dresses=dresses):
+        return
+    after = dict(counts)
+    after[losing] = after.get(losing, 0) - 1
+    if gaining is not None:
+        after[gaining] = after.get(gaining, 0) + 1
+    if not real_wardrobe_minimum_met(after, dresses=dresses):
+        raise StarterWardrobeError(
+            "below_minimum",
+            f"Your wardrobe needs {_minimum_text(dresses)} for outfits. "
+            "Add a few more pieces before removing this one.",
+        )
+
+
+def _minimum_text(dresses: bool) -> str:
+    """E.g. 'at least 2 tops and 2 bottoms (or 2 dresses)'."""
+    text = (
+        f"at least {REAL_WARDROBE_MINIMUMS['tops']} tops and "
+        f"{REAL_WARDROBE_MINIMUMS['bottoms']} bottoms"
+    )
+    return text + (f" (or {DRESS_MINIMUM} dresses)" if dresses else "")
 
 
 def _starter_item_count(db: Session, *, user_id: UUID) -> int:
@@ -205,7 +296,7 @@ def recompute_transition(
     Called from wardrobe_service.create_item / delete_item via the
     `on_wardrobe_change` hook (Phase 5d) and from `assign` here. Also
     auto-deactivates the active starter wardrobe once the user's own pieces
-    meet every REAL_WARDROBE_TARGETS category.
+    meet every one of their rows (`real_wardrobe_targets`).
     """
     row = get_or_create_transition_row(db, user_id=user.id)
     real = real_item_count(db, user_id=user.id)
@@ -223,7 +314,7 @@ def recompute_transition(
     row.last_updated = _now()
 
     counts = real_counts_by_category(db, user_id=user.id)
-    if real_wardrobe_ready(counts):
+    if real_wardrobe_ready(counts, real_wardrobe_targets(user)):
         assignment = get_assignment(db, user_id=user.id)
         if assignment is not None and assignment.is_active:
             assignment.is_active = False
@@ -396,6 +487,15 @@ def deactivate(
         # Idempotent: deactivating an already-inactive assignment returns the
         # current row without altering it. Avoids 4xx for race-style retries.
         return assignment
+    counts = real_counts_by_category(db, user_id=user.id)
+    dresses = counts_dresses(user)
+    if not real_wardrobe_minimum_met(counts, dresses=dresses):
+        # "Enable wardrobe mode" is offered from the minimum on: with less,
+        # Today would have nothing of the user's own to style.
+        raise StarterWardrobeError(
+            "below_minimum",
+            f"Wardrobe mode needs {_minimum_text(dresses)} of your own first.",
+        )
     assignment.is_active = False
     assignment.deactivated_at = _now()
     assignment.deactivation_reason = reason

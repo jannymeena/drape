@@ -57,6 +57,12 @@ def _translate(err: WardrobeError) -> HTTPException:
                 "message": str(err),
             },
         )
+    if err.code == "below_minimum":
+        # In wardrobe mode the user's own pieces can't drop below the minimum.
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={"error": "below_minimum", "message": str(err)},
+        )
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(err))
 
 

@@ -33,6 +33,14 @@ def _starter_items(db, user) -> list[WardrobeItem]:
     )
 
 
+def _meet_minimum(db, user):
+    """The user's own pieces at REAL_WARDROBE_MINIMUMS: "Enable wardrobe
+    mode" is offered from here."""
+    for n in range(2):
+        make_wardrobe_item(db, user, name=f"My top {n}", category="tops")
+        make_wardrobe_item(db, user, name=f"My bottom {n}", category="bottoms")
+
+
 def _tagged(db, gender):
     return [
         p
@@ -113,7 +121,9 @@ def test_refresh_leaves_an_inactive_starter_alone(authed_client, db):
     user = authed_client.test_user
     authed_client.post("/api/v1/starter-wardrobe/assign", json={})
     before = len(_starter_items(db, user))
-    authed_client.post("/api/v1/starter-wardrobe/deactivate", json={"reason": "manual"})
+    _meet_minimum(db, user)
+    r = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={"reason": "manual"})
+    assert r.status_code == 200
     db.query(Product).update({Product.is_active: False})
     db.commit()
     assert starter_wardrobe_service.refresh(db, user=user) == (0, 0)
@@ -180,6 +190,7 @@ def test_assign_idempotent_when_user_has_real_items(authed_client, db):
 
 def test_deactivate_marks_assignment_inactive(authed_client, db):
     authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    _meet_minimum(db, authed_client.test_user)
     r = authed_client.post(
         "/api/v1/starter-wardrobe/deactivate", json={"reason": "manual"}
     )
@@ -187,14 +198,98 @@ def test_deactivate_marks_assignment_inactive(authed_client, db):
     assert r.json()["assignment"]["is_active"] is False
 
 
-def test_deactivate_idempotent_on_already_inactive(authed_client):
+def test_deactivate_idempotent_on_already_inactive(authed_client, db):
     authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    _meet_minimum(db, authed_client.test_user)
     r1 = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={"reason": "manual"})
     r2 = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={"reason": "manual"})
     # Both succeed; second is a no-op (returns the same row).
     assert r1.status_code == 200
     assert r2.status_code == 200
     assert r2.json()["assignment"]["is_active"] is False
+
+
+def test_deactivate_needs_the_minimum(authed_client, db):
+    """"Enable wardrobe mode" from the minimum on (2 tops + 2 bottoms):
+    below it the starter stays on, with a message the app shows."""
+    assert starter_wardrobe_service.REAL_WARDROBE_MINIMUMS == {
+        "tops": 2,
+        "bottoms": 2,
+        "shoes": 0,
+        "outerwear": 0,
+    }
+    user = authed_client.test_user
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    for n in range(2):
+        make_wardrobe_item(db, user, name=f"Top {n}", category="tops")
+    make_wardrobe_item(db, user, name="Bottom 0", category="bottoms")
+    r = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={})
+    assert r.status_code == 409
+    assert r.json()["detail"]["error"] == "below_minimum"
+    assert "2 tops and 2 bottoms (or 2 dresses)" in r.json()["detail"]["message"]
+
+    make_wardrobe_item(db, user, name="Bottom 1", category="bottoms")
+    r = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={})
+    assert r.status_code == 200 and r.json()["assignment"]["is_active"] is False
+
+
+@pytest.mark.parametrize(("style", "ok"), [("womens", True), ("both", True), ("mens", False)])
+def test_two_dresses_meet_the_minimum_for_womenswear(authed_client, db, style, ok):
+    user = authed_client.test_user
+    _set_style(db, user, style)
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    for n in range(starter_wardrobe_service.DRESS_MINIMUM):
+        make_wardrobe_item(db, user, name=f"Dress {n}", category="dresses")
+    r = authed_client.post("/api/v1/starter-wardrobe/deactivate", json={})
+    assert r.status_code == (200 if ok else 409)
+
+
+def _wardrobe_mode_at_minimum(authed_client, db):
+    user = authed_client.test_user
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    _meet_minimum(db, user)
+    assert authed_client.post("/api/v1/starter-wardrobe/deactivate", json={}).status_code == 200
+    return {
+        i.name: i.id
+        for i in db.scalars(
+            select(WardrobeItem).where(
+                WardrobeItem.user_id == user.id, WardrobeItem.is_starter_wardrobe.is_(False)
+            )
+        )
+    }
+
+
+def test_wardrobe_mode_cant_delete_below_the_minimum(authed_client, db):
+    ids = _wardrobe_mode_at_minimum(authed_client, db)
+    r = authed_client.delete(f"/api/v1/wardrobe/items/{ids['My top 0']}")
+    assert r.status_code == 409
+    assert r.json()["detail"]["error"] == "below_minimum"
+    assert "Add a few more pieces before removing this one" in r.json()["detail"]["message"]
+
+    # Re-filing it as something else takes it out of the tops just the same.
+    r = authed_client.patch(
+        f"/api/v1/wardrobe/items/{ids['My top 0']}", json={"category": "outerwear"}
+    )
+    assert r.status_code == 409
+
+    # With a third top, one can go.
+    make_wardrobe_item(db, authed_client.test_user, name="My top 2", category="tops")
+    assert authed_client.delete(f"/api/v1/wardrobe/items/{ids['My top 0']}").status_code == 204
+
+
+def test_starter_mode_deletes_freely(authed_client, db):
+    user = authed_client.test_user
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    _meet_minimum(db, user)
+    top = db.scalar(select(WardrobeItem).where(WardrobeItem.name == "My top 0"))
+    assert authed_client.delete(f"/api/v1/wardrobe/items/{top.id}").status_code == 204
+
+
+def test_a_wardrobe_already_below_the_minimum_isnt_held(authed_client, db):
+    """Never assigned a starter (wardrobe mode) with one top: removing a
+    wrong scan is still allowed."""
+    item = make_wardrobe_item(db, authed_client.test_user, name="Odd scan", category="tops")
+    assert authed_client.delete(f"/api/v1/wardrobe/items/{item.id}").status_code == 204
 
 
 def test_deactivate_without_assignment_returns_404(authed_client):
@@ -205,17 +300,26 @@ def test_deactivate_without_assignment_returns_404(authed_client):
     assert r.status_code == 404
 
 
-def test_auto_deactivates_once_every_category_target_is_met(authed_client, db):
+@pytest.mark.parametrize("style", ["womens", "mens"])
+def test_auto_deactivates_once_every_row_is_met(authed_client, db, style):
     """recompute_transition (called by `wardrobe_service.create_item`) flips
-    is_active=false only once the user's own pieces meet every
-    REAL_WARDROBE_TARGETS category — not at a blind count: a pile of tops
-    doesn't make an outfit. Going through the API exercises the full hook
-    chain; `make_wardrobe_item` would bypass it."""
-    targets = starter_wardrobe_service.REAL_WARDROBE_TARGETS
-    assert targets == {"tops": 5, "bottoms": 4, "shoes": 3, "outerwear": 2}
+    is_active=false only once the user's own pieces meet every one of *their*
+    rows (`real_wardrobe_targets`: womenswear adds dresses) — not at a blind
+    count: a pile of tops doesn't make an outfit. Going through the API
+    exercises the full hook chain; `make_wardrobe_item` would bypass it."""
+    assert starter_wardrobe_service.REAL_WARDROBE_TARGETS == {
+        "tops": 5,
+        "bottoms": 4,
+        "shoes": 3,
+        "outerwear": 2,
+    }
+    assert starter_wardrobe_service.WOMENSWEAR_TARGETS == {"dresses": 2}
 
-    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
     user = authed_client.test_user
+    _set_style(db, user, style)
+    targets = starter_wardrobe_service.real_wardrobe_targets(user)
+    assert ("dresses" in targets) is (style == "womens")
+    authed_client.post("/api/v1/starter-wardrobe/assign", json={})
 
     def assignment():
         row = db.scalar(
@@ -235,19 +339,20 @@ def test_auto_deactivates_once_every_category_target_is_met(authed_client, db):
     add("tops", 15)
     assert assignment().is_active is True
 
-    # Every category but one at its target: still starter mode.
-    add("bottoms", targets["bottoms"])
-    add("shoes", targets["shoes"])
-    add("outerwear", targets["outerwear"] - 1)
+    # Every row but one at its suggestion: still starter mode.
+    *rest, (last, n) = [(c, n) for c, n in targets.items() if c != "tops"]
+    for category, count in rest:
+        add(category, count)
+    add(last, n - 1)
     assert assignment().is_active is True
 
     # The last one in: wardrobe mode.
-    add("outerwear", 1)
+    add(last, 1)
     assert assignment().is_active is False
     assert assignment().deactivation_reason == "user_has_enough_items"
 
 
-def test_retired_starter_items_drop_out_of_the_wardrobe(authed_client):
+def test_retired_starter_items_drop_out_of_the_wardrobe(authed_client, db):
     """Doc 3 §Banner States 3: once the starter wardrobe retires the user
     "sees 100% real wardrobe". The rows are kept, but the default listing
     stops returning them."""
@@ -258,6 +363,7 @@ def test_retired_starter_items_drop_out_of_the_wardrobe(authed_client):
         "precondition: starter items are visible while the kit is active"
     )
 
+    _meet_minimum(db, authed_client.test_user)
     authed_client.post("/api/v1/starter-wardrobe/deactivate", json={})
 
     listed = authed_client.get("/api/v1/wardrobe?limit=100").json()
@@ -268,10 +374,11 @@ def test_retired_starter_items_drop_out_of_the_wardrobe(authed_client):
     assert listed["total"] == len(listed["items"])
 
 
-def test_retired_starter_items_are_still_reachable_when_asked_for(authed_client):
+def test_retired_starter_items_are_still_reachable_when_asked_for(authed_client, db):
     """Hidden by default, not deleted — an explicit filter still returns them,
     so the transition screens and any audit path keep working."""
     authed_client.post("/api/v1/starter-wardrobe/assign", json={})
+    _meet_minimum(db, authed_client.test_user)
     authed_client.post("/api/v1/starter-wardrobe/deactivate", json={})
 
     listed = authed_client.get(

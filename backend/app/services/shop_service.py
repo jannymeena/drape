@@ -87,8 +87,9 @@ def get_feed(db: Session, *, user: User) -> tuple[list[Product], bool]:
 # 7d — gap analysis (deterministic heuristic; no AI spend)
 # ---------------------------------------------------------------------------
 
-# What a "complete" versatile wardrobe roughly needs per category — the same
-# mix that retires the starter wardrobe — and which categories each one
+# What a "complete" versatile wardrobe roughly needs per category — the base
+# mix that retires the starter wardrobe (womenswear's dress row isn't a gap
+# category: it has no why-text or pairing here) — and which categories each one
 # combines with (drives the outfit-unlock estimate).
 GAP_TARGETS = starter_wardrobe_service.REAL_WARDROBE_TARGETS
 # Why each category is worth filling — shown on Today's "Fill a gap" card

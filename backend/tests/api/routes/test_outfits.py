@@ -55,8 +55,9 @@ def test_dashboard_with_empty_wardrobe_returns_empty_state(authed_client):
     assert body["wardrobe_ready"] is False
     assert body["needs_styling"] is False
     assert body["wardrobe_mode"] == "wardrobe"
-    # The nearest complete look for an empty womenswear wardrobe: dress + shoes.
-    assert body["missing_roles"] == ["dress", "shoes"]
+    # The nearest complete look for an empty womenswear wardrobe: a dress
+    # (shoes are optional, never missing).
+    assert body["missing_roles"] == ["dress"]
 
 
 def test_force_generate_with_empty_wardrobe_returns_400(authed_client):
