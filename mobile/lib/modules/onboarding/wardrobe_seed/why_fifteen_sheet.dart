@@ -5,8 +5,8 @@ import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'seed_progress.dart';
 import 'seed_ui.dart';
 
-/// "Why 15 items?" (Stitch `why_15_items_bottom_sheet`): the target mix and
-/// why it stops at 15.
+/// "Why 14 items?" (Stitch `why_15_items_bottom_sheet`, retargeted to the
+/// backend's 14): the target mix and why it stops there.
 Future<void> showWhyFifteenSheet(BuildContext context) =>
     AppBottomSheet.show<void>(
       context,
@@ -19,7 +19,7 @@ class _WhyFifteenSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppBottomSheet(
-      title: 'Why 15 items?',
+      title: 'Why $seedGoal items?',
       actions: SeedPrimaryButton(
         label: 'Got it',
         onPressed: () => Navigator.of(context).pop(),
@@ -71,7 +71,7 @@ class _WhyFifteenSheet extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Bags, belts and scarves are a bonus.',
+                  'Dresses, bags, belts and scarves are a bonus.',
                   style: SeedText.body(context).copyWith(color: AppColors.sage),
                 ),
               ),

@@ -35,7 +35,7 @@ class SeedFlow {
     ref.invalidate(wardrobeControllerProvider);
   }
 
-  /// Done with the seed (15+ items): start Today — weather plus one outfit
+  /// Done with the seed (14+ items): start Today — weather plus one outfit
   /// call per occasion, filled one by one — then land there.
   static Future<void> finish(BuildContext context, WidgetRef ref) async {
     refreshCounts(ref);

@@ -18,14 +18,14 @@ import 'blueprint_reveal_screen.dart';
 
 /// Build My Wardrobe — the last onboarding step (Stitch "Add your clothes"),
 /// in the Style Blueprint's look (header, type scale, cards, sticky button).
-/// The user seeds their wardrobe with ~15 real items in the target mix
+/// The user seeds their wardrobe with ~14 real items in the target mix
 /// (`seedTargets`), three ways:
 ///   * Upload photos → photo tips → camera roll → `SeedBatchScreen` (each
 ///     photo scanned and saved one by one)
 ///   * Scan an item → `SeedScanScreen` (live viewfinder)
 ///   * Add one manually → `SeedAddItemScreen`
 /// "Continue with starter wardrobe" assigns the starter wardrobe (shop products for the user's
-/// shopping style, retired as real items arrive) and ends onboarding; at 15+
+/// shopping style, retired as real items arrive) and ends onboarding; at 14+
 /// items "Continue" ends it without one.
 class WardrobeSetupScreen extends ConsumerStatefulWidget {
   static const path = '/onboarding/wardrobe-setup';
@@ -193,7 +193,7 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                 button: SeedPrimaryButton(
                   label: 'Continue',
                   busy: busy,
-                  // Enabled at 15 items; before that, "Continue with starter wardrobe".
+                  // Enabled at 14 items; before that, "Continue with starter wardrobe".
                   onPressed: progress.complete ? _continue : null,
                 ),
               ),
@@ -314,7 +314,7 @@ class _RecommendedPill extends StatelessWidget {
   );
 }
 
-/// The hub's footer strip on the progress card: opens "Why 15 items?".
+/// The hub's footer strip on the progress card: opens "Why 14 items?".
 class _WhyStrip extends StatelessWidget {
   const _WhyStrip();
 

@@ -22,10 +22,8 @@ final starterSeedProgressProvider = FutureProvider<SeedProgress>((ref) async {
 
 /// What retires the starter wardrobe ("Enable wardrobe mode"): the user's
 /// own pieces meeting each of these — the backend's `REAL_WARDROBE_TARGETS`
-/// (the Build My Wardrobe mix less its one dress). Not a blind count.
-final realWardrobeTargets = seedTargets
-    .where((t) => t.category != 'dresses')
-    .toList();
+/// (the Build My Wardrobe mix). Not a blind count.
+const realWardrobeTargets = seedTargets;
 
 extension RealWardrobeProgress on SeedProgress {
   /// Pieces that count towards the targets: each category up to its target
@@ -44,7 +42,7 @@ extension RealWardrobeProgress on SeedProgress {
 }
 
 /// The Wardrobe tab's starter-transition card: the Build My Wardrobe
-/// progress (15-item ring + per-category bars over the user's real items) in
+/// progress (14-item ring + per-category bars over the user's real items) in
 /// a compact layout, dressed in the starter banner's warm gold palette. The
 /// whole card is the add button.
 class StarterSeedCard extends StatelessWidget {

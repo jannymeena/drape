@@ -143,11 +143,11 @@ void main() {
     test('an empty wardrobe starts the seed', () {
       final p = SeedProgress.of(const []);
       expect(p.total, 0);
-      expect(p.remaining, 15);
+      expect(p.remaining, 14);
       expect(p.headline, 'Start your curated wardrobe');
     });
 
-    test('asks for the category furthest from its target (the mock: 9/15)', () {
+    test('asks for the category furthest from its target (the mock: 9/14)', () {
       final p = SeedProgress.of(
         _mix({
           'tops': 3,
@@ -160,38 +160,37 @@ void main() {
       expect(p.headline, 'Almost there. Add 2 more tops.');
     });
 
-    test('bonus categories count toward 15; a missing target is asked for', () {
+    test('bonus categories count toward 14; a missing target is asked for', () {
       final p = SeedProgress.of(
         _mix({
           'tops': 5,
           'bottoms': 4,
           'shoes': 3,
           'outerwear': 2,
-          'dresses': 1,
         }).map((i) => i.category),
       );
       expect(p.complete, isTrue);
       expect(p.headline, 'Your wardrobe seed is ready.');
 
-      final noDress = SeedProgress.of(
+      final bonus = SeedProgress.of(
         _mix({
           'tops': 5,
           'bottoms': 4,
           'shoes': 3,
-          'outerwear': 2,
-          'bags': 1,
+          'outerwear': 1,
+          'dresses': 1,
         }).map((i) => i.category),
       );
-      expect(noDress.complete, isTrue); // the bag still counts toward 15
+      expect(bonus.complete, isTrue); // the dress still counts toward 14
       final short = SeedProgress.of(
         _mix({
           'tops': 5,
           'bottoms': 4,
           'shoes': 3,
-          'outerwear': 2,
+          'outerwear': 1,
         }).map((i) => i.category),
       );
-      expect(short.headline, 'Almost there. Add 1 more dress.');
+      expect(short.headline, 'Almost there. Add 1 more layer.');
     });
   });
 
@@ -222,29 +221,23 @@ void main() {
     expect(seedKnownHex('navy'), '#22324E');
   });
 
-  testWidgets('the hub counts real items and offers Continue at 15', (
+  testWidgets('the hub counts real items and offers Continue at 14', (
     tester,
   ) async {
     final service = _FakeWardrobe(items: _mix({'tops': 3}));
     await _pump(tester, service, const WardrobeSetupScreen());
-    expect(find.text('3/15'), findsOneWidget);
+    expect(find.text('3/14'), findsOneWidget);
     expect(find.text('3/5'), findsOneWidget); // tops row
     expect(find.text('Continue with starter wardrobe'), findsOneWidget);
-    expect(_continueEnabled(tester), isFalse); // shown, but not until 15
+    expect(_continueEnabled(tester), isFalse); // shown, but not until 14
 
-    service.items = _mix({
-      'tops': 5,
-      'bottoms': 4,
-      'shoes': 3,
-      'outerwear': 2,
-      'dresses': 1,
-    });
+    service.items = _mix({'tops': 5, 'bottoms': 4, 'shoes': 3, 'outerwear': 2});
     final container = ProviderScope.containerOf(
       tester.element(find.byType(WardrobeSetupScreen)),
     );
     container.invalidate(seedWardrobeProvider);
     await tester.pumpAndSettle();
-    expect(find.text('15/15'), findsOneWidget);
+    expect(find.text('14/14'), findsOneWidget);
     expect(_continueEnabled(tester), isTrue);
     expect(find.text('Continue with starter wardrobe'), findsNothing);
   });
@@ -308,7 +301,7 @@ void main() {
     expect(service.created.single.name, 'White Oxford Shirt');
     expect(find.text('IMPORTED WARDROBE (1)'), findsOneWidget);
     expect(find.text('1 Auto-Categorized'), findsOneWidget);
-    expect(find.text('Add 14 more to continue'), findsOneWidget);
+    expect(find.text('Add 13 more to continue'), findsOneWidget);
   });
 
   testWidgets('a likely duplicate waits instead of saving', (tester) async {

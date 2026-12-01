@@ -6,8 +6,8 @@ import 'seed_progress.dart';
 import 'seed_ui.dart';
 
 /// The seed's progress card, shared by the hub and the batch grid: the
-/// 0/15 ring ("Starter base") beside a bar per big category (tops, bottoms,
-/// shoes, outerwear — Dresses' one slot is in the "Why 15 items?" sheet),
+/// 0/14 ring ("Starter base") beside a bar per target category (tops,
+/// bottoms, shoes, outerwear),
 /// with an optional [header] above (the batch grid's headline) and
 /// [footer] strip below (the hub's "Why this target mix?").
 class SeedTargetCard extends StatelessWidget {
@@ -24,7 +24,6 @@ class SeedTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = seedTargets.where((t) => t.category != 'dresses');
     return Container(
       // The border is painted over the content: as a background it sat under
       // the footer strip, so the bottom corners vanished.
@@ -102,7 +101,7 @@ class SeedTargetCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      for (final t in rows)
+                      for (final t in seedTargets)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: _TargetRow(

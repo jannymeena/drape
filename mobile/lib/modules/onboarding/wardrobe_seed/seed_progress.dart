@@ -5,11 +5,12 @@ import '../../../shared/providers/session_epoch.dart';
 import '../../wardrobe/models/wardrobe_item.dart';
 import '../../wardrobe/wardrobe_service.dart';
 
-/// The wardrobe seed: the first 15 real items a new user adds after the
-/// Style Blueprint (Stitch "Build My Wardrobe" / "Why 15 items?"). The mix is
+/// The wardrobe seed: the first 14 real items a new user adds after the
+/// Style Blueprint (Stitch "Build My Wardrobe" / "Why 14 items?"). The mix is
 /// what one outfit needs — a top, a bottom and shoes — sized so the
-/// suggestions don't repeat. Bags, belts and scarves count toward the 15 but
-/// have no target of their own.
+/// suggestions don't repeat, and is the backend's `REAL_WARDROBE_TARGETS`
+/// (what retires the starter wardrobe). Dresses, bags, belts and scarves
+/// count toward the 14 but have no target of their own.
 class SeedTarget {
   const SeedTarget(this.category, this.label, this.target);
 
@@ -32,14 +33,13 @@ class SeedTarget {
   };
 }
 
-const seedGoal = 15;
+const seedGoal = 14;
 
 const seedTargets = <SeedTarget>[
   SeedTarget('tops', 'Tops', 5),
   SeedTarget('bottoms', 'Bottoms', 4),
   SeedTarget('shoes', 'Shoes', 3),
   SeedTarget('outerwear', 'Outerwear', 2),
-  SeedTarget('dresses', 'Dresses', 1),
 ];
 
 /// The six categories the add/verify forms offer (Stitch order). The backend

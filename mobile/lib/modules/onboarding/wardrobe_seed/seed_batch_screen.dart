@@ -68,7 +68,7 @@ class _Tile {
 /// "Adding Your Clothes" (Stitch `adding_your_clothes_batch_progress_grid`).
 ///
 /// Every photo is scanned **one at a time** (`POST /wardrobe/scan-item`) and
-/// saved as soon as its result lands, so the grid and the 15-item ring fill in
+/// saved as soon as its result lands, so the grid and the 14-item ring fill in
 /// per photo. A confident scan is saved and ticked; a borderline one
 /// (`suggest_manual_entry`) is saved but marked "Check"; a likely duplicate
 /// waits for keep-or-remove; a failed read waits for retry or a hand entry.
@@ -750,7 +750,7 @@ class _Banner extends StatelessWidget {
 }
 
 /// The seed's progress card with its headline. The headline follows only
-/// the 15-item seed ("Almost there. Add 2 more tops."); reading, retries and
+/// the 14-item seed ("Almost there. Add 2 more tops."); reading, retries and
 /// duplicates are reported by the banner under it.
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.progress});
@@ -762,11 +762,12 @@ class _SummaryCard extends StatelessWidget {
     final headline = progress.headline;
     final String sub;
     if (progress.total == 0) {
-      sub = 'Import 15 photos from your library or shoot quick flat-lays.';
+      sub =
+          'Import $seedGoal photos from your library or shoot quick flat-lays.';
     } else if (progress.complete) {
       sub = 'Your first outfits will come from your own closet.';
     } else {
-      sub = 'Add 15 pieces to unlock your daily atelier styling edits.';
+      sub = 'Add $seedGoal pieces to unlock your daily atelier styling edits.';
     }
     return SeedTargetCard(
       progress: progress,
@@ -1060,7 +1061,7 @@ class _Footer extends StatelessWidget {
       onPressed = onContinue;
     }
     return SeedBottomBar(
-      // Short of 15, the user can still finish: what they've added plus the
+      // Short of 14, the user can still finish: what they've added plus the
       // starter wardrobe (shop pieces, retired as real items arrive).
       above: progress.complete
           ? null

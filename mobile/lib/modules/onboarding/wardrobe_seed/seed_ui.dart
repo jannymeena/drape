@@ -324,7 +324,7 @@ class SeedPrimaryButton extends StatelessWidget {
   }
 }
 
-/// Circular progress ring with a centred label ("0/15 · ITEMS").
+/// Circular progress ring with a centred label ("0/14 · ITEMS").
 class SeedRing extends StatelessWidget {
   const SeedRing({
     super.key,
@@ -540,9 +540,7 @@ class SeedBar extends StatelessWidget {
       value: value.clamp(0, 1).toDouble(),
       minHeight: 4,
       backgroundColor: AppColors.sand,
-      valueColor: AlwaysStoppedAnimation(
-        done ? AppColors.sage : color,
-      ),
+      valueColor: AlwaysStoppedAnimation(done ? AppColors.sage : color),
     ),
   );
 }

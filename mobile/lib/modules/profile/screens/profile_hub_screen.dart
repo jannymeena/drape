@@ -65,19 +65,33 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
   @override
   void initState() {
     super.initState();
-    // `/profile?edit=measurements` (Today and Shop's "add your measurements"
-    // nudges) opens the measurements sheet over the hub.
-    if (widget.edit == 'measurements') {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _measurements();
-      });
-    }
+    _openRequestedEdit();
     PackageInfo.fromPlatform().then((info) {
       if (mounted) {
         setState(
           () => _version = 'Zoura ${info.version} (Build ${info.buildNumber})',
         );
       }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileHubScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Profile is a kept-alive tab: a later nudge tap reaches this same State.
+    if (widget.edit != oldWidget.edit) _openRequestedEdit();
+  }
+
+  /// `/profile?edit=measurements` (Today and Shop's "add your measurements"
+  /// nudges) opens the measurements sheet over the hub. The param is dropped
+  /// from the URL first, so the next nudge tap is a fresh change and opens
+  /// the sheet again (and switching back to the tab doesn't).
+  void _openRequestedEdit() {
+    if (widget.edit != 'measurements') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.goNamed(ProfileHubScreen.name);
+      _measurements();
     });
   }
 
@@ -504,90 +518,90 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         !showTheme;
 
     final rest = <Widget>[
-        if (_searching) ...[
-          _SearchField(controller: _search, onChanged: (_) => setState(() {})),
-          const SizedBox(height: 12),
-        ],
-        if (query.isEmpty) ...[
-          _HeaderCard(
-            hub: hub,
-            onPhoto: () => ProfilePhotoFlow.start(context, ref, hub),
-            onName: () => _editName(hub),
-            onUnlock: () => showProUpgradeSheet(context, ref),
-            onComplete: () => _completeNext(hub),
-          ),
-          const SizedBox(height: 24),
-        ],
-        if (nothing)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 40),
-            child: Text(
-              'Nothing matches “${_search.text}”.',
-              textAlign: TextAlign.center,
-              style: HubText.subtitle(context).copyWith(fontSize: 13),
-            ),
-          ),
-        HubSection(
-          title: 'About you',
-          badge: 'Used by your stylist',
-          children: about,
+      if (_searching) ...[
+        _SearchField(controller: _search, onChanged: (_) => setState(() {})),
+        const SizedBox(height: 12),
+      ],
+      if (query.isEmpty) ...[
+        _HeaderCard(
+          hub: hub,
+          onPhoto: () => ProfilePhotoFlow.start(context, ref, hub),
+          onName: () => _editName(hub),
+          onUnlock: () => showProUpgradeSheet(context, ref),
+          onComplete: () => _completeNext(hub),
         ),
-        if (about.isNotEmpty) const SizedBox(height: 24),
-        HubSection(title: 'Your style', children: style),
-        if (style.isNotEmpty) const SizedBox(height: 24),
-        if (query.isEmpty) ...[
-          _InviteCard(
-            activated: hub.referralInCycle,
-            goal: hub.referralGoal,
-            onTap: () => context.pushNamed(InviteEarnScreen.name),
-          ),
-          const SizedBox(height: 24),
-        ],
-        HubSection(title: 'My Zoura', children: myZoura),
-        if (myZoura.isNotEmpty) const SizedBox(height: 24),
-        HubSection(title: 'Account', children: account),
-        if (account.isNotEmpty) const SizedBox(height: 24),
-        HubSection(title: 'Notifications', children: notifications),
-        if (notifications.isNotEmpty) const SizedBox(height: 24),
-        HubSection(
-          title: 'Preferences',
-          children: [
-            if (showTheme)
-              HubSegmentedRow(
-                icon: Icons.light_mode_outlined,
-                title: 'Theme',
-                options: const [
-                  ('auto', 'System'),
-                  ('light', 'Light'),
-                  ('dark', 'Dark'),
-                ],
-                selected: hub.settings.theme,
-                onSelected: (v) => _setting({'theme': v}),
-              ),
-            ...preferenceRows,
-          ],
-        ),
-        if (preferenceRows.isNotEmpty || showTheme) const SizedBox(height: 24),
-        HubSection(title: 'Privacy and data', children: privacy),
-        if (privacy.isNotEmpty) const SizedBox(height: 24),
-        HubSection(title: 'Help and about', children: help),
-        if (query.isEmpty) ...[
-          const SizedBox(height: 28),
-          _SignOutButton(
-            onTap: () async {
-              await ref.read(authControllerProvider.notifier).logout();
-              if (mounted) context.goNamed(WelcomeScreen.name);
-            },
-          ),
-          const SizedBox(height: 14),
-          Text(
-            '© ${DateTime.now().year} Zoura Technologies Inc. All rights reserved.',
+        const SizedBox(height: 24),
+      ],
+      if (nothing)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Text(
+            'Nothing matches “${_search.text}”.',
             textAlign: TextAlign.center,
-            style: HubText.subtitle(
-              context,
-            ).copyWith(color: AppColors.inkSoft.withValues(alpha: 0.7)),
+            style: HubText.subtitle(context).copyWith(fontSize: 13),
           ),
+        ),
+      HubSection(
+        title: 'About you',
+        badge: 'Used by your stylist',
+        children: about,
+      ),
+      if (about.isNotEmpty) const SizedBox(height: 24),
+      HubSection(title: 'Your style', children: style),
+      if (style.isNotEmpty) const SizedBox(height: 24),
+      if (query.isEmpty) ...[
+        _InviteCard(
+          activated: hub.referralInCycle,
+          goal: hub.referralGoal,
+          onTap: () => context.pushNamed(InviteEarnScreen.name),
+        ),
+        const SizedBox(height: 24),
+      ],
+      HubSection(title: 'My Zoura', children: myZoura),
+      if (myZoura.isNotEmpty) const SizedBox(height: 24),
+      HubSection(title: 'Account', children: account),
+      if (account.isNotEmpty) const SizedBox(height: 24),
+      HubSection(title: 'Notifications', children: notifications),
+      if (notifications.isNotEmpty) const SizedBox(height: 24),
+      HubSection(
+        title: 'Preferences',
+        children: [
+          if (showTheme)
+            HubSegmentedRow(
+              icon: Icons.light_mode_outlined,
+              title: 'Theme',
+              options: const [
+                ('auto', 'System'),
+                ('light', 'Light'),
+                ('dark', 'Dark'),
+              ],
+              selected: hub.settings.theme,
+              onSelected: (v) => _setting({'theme': v}),
+            ),
+          ...preferenceRows,
         ],
+      ),
+      if (preferenceRows.isNotEmpty || showTheme) const SizedBox(height: 24),
+      HubSection(title: 'Privacy and data', children: privacy),
+      if (privacy.isNotEmpty) const SizedBox(height: 24),
+      HubSection(title: 'Help and about', children: help),
+      if (query.isEmpty) ...[
+        const SizedBox(height: 28),
+        _SignOutButton(
+          onTap: () async {
+            await ref.read(authControllerProvider.notifier).logout();
+            if (mounted) context.goNamed(WelcomeScreen.name);
+          },
+        ),
+        const SizedBox(height: 14),
+        Text(
+          '© ${DateTime.now().year} Zoura Technologies Inc. All rights reserved.',
+          textAlign: TextAlign.center,
+          style: HubText.subtitle(
+            context,
+          ).copyWith(color: AppColors.inkSoft.withValues(alpha: 0.7)),
+        ),
+      ],
     ];
     // The bar spans the full width like on every tab; the rest is inset.
     return ListView(

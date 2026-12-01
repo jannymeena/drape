@@ -301,9 +301,9 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
               delegate: SliverChildListDelegate.fixed([
                 _Greeting(
                   name: dashboard.user.name,
+                  plan: _planChip(dashboard),
                   weather: _weatherChip(dashboard),
                 ),
-                ..._contextChips(dashboard),
                 ..._resumeBanner(),
                 ..._starterBanner(dashboard),
                 ..._streakCard(),
@@ -354,8 +354,9 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       actions: [
         TabTopBarAction(
           icon: Icons.notifications_none,
-          tooltip:
-              unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
+          tooltip: unread > 0
+              ? 'Notifications, $unread unread'
+              : 'Notifications',
           dot: unread > 0,
           onPressed: () => context.pushNamed(NotificationsScreen.name),
         ),
@@ -384,8 +385,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     if (dashboard.needsPlan) {
       return [PlanTodayCard(onPlan: () => _planDay(dashboard, appToday()))];
     }
-    final planLabel =
-        ref.watch(dayPlansProvider)[appToday()]?.occasion.label;
+    final planLabel = ref.watch(dayPlansProvider)[appToday()]?.occasion.label;
     final cards = <Widget>[
       for (final (i, outfit) in dashboard.outfits.indexed)
         _outfitCard(state, outfit, featured: i == 0),
@@ -445,24 +445,19 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     );
   }
 
-  /// Today's plan pill, on its own line under the date + weather.
-  List<Widget> _contextChips(TodayDashboard dashboard) {
+  /// Today's plan pill ("Day off · Casual"), on the line under the greeting
+  /// (left side, opposite the weather).
+  Widget? _planChip(TodayDashboard dashboard) {
     final plan = ref.watch(dayPlansProvider)[appToday()];
-    if (plan == null) return const [];
-    return [
-      const SizedBox(height: 10),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TodayContextChip(
-          icon: plan.occasion.icon,
-          tone: TodayChipTone.plan,
-          label:
-              '${plan.note.isEmpty ? plan.occasion.label : plan.note}'
-              ' · ${plan.dress.label}',
-          onTap: () => _planDay(dashboard, appToday()),
-        ),
-      ),
-    ];
+    if (plan == null) return null;
+    return TodayContextChip(
+      icon: plan.occasion.icon,
+      tone: TodayChipTone.plan,
+      label:
+          '${plan.note.isEmpty ? plan.occasion.label : plan.note}'
+          ' · ${plan.dress.label}',
+      onTap: () => _planDay(dashboard, appToday()),
+    );
   }
 
   /// Opens Plan the day for [date]; today's sheet shows the current weather.
@@ -594,7 +589,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   }
 
   /// "Enable wardrobe mode": while Today styles from the starter wardrobe
-  /// (backend `wardrobe_mode`), the Wardrobe tab's seed card — 15-item ring
+  /// (backend `wardrobe_mode`), the Wardrobe tab's seed card — 14-item ring
   /// and the categories still short of target. Not dismissible; left out
   /// while the counts load. Tapping it opens the add sheet.
   List<Widget> _starterBanner(TodayDashboard dashboard) {
@@ -637,11 +632,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       showProUpgradeSheet(context, ref);
     }
 
-    Widget meter = UsageMeter(
-      used: c.used,
-      limit: c.limit,
-      onUpgrade: upgrade,
-    );
+    Widget meter = UsageMeter(used: c.used, limit: c.limit, onUpgrade: upgrade);
     if (c.percentage >= 75) {
       final level = c.percentage >= 100
           ? 'blocked'
@@ -777,11 +768,17 @@ class _FrameLoading extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(_gutter, 8, _gutter, 0),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed([
-              // These bars stand in for the greeting + date, so their metrics
-              // mirror it — otherwise the heading visibly jumps when the frame
-              // lands. Align is what makes the width stick: ShimmerSkeleton
-              // sizes itself with a Container, whose width loses to the tight
-              // cross-axis constraints a SliverList child is handed.
+              // These bars stand in for the date, greeting and pill line, so
+              // their metrics mirror it — otherwise the heading visibly jumps
+              // when the frame lands. Align is what makes the width stick:
+              // ShimmerSkeleton sizes itself with a Container, whose width
+              // loses to the tight cross-axis constraints a SliverList child
+              // is handed.
+              Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(width: 90, child: ShimmerSkeleton(height: 14)),
+              ),
+              SizedBox(height: 6),
               Align(
                 alignment: Alignment.centerLeft,
                 child: SizedBox(
@@ -792,14 +789,9 @@ class _FrameLoading extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 6),
+              SizedBox(height: 10),
               Align(
-                alignment: Alignment.centerLeft,
-                child: SizedBox(width: 90, child: ShimmerSkeleton(height: 14)),
-              ),
-              SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
+                alignment: Alignment.centerRight,
                 child: SizedBox(
                   width: 200,
                   child: ShimmerSkeleton(
@@ -929,10 +921,13 @@ class _AddItemsEmptyState extends StatelessWidget {
 class _Greeting extends StatelessWidget {
   final String name;
 
-  /// Sits at the right end of the date line; shrinks (ellipsis) before the
-  /// date does.
+  /// Today's plan pill: left end of the line under the greeting.
+  final Widget? plan;
+
+  /// Right end of the line under the greeting; both pills shrink (ellipsis)
+  /// to share it.
   final Widget? weather;
-  const _Greeting({required this.name, this.weather});
+  const _Greeting({required this.name, this.plan, this.weather});
 
   String _prefix(DateTime now) {
     final h = now.hour;
@@ -950,6 +945,18 @@ class _Greeting extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            date,
+            style: text.labelMedium?.copyWith(
+              color: AppColors.taupe,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
         // One line: a long name is cut with an ellipsis rather than
         // wrapping onto a second line.
         Text(
@@ -959,25 +966,30 @@ class _Greeting extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppTypography.greeting,
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Text(
-              date,
-              style: text.labelMedium?.copyWith(
-                color: AppColors.taupe,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.8,
-              ),
+        if (plan != null || weather != null) ...[
+          const SizedBox(height: 10),
+          // The weather keeps up to 60% of the line; the plan pill takes
+          // the rest.
+          LayoutBuilder(
+            builder: (context, c) => Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: plan ?? const SizedBox.shrink(),
+                  ),
+                ),
+                if (weather != null) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
+                    child: weather,
+                  ),
+                ],
+              ],
             ),
-            if (weather != null) ...[
-              const SizedBox(width: 12),
-              Expanded(
-                child: Align(alignment: Alignment.centerRight, child: weather),
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }
