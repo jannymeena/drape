@@ -70,13 +70,34 @@ Future<void> enableWardrobeMode(BuildContext context, WidgetRef ref) async {
 /// counter shows the real count against the suggestion ("10/5"). From the
 /// minimum on the card offers [onEnable] ("Enable wardrobe mode") beside
 /// "Add more items"; below it, the whole card is the add button.
+///
+/// [StarterSeedCard.grow] is the same summary in wardrobe mode ("Grow your
+/// wardrobe" on the Wardrobe tab): no switch to offer, so the whole card is
+/// always the add button.
 class StarterSeedCard extends StatefulWidget {
   const StarterSeedCard({
     super.key,
     required this.progress,
     required this.onTap,
     this.onEnable,
-  });
+  }) : title = 'Enable wardrobe mode',
+       description = null;
+
+  const StarterSeedCard.grow({
+    super.key,
+    required this.progress,
+    required this.onTap,
+  }) : title = 'Grow your wardrobe',
+       description =
+           'Digitize your favorite pieces to unlock personalized styling '
+           'recommendations.',
+       onEnable = null;
+
+  final String title;
+
+  /// Fixed description; null = the starter card's own (it changes at the
+  /// minimum).
+  final String? description;
 
   /// Carries the user's rows (Dresses for womenswear) and goal.
   final SeedProgress progress;
@@ -114,6 +135,8 @@ class _StarterSeedCardState extends State<StarterSeedCard> {
     final enabling = _enabling;
     final rows = progress.rows;
     final ready = progress.minimumMet;
+    // The switch (and its two buttons) only on the starter card.
+    final offerSwitch = ready && widget.onEnable != null;
     final radius = BorderRadius.circular(12);
     return Material(
       color: StarterSeedCard._background,
@@ -123,22 +146,24 @@ class _StarterSeedCardState extends State<StarterSeedCard> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: ready ? null : onTap,
+        onTap: offerSwitch ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Enable wardrobe mode',
+                widget.title,
                 style: SeedText.cardTitle(context).copyWith(fontSize: 16),
               ),
               const SizedBox(height: 2),
               Text(
-                ready
-                    ? 'You have enough to style from your own pieces. '
-                          'Switch now, or add more for variety.'
-                    : 'Until then, your outfits borrow from a starter wardrobe.',
+                widget.description ??
+                    (ready
+                        ? 'You have enough to style from your own pieces. '
+                              'Switch now, or add more for variety.'
+                        : 'Until then, your outfits borrow from a starter '
+                              'wardrobe.'),
                 style: SeedText.detail(context),
               ),
               const SizedBox(height: 12),
@@ -173,7 +198,7 @@ class _StarterSeedCardState extends State<StarterSeedCard> {
                   ),
                 ],
               ),
-              if (ready) ...[
+              if (offerSwitch) ...[
                 const SizedBox(height: 14),
                 Row(
                   children: [

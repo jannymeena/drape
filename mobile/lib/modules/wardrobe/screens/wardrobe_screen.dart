@@ -137,13 +137,8 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     // Under the grid once it has something to show — not
                     // under the loading spinner. The full empty state has its
                     // own CTA.
-                    if (!_isLoading(state) && !_showsFullEmptyState(state)) ...[
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: _GrowYourWardrobeCard(onAdd: _openAddSheet),
-                      ),
-                    ],
+                    if (!_isLoading(state) && !_showsFullEmptyState(state))
+                      ..._buildGrowCard(),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -292,6 +287,32 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         ),
       ),
       const SizedBox(height: 16),
+    ];
+  }
+
+  /// Whether the starter card ("Enable wardrobe mode") is up: starter
+  /// pieces in the wardrobe and the user's rows not all met.
+  bool _starterCardShown() {
+    final capacity = ref.watch(wardrobeCapacityProvider).valueOrNull;
+    if (capacity == null || capacity.activeStarterItems == 0) return false;
+    final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
+    return progress != null && !progress.complete;
+  }
+
+  /// "Grow your wardrobe" under the grid — in wardrobe mode only, as the
+  /// starter card's summary of the user's own pieces (ring + a row per
+  /// category); the whole card adds an item. In starter mode the starter
+  /// card at the top already shows that summary, so there's none here.
+  List<Widget> _buildGrowCard() {
+    if (_starterCardShown()) return const [];
+    final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
+    if (progress == null) return const [];
+    return [
+      const SizedBox(height: 24),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: StarterSeedCard.grow(progress: progress, onTap: _openAddSheet),
+      ),
     ];
   }
 
@@ -461,43 +482,3 @@ class _MessageBlock extends StatelessWidget {
 }
 
 /// "Grow Your Wardrobe": the whole card opens the add sheet.
-class _GrowYourWardrobeCard extends StatelessWidget {
-  final VoidCallback onAdd;
-  const _GrowYourWardrobeCard({required this.onAdd});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Add new item',
-      child: Material(
-        color: AppColors.ivory,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.taupeSoft),
-        ),
-        child: InkWell(
-          onTap: onAdd,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-            child: Column(
-              children: [
-                Text(
-                  'Grow Your Wardrobe',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Digitize your favorite pieces to unlock personalized styling recommendations.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

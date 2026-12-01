@@ -12,8 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Switching chips only changes the grid area: the starter progress card
 /// stays put — on Favorites too, and while the new chip is still loading.
-/// The grow card sits under the grid, so it steps aside while the spinner
-/// shows and comes back once the chip has loaded.
+/// In starter mode there's no "Grow your wardrobe" card: the starter card
+/// already summarises the user's pieces.
 class _Service extends WardrobeService {
   _Service() : super(Dio());
 
@@ -51,11 +51,42 @@ class _Service extends WardrobeService {
   }
 }
 
+/// Wardrobe mode: three of the user's own pieces, no starter ones.
+class _OwnService extends WardrobeService {
+  _OwnService() : super(Dio());
+
+  WardrobeItem _item(String id, String category) => WardrobeItem(
+        id: id,
+        name: 'Mine $id',
+        category: category,
+        wornCount: 0,
+        isFavorite: false,
+        isStarterWardrobe: false,
+        addedVia: 'manual',
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
+
+  @override
+  Future<WardrobeListResult> getItems({
+    String? category,
+    bool? isFavorite,
+    bool? isStarter,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final items = isFavorite == true || (category != null && category != 'all')
+        ? const <WardrobeItem>[]
+        : [_item('t1', 'tops'), _item('t2', 'tops'), _item('b1', 'bottoms')];
+    return WardrobeListResult(items: items, total: items.length, limit: limit, offset: offset);
+  }
+}
+
 void main() {
   // Nothing kept on the phone from an earlier visit: the first load runs.
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('banners survive a switch to Favorites; grow card waits for the grid',
+  testWidgets('banners survive a switch to Favorites; no grow card in starter mode',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
@@ -73,7 +104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
-    expect(find.text('Grow Your Wardrobe'), findsOneWidget);
+    expect(find.text('Grow your wardrobe'), findsNothing);
 
     service.gates['favorites'] = Completer<void>();
     await tester.tap(find.text('Favorites'));
@@ -81,14 +112,39 @@ void main() {
     // Favorites still loading: the banner stays; no grow card under the spinner.
     expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Grow Your Wardrobe'), findsNothing);
+    expect(find.text('Grow your wardrobe'), findsNothing);
     expect(find.text('No favorites yet'), findsNothing);
 
     service.gates['favorites']!.complete();
     await tester.pumpAndSettle();
     expect(find.text('No favorites yet'), findsOneWidget);
     expect(find.text('Until then, your outfits borrow from a starter wardrobe.'), findsOneWidget);
-    expect(find.text('Grow Your Wardrobe'), findsOneWidget);
+    expect(find.text('Grow your wardrobe'), findsNothing);
+  });
+
+  testWidgets('wardrobe mode: the grow card summarises the user\'s pieces',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final service = _OwnService();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        wardrobeServiceProvider.overrideWithValue(service),
+        wardrobeCapacityProvider.overrideWith(
+          (_) async => const WardrobeCapacity(used: 3, isPro: false, visibleTotal: 3),
+        ),
+      ],
+      child: const MaterialApp(home: WardrobeScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Grow your wardrobe'), findsOneWidget);
+    expect(find.text('Enable wardrobe mode'), findsNothing);
+    expect(find.text('2/5'), findsOneWidget); // tops row
+    expect(find.text('1/4'), findsOneWidget); // bottoms row
+    // Already in wardrobe mode: nothing to switch.
+    expect(find.text('Add more items'), findsNothing);
   });
 
   testWidgets('search hides until the search icon, and clears on close',
