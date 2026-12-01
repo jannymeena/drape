@@ -815,16 +815,20 @@ void main() {
     await _settle(tester);
 
     expect(find.text('7°C, feels 4° · Rain'), findsOneWidget);
-    // Date on the right above the greeting; weather on the right of the
-    // line under it.
+    // "GOOD …" left and the date right on one line above the name; weather
+    // on the right of the name's line.
     final date = tester.getRect(
       find.textContaining(RegExp(r'^[A-Z]{3}, [A-Z]{3} \d+$')),
     );
-    final greeting = tester.getRect(find.textContaining('Good '));
+    final hello = tester.getRect(find.textContaining('GOOD '));
+    final name = tester.getRect(find.text('Alex'));
     final pill = tester.getRect(find.text('7°C, feels 4° · Rain'));
-    expect(date.bottom, lessThanOrEqualTo(greeting.top));
+    expect((hello.center.dy - date.center.dy).abs(), lessThan(4));
+    expect(hello.left, closeTo(16, 2));
     expect(date.right, closeTo(1200 - 16, 2));
-    expect(pill.top, greaterThanOrEqualTo(greeting.bottom));
+    expect(date.bottom, lessThanOrEqualTo(name.top));
+    expect((pill.center.dy - name.center.dy).abs(), lessThan(4));
+    expect(pill.left, greaterThan(name.right));
     expect(
       pill.right,
       closeTo(1200 - 16 - 12, 2),
