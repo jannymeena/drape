@@ -174,6 +174,8 @@ class StylistComposer extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colors.white,
         borderRadius: BorderRadius.circular(32),
+        // The "Enable wardrobe mode" card's warm gold edge.
+        border: Border.all(color: context.colors.goldSoft),
         boxShadow: [
           BoxShadow(
             color: context.colors.espressoDark.withValues(alpha: 0.08),
