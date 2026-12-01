@@ -9,6 +9,12 @@ enum DrapeNavDestination { today, wardrobe, stylist, shop, profile }
 /// The app's tab bar (`handoff/Shop_Tab/shop_curated_deals`): a white bar
 /// with a soft shadow, sentence-case labels, and a pill behind the active
 /// tab's icon.
+///
+/// Below it, the phone's bottom inset. Android's (the gesture handle or the
+/// button bar) is small and taken whole. iOS's home-indicator inset (34pt)
+/// stacked whole under a 72pt bar made it far taller than a native tab bar
+/// (49 + 34): there the bar is [iosHeight] and overlaps the inset, keeping
+/// [iosInsetShare] of it — about what Apple's own tab bar leaves.
 class DrapeBottomNav extends StatelessWidget {
   final DrapeNavDestination current;
   final ValueChanged<DrapeNavDestination> onSelected;
@@ -18,6 +24,13 @@ class DrapeBottomNav extends StatelessWidget {
     required this.current,
     required this.onSelected,
   });
+
+  /// The bar's content height on Android and on iOS.
+  static const height = 72.0;
+  static const iosHeight = 64.0;
+
+  /// How much of iOS's home-indicator inset stays under the bar.
+  static const iosInsetShare = 0.6;
 
   static const _items = [
     (DrapeNavDestination.today, 'Today', Icons.roofing_outlined),
@@ -29,6 +42,8 @@ class DrapeBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.white,
@@ -40,10 +55,10 @@ class DrapeBottomNav extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: ios ? inset * iosInsetShare : inset),
         child: SizedBox(
-          height: 72,
+          height: ios ? iosHeight : height,
           child: Stack(
             children: [
               // One pill that slides to the selected tab, behind the icons.
@@ -126,7 +141,9 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? context.colors.espressoDark : context.colors.inkSoft;
+    final color = selected
+        ? context.colors.espressoDark
+        : context.colors.inkSoft;
     return Expanded(
       child: Semantics(
         button: true,
