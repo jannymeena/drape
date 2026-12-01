@@ -91,9 +91,12 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
 }
 
 /// The tabs' bodies: every visited tab stays alive (scroll position, state)
-/// but only the current one is on screen, and it fades in quickly on
-/// switch instead of cutting — the hard cut is what made switching feel
-/// abrupt. Hidden tabs are offstage with their tickers paused.
+/// but only the current one is on screen. On a switch the new tab fades in
+/// *over* the old one, which stays put underneath until the fade ends — a
+/// crossfade, never a blank frame (the old tab used to vanish at once, so
+/// the body blinked to the background while the nav pill was still
+/// gliding). Timed with the nav pill. Hidden tabs are offstage with their
+/// tickers paused; the outgoing one ignores touches while it fades.
 class FadeBranchContainer extends StatefulWidget {
   const FadeBranchContainer({
     super.key,
@@ -104,6 +107,9 @@ class FadeBranchContainer extends StatefulWidget {
   final int currentIndex;
   final List<Widget> children;
 
+  /// Matches the bottom nav's pill glide.
+  static const duration = Duration(milliseconds: 280);
+
   @override
   State<FadeBranchContainer> createState() => _FadeBranchContainerState();
 }
@@ -112,18 +118,31 @@ class _FadeBranchContainerState extends State<FadeBranchContainer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _fade = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 180),
+    duration: FadeBranchContainer.duration,
     value: 1,
-  );
+  )..addStatusListener(_onFade);
   late final Animation<double> _opacity = CurvedAnimation(
     parent: _fade,
-    curve: Curves.easeOut,
+    curve: Curves.easeOutCubic,
   );
+
+  /// The tab being faded out of, shown under the new one until the fade
+  /// completes.
+  int? _previous;
+
+  void _onFade(AnimationStatus status) {
+    if (status == AnimationStatus.completed && _previous != null) {
+      setState(() => _previous = null);
+    }
+  }
 
   @override
   void didUpdateWidget(FadeBranchContainer old) {
     super.didUpdateWidget(old);
-    if (old.currentIndex != widget.currentIndex) _fade.forward(from: 0);
+    if (old.currentIndex != widget.currentIndex) {
+      _previous = old.currentIndex;
+      _fade.forward(from: 0);
+    }
   }
 
   @override
@@ -134,28 +153,42 @@ class _FadeBranchContainerState extends State<FadeBranchContainer>
 
   @override
   Widget build(BuildContext context) {
+    final current = widget.currentIndex;
+    final previous = _previous;
+    // Paint order: hidden tabs, then the outgoing one, then the incoming
+    // one on top. Keyed, so reordering never rebuilds a tab's state.
+    final order = [
+      for (var i = 0; i < widget.children.length; i++)
+        if (i != current && i != previous) i,
+      ?previous,
+      current,
+    ];
     return ColoredBox(
       color: AppColors.ivory,
       child: Stack(
         fit: StackFit.expand,
-        children: [
-          for (var i = 0; i < widget.children.length; i++)
-            _branch(i, widget.children[i]),
-        ],
+        children: [for (final i in order) _branch(i, widget.children[i])],
       ),
     );
   }
 
   Widget _branch(int i, Widget child) {
     final active = i == widget.currentIndex;
-    return Offstage(
-      offstage: !active,
-      child: TickerMode(
-        enabled: active,
-        // Same widget shape either way, so a tab's state survives switching.
-        child: FadeTransition(
-          opacity: active ? _opacity : kAlwaysCompleteAnimation,
-          child: child,
+    final outgoing = i == _previous;
+    return KeyedSubtree(
+      key: ValueKey(i),
+      // Same widget shape in every state, so a tab's state survives.
+      child: Offstage(
+        offstage: !active && !outgoing,
+        child: TickerMode(
+          enabled: active,
+          child: IgnorePointer(
+            ignoring: !active,
+            child: FadeTransition(
+              opacity: active ? _opacity : kAlwaysCompleteAnimation,
+              child: child,
+            ),
+          ),
         ),
       ),
     );
