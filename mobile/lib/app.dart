@@ -11,9 +11,6 @@ import 'shared/widgets/keyboard_dismiss_on_tap_outside.dart';
 class DrapeApp extends ConsumerWidget {
   const DrapeApp({super.key});
 
-  static final _light = AppTheme.light;
-  static final _dark = AppTheme.dark;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
@@ -26,8 +23,12 @@ class DrapeApp extends ConsumerWidget {
     }
     return MaterialApp.router(
       title: 'Zoura',
-      theme: _light,
-      darkTheme: _dark,
+      // Built here, not cached in statics: this only rebuilds when the theme
+      // mode or router changes, and a static copy outlives hot reloads (a
+      // palette from before a new colour role was added broke the
+      // light ⇄ dark blend).
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       debugShowCheckedModeBanner: false,

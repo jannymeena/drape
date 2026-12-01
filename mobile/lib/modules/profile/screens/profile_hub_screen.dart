@@ -108,9 +108,12 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
   /// PATCH /settings, then refresh the hub; failures surface as a snackbar.
   /// True when saved (the sliding toggles slide back on false).
   Future<bool> _setting(Map<String, dynamic> changes) async {
+    // Held before the await: the screen may be gone when the save returns,
+    // and the hub must still refresh.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       await ref.read(settingsServiceProvider).updateSettings(changes);
-      ref.invalidate(profileHubProvider);
+      container.invalidate(profileHubProvider);
       return true;
     } on ApiException catch (e) {
       if (mounted) _toast(e.message);
