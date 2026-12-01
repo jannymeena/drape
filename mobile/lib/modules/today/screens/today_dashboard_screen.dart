@@ -523,31 +523,47 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     MeasurementField.hips,
   ];
 
-  /// "Complete your ZOURA profile" nudge — shown until the required
-  /// measurements are saved, counting them ("4 of 5"). Tapping opens the
+  /// "Complete your ZOURA profile" nudge — a Measurements row counting
+  /// every measurement ("5/8"), green once the required ones are in. Shown
+  /// until all of them are added, like the wardrobe card, or until closed
+  /// (offered once the required ones are in; kept with the account's Today
+  /// cards, so it stays closed on this device). Tapping opens the
   /// measurements sheet on Profile.
   List<Widget> _resumeBanner() {
+    if (_kept['resume_closed'] == true) return const [];
     final hub = ref.watch(profileHubProvider).valueOrNull;
     final measurements = ref.watch(profileMeasurementsProvider);
-    int? done; // null = no card
+    final total = MeasurementField.values.length;
+    Map<String, dynamic>? shown; // {added, required} | null = no card
     if (hub != null && measurements is AsyncData<MeasurementsDraft?>) {
-      done = hub.measurementsComplete
-          ? null
-          : _requiredMeasurements
-                .where((f) => measurements.value?.values[f] != null)
-                .length;
-      _keep('resume', done);
+      final values = measurements.value?.values ?? const {};
+      final added = MeasurementField.values
+          .where((f) => values[f] != null)
+          .length;
+      final requiredMet =
+          hub.measurementsComplete ||
+          _requiredMeasurements.every((f) => values[f] != null);
+      shown = added >= total ? null : {'added': added, 'required': requiredMet};
+      _keep('resume', shown);
     } else {
-      done = _kept['resume'] as int?;
+      final kept = _kept['resume'];
+      shown = kept is Map ? kept.cast<String, dynamic>() : null;
     }
-    if (done == null) return const [];
+    if (shown == null) return const [];
     return [
       const SizedBox(height: 20),
       AnalyticsScreenView(
         event: AnalyticsEvents.resumeBannerShown,
         child: ResumeBanner(
-          stepsDone: done,
-          totalSteps: _requiredMeasurements.length,
+          added: shown['added'] as int,
+          total: total,
+          requiredMet: shown['required'] == true,
+          onClose: () {
+            ref
+                .read(analyticsProvider)
+                .capture(AnalyticsEvents.resumeBannerDismissed);
+            setState(() => _keep('resume_closed', true));
+          },
           onTap: () {
             ref
                 .read(analyticsProvider)

@@ -1050,7 +1050,7 @@ void main() {
     expect(find.text('Shop the look'), findsNothing);
   });
 
-  testWidgets('shows the resume banner with 0/5 when nothing is saved', (
+  testWidgets('the profile card counts every measurement: 0/8 to start', (
     tester,
   ) async {
     _tallSurface(tester);
@@ -1060,18 +1060,21 @@ void main() {
 
     expect(find.byType(ResumeBanner), findsOneWidget);
     expect(find.text('Complete your ZOURA profile'), findsOneWidget);
-    expect(find.text('0 of 5 measurements added'), findsOneWidget);
+    expect(find.text('Measurements'), findsOneWidget);
+    expect(find.text('0/8'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets('resume banner counts the required measurements saved', (
-    tester,
-  ) async {
+  testWidgets('the profile card is gold short of the required', (tester) async {
     _tallSurface(tester);
     _stubGeolocator(tester);
+    Color? counter(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+
+    // Six added, but shoulders (required) missing: gold.
     await tester.pumpWidget(
       _host(
         _StubService(_frame()),
-        // Weight and inseam don't count: only the five required.
         measured: {
           MeasurementField.height,
           MeasurementField.chest,
@@ -1083,17 +1086,90 @@ void main() {
       ),
     );
     await _settle(tester);
-
-    expect(find.text('4 of 5 measurements added'), findsOneWidget);
+    expect(find.text('6/8'), findsOneWidget);
+    expect(counter('6/8'), isNot(AppColors.sage));
   });
 
-  testWidgets('resume banner hides when all required measurements exist', (
+  testWidgets('the profile card turns green with the required, still shown', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    Color? counter(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    // The five required in (and nothing optional): green, still shown.
+    await tester.pumpWidget(
+      _host(
+        _StubService(_frame()),
+        measurementsComplete: true,
+        measured: {
+          MeasurementField.height,
+          MeasurementField.shoulders,
+          MeasurementField.chest,
+          MeasurementField.waist,
+          MeasurementField.hips,
+        },
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('5/8'), findsOneWidget);
+    expect(counter('5/8'), AppColors.sage);
+  });
+
+  testWidgets('the profile card can be closed once the required are in', (
     tester,
   ) async {
     _tallSurface(tester);
     _stubGeolocator(tester);
     await tester.pumpWidget(
-      _host(_StubService(_frame()), measurementsComplete: true),
+      _host(
+        _StubService(_frame()),
+        measurementsComplete: true,
+        measured: {
+          MeasurementField.height,
+          MeasurementField.shoulders,
+          MeasurementField.chest,
+          MeasurementField.waist,
+          MeasurementField.hips,
+        },
+      ),
+    );
+    await _settle(tester);
+    expect(find.byType(ResumeBanner), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    expect(find.byType(ResumeBanner), findsNothing);
+  });
+
+  testWidgets('short of the required, the profile card has no close', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(_host(_StubService(_frame())));
+    await _settle(tester);
+    expect(find.byType(ResumeBanner), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ResumeBanner),
+        matching: find.byIcon(Icons.close),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the profile card hides once all eight are added', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    _stubGeolocator(tester);
+    await tester.pumpWidget(
+      _host(
+        _StubService(_frame()),
+        measurementsComplete: true,
+        measured: MeasurementField.values.toSet(),
+      ),
     );
     await _settle(tester);
 

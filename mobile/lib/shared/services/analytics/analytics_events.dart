@@ -49,6 +49,7 @@ abstract final class AnalyticsEvents {
       'starter_wardrobe_add_items_tapped';
   static const resumeBannerShown = 'resume_banner_shown';
   static const resumeBannerTapped = 'resume_banner_tapped';
+  static const resumeBannerDismissed = 'resume_banner_dismissed';
 
   // --- Limits / conversion ---
   static const usageLimitWarningShown = 'usage_limit_warning_shown';
