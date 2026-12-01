@@ -2,22 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/providers/session_epoch.dart';
+import '../../auth/auth_controller.dart';
 import '../../wardrobe/models/wardrobe_item.dart';
 import '../../wardrobe/wardrobe_service.dart';
+import '../onboarding_controller.dart';
 
-/// The wardrobe seed: the first 14 real items a new user adds after the
-/// Style Blueprint (Stitch "Build My Wardrobe" / "Why 14 items?"). The mix is
-/// what one outfit needs — a top, a bottom and shoes — sized so the
-/// suggestions don't repeat, and is the backend's `REAL_WARDROBE_TARGETS`
-/// (what retires the starter wardrobe). Dresses, bags, belts and scarves
-/// count toward the 14 but have no target of their own.
+/// The wardrobe seed: the real items a new user adds after the Style
+/// Blueprint (Stitch "Build My Wardrobe" / "Why N items?"). Two thresholds
+/// per category, both shared with the backend (see SHARED_VALUES.md):
+///   * [target] — the suggested count (`REAL_WARDROBE_TARGETS`, plus
+///     `WOMENSWEAR_TARGETS`), sized so the suggestions don't repeat. Every
+///     one of the user's rows met retires the starter wardrobe on its own.
+///   * [minimum] (`REAL_WARDROBE_MINIMUMS`) — enough to style from: from
+///     here the user may enable wardrobe mode early, and in wardrobe mode
+///     can't delete below it. For womenswear [seedDressMinimum] dresses
+///     stand in for the tops and bottoms.
+/// Bags, belts and scarves are a bonus: no row, not counted toward the goal.
 class SeedTarget {
-  const SeedTarget(this.category, this.label, this.target);
+  const SeedTarget(this.category, this.label, this.target, {this.minimum = 0});
 
   /// Backend `Category` literal.
   final String category;
   final String label;
+
+  /// The suggested count.
   final int target;
+
+  /// The minimum count; its row turns green from here (from the first piece
+  /// when it's 0).
+  final int minimum;
 
   /// "Add 2 more tops" / "Add 1 more top".
   String more(int n) =>
@@ -33,14 +46,58 @@ class SeedTarget {
   };
 }
 
-const seedGoal = 14;
+/// The user's suggested total: their rows' suggestions summed. Never a
+/// fixed number — it follows [seedTargets] / [seedWomenswearRows].
+int seedGoalFor({required bool dresses}) =>
+    seedRows(dresses: dresses).fold(0, (sum, t) => sum + t.target);
 
+/// Every user's rows (backend `REAL_WARDROBE_TARGETS` + `REAL_WARDROBE_MINIMUMS`).
+/// Add a category by adding a row here and in the backend.
 const seedTargets = <SeedTarget>[
-  SeedTarget('tops', 'Tops', 5),
-  SeedTarget('bottoms', 'Bottoms', 4),
+  SeedTarget('tops', 'Tops', 5, minimum: 2),
+  SeedTarget('bottoms', 'Bottoms', 4, minimum: 2),
   SeedTarget('shoes', 'Shoes', 3),
   SeedTarget('outerwear', 'Outerwear', 2),
 ];
+
+/// Womenswear only: this many dresses meet the minimum in place of the tops
+/// and bottoms (backend `DRESS_MINIMUM`).
+const seedDressMinimum = 2;
+
+/// Rows added for womenswear users (backend `WOMENSWEAR_TARGETS`): part of
+/// their suggestion, so the starter wardrobe retires only once these are
+/// met too. Dresses turn green at [seedDressMinimum].
+const seedWomenswearRows = <SeedTarget>[
+  SeedTarget('dresses', 'Dresses', 2, minimum: seedDressMinimum),
+];
+
+/// The user's rows: [seedTargets], plus [seedWomenswearRows] for
+/// womenswear. Every count the user sees is derived from these.
+List<SeedTarget> seedRows({required bool dresses}) => [
+  ...seedTargets,
+  if (dresses) ...seedWomenswearRows,
+];
+
+const _separates = {'tops', 'bottoms'};
+
+/// The minimum in words: "2 tops and 2 bottoms (or 2 dresses)".
+String seedMinimumText({required bool dresses}) {
+  final tops = seedTargets.firstWhere((t) => t.category == 'tops').minimum;
+  final bottoms = seedTargets
+      .firstWhere((t) => t.category == 'bottoms')
+      .minimum;
+  return '$tops tops and $bottoms bottoms'
+      '${dresses ? ' (or $seedDressMinimum dresses)' : ''}';
+}
+
+/// Whether dresses count toward the minimum: users shown womenswear (any
+/// shopping style but menswear) — backend `counts_dresses`.
+final seedCountsDressesProvider = Provider<bool>((ref) {
+  final style =
+      ref.watch(authControllerProvider).currentUser?.shoppingStyle ??
+      ref.watch(onboardingControllerProvider).shoppingStyle;
+  return style != 'mens';
+});
 
 /// The six categories the add/verify forms offer (Stitch order). The backend
 /// also has `bags` / `jewelry`; a scan that lands there keeps its category —
@@ -65,29 +122,84 @@ String seedCategoryLabel(String category) {
 
 /// Per-category counts of the user's real (non-starter) items.
 class SeedProgress {
-  const SeedProgress(this.counts);
+  const SeedProgress(this.counts, {this.dresses = false});
 
-  factory SeedProgress.of(Iterable<String> categories) {
+  factory SeedProgress.of(Iterable<String> categories, {bool dresses = false}) {
     final counts = <String, int>{};
     for (final c in categories) {
       counts[c] = (counts[c] ?? 0) + 1;
     }
-    return SeedProgress(counts);
+    return SeedProgress(counts, dresses: dresses);
   }
 
   final Map<String, int> counts;
 
+  /// Womenswear ([seedCountsDressesProvider]): the Dresses row is part of
+  /// the user's suggestion, and dresses meet the minimum.
+  final bool dresses;
+
+  /// The user's rows: the suggested mix, plus Dresses for womenswear.
+  List<SeedTarget> get rows => seedRows(dresses: dresses);
+
+  /// Every real piece, bonus categories included.
   int get total => counts.values.fold(0, (a, b) => a + b);
   int countOf(String category) => counts[category] ?? 0;
-  int get remaining => (seedGoal - total).clamp(0, seedGoal);
-  bool get complete => total >= seedGoal;
 
-  /// The target furthest from done (first in [seedTargets] order on a tie),
-  /// or null once every target is met.
+  /// The user's suggested total: their rows' suggestions summed — the ring's
+  /// "x/[goal]".
+  int get goal => rows.fold(0, (sum, t) => sum + t.target);
+
+  /// Pieces toward [goal]: each row up to its suggestion (ten tops count as
+  /// five; bags and belts are a bonus, not counted).
+  int get toward =>
+      rows.fold(0, (sum, t) => sum + countOf(t.category).clamp(0, t.target));
+
+  int get remaining => goal - toward;
+
+  /// Every one of the user's rows at its suggestion: the backend has
+  /// switched to wardrobe mode (`real_wardrobe_ready`).
+  bool get complete => remaining == 0;
+
+  /// [t]'s row is green: at its minimum, and holding at least one piece.
+  bool rowMet(SeedTarget t) =>
+      countOf(t.category) >= (t.minimum < 1 ? 1 : t.minimum);
+
+  /// Every minimum met — for womenswear, [seedDressMinimum] dresses stand in
+  /// for the tops and bottoms (backend `real_wardrobe_minimum_met`).
+  bool get minimumMet {
+    bool met(SeedTarget t) => countOf(t.category) >= t.minimum;
+    final others = seedTargets
+        .where((t) => !_separates.contains(t.category))
+        .every(met);
+    final separates = seedTargets
+        .where((t) => _separates.contains(t.category))
+        .every(met);
+    return others &&
+        (separates || (dresses && countOf('dresses') >= seedDressMinimum));
+  }
+
+  /// Pieces still needed for the minimum: the tops and bottoms short of it,
+  /// or (womenswear) the dresses, whichever is fewer.
+  int get toMinimum {
+    var separates = 0;
+    for (final t in seedTargets) {
+      final short = t.minimum - countOf(t.category);
+      if (short > 0) separates += short;
+    }
+    if (!dresses) return separates;
+    final viaDresses = (seedDressMinimum - countOf('dresses')).clamp(
+      0,
+      seedDressMinimum,
+    );
+    return separates < viaDresses ? separates : viaDresses;
+  }
+
+  /// The row furthest from its suggestion (first in [rows] order on a tie),
+  /// or null once every row is met.
   SeedTarget? get biggestGap {
     SeedTarget? best;
     var bestGap = 0;
-    for (final t in seedTargets) {
+    for (final t in rows) {
       final gap = t.target - countOf(t.category);
       if (gap > bestGap) {
         best = t;

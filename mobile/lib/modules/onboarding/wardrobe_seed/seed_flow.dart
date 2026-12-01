@@ -134,7 +134,7 @@ Future<WardrobeItem> seedCreateItem(
 /// Null when the library is off (the picker reported no access).
 Future<List<XFile>?> seedPickPhotos(
   BuildContext context, {
-  int max = seedGoal,
+  required int max,
 }) async {
   final List<XFile> picked;
   try {

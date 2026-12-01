@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
@@ -6,20 +7,22 @@ import 'seed_progress.dart';
 import 'seed_ui.dart';
 
 /// "Why 14 items?" (Stitch `why_15_items_bottom_sheet`, retargeted to the
-/// backend's 14): the target mix and why it stops there.
+/// backend's 14): the target mix, the minimum that already unlocks your own
+/// wardrobe, and why it stops there.
 Future<void> showWhyFifteenSheet(BuildContext context) =>
     AppBottomSheet.show<void>(
       context,
       builder: (_) => const _WhyFifteenSheet(),
     );
 
-class _WhyFifteenSheet extends StatelessWidget {
+class _WhyFifteenSheet extends ConsumerWidget {
   const _WhyFifteenSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dresses = ref.watch(seedCountsDressesProvider);
     return AppBottomSheet(
-      title: 'Why $seedGoal items?',
+      title: 'Why ${seedGoalFor(dresses: dresses)} items?',
       actions: SeedPrimaryButton(
         label: 'Got it',
         onPressed: () => Navigator.of(context).pop(),
@@ -38,7 +41,7 @@ class _WhyFifteenSheet extends StatelessWidget {
             decoration: seedCard(),
             child: Column(
               children: [
-                for (final t in seedTargets)
+                for (final t in seedRows(dresses: dresses))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
@@ -71,11 +74,20 @@ class _WhyFifteenSheet extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Dresses, bags, belts and scarves are a bonus.',
+                  'Bags, belts and scarves are a bonus.',
                   style: SeedText.body(context).copyWith(color: AppColors.sage),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 24),
+          Text('Can I start with fewer?', style: SeedText.cardTitle(context)),
+          const SizedBox(height: 6),
+          Text(
+            'Yes: from ${seedMinimumText(dresses: dresses)} you can switch '
+            'to your own wardrobe. Outfits just repeat more until you add '
+            'the rest.',
+            style: SeedText.body(context),
           ),
           const SizedBox(height: 24),
           Text('Why not more now?', style: SeedText.cardTitle(context)),

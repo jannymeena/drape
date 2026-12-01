@@ -468,7 +468,8 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
 
   // ─── Build ───────────────────────────────────────────────────────
 
-  int _total() {
+  /// The seed so far: the saved pieces plus this session's scans.
+  SeedProgress _progress() {
     final items = <String, String>{
       for (final i
           in ref.watch(seedWardrobeProvider).valueOrNull ??
@@ -478,12 +479,15 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
     for (final s in _added) {
       items[s.item.id] = s.item.category;
     }
-    return items.length;
+    return SeedProgress.of(
+      items.values,
+      dresses: ref.watch(seedCountsDressesProvider),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final total = _total();
+    final progress = _progress();
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -501,13 +505,13 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
             onPickInstead: _pickInstead,
             onClose: _close,
           ),
-          _ => _viewfinder(total),
+          _ => _viewfinder(progress),
         },
       ),
     );
   }
 
-  Widget _viewfinder(int total) {
+  Widget _viewfinder(SeedProgress progress) {
     final cam = _cam;
     final size = MediaQuery.sizeOf(context);
     final ready = cam != null && cam.value.isInitialized;
@@ -580,9 +584,9 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            total >= seedGoal
-                                ? '$total added'
-                                : '$total of $seedGoal',
+                            progress.complete
+                                ? '${progress.total} added'
+                                : '${progress.toward} of ${progress.goal}',
                             style: SeedText.option(
                               context,
                             ).copyWith(color: AppColors.white),

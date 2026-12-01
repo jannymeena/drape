@@ -89,8 +89,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                       actions: [
                         TabTopBarAction(
                           icon: _searching ? Icons.close : Icons.search,
-                          tooltip:
-                              _searching ? 'Close search' : 'Search your pieces',
+                          tooltip: _searching
+                              ? 'Close search'
+                              : 'Search your pieces',
                           onPressed: () => _toggleSearch(controller),
                         ),
                         TabTopBarAction(
@@ -121,12 +122,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                         'Favorites',
                         ...WardrobeCategoryFilter.values.map((f) => f.label),
                       ],
-                      selectedIndex:
-                          state.favoritesOnly ? 0 : state.category.index + 1,
+                      selectedIndex: state.favoritesOnly
+                          ? 0
+                          : state.category.index + 1,
                       onSelected: (i) => i == 0
                           ? controller.selectFavorites()
                           : controller.selectCategory(
-                              WardrobeCategoryFilter.values[i - 1]),
+                              WardrobeCategoryFilter.values[i - 1],
+                            ),
                     ),
                     const SizedBox(height: 16),
                     ..._buildLowCountBanner(),
@@ -134,8 +137,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                     // Under the grid once it has something to show — not
                     // under the loading spinner. The full empty state has its
                     // own CTA.
-                    if (!_isLoading(state) &&
-                        !_showsFullEmptyState(state)) ...[
+                    if (!_isLoading(state) && !_showsFullEmptyState(state)) ...[
                       const SizedBox(height: 24),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -269,7 +271,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         state.items.isEmpty;
   }
 
-  /// Starter-transition card: the Build My Wardrobe progress (15-item ring +
+  /// Starter-transition card: the Build My Wardrobe progress (goal ring +
   /// per-category bars over the user's real items), shown while the
   /// wardrobe still holds starter items and the seed isn't complete.
   /// Wardrobe-wide counts, not the loaded grid, so it's the same on every
@@ -278,11 +280,16 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final capacity = ref.watch(wardrobeCapacityProvider).valueOrNull;
     if (capacity == null || capacity.activeStarterItems == 0) return const [];
     final progress = ref.watch(starterSeedProgressProvider).valueOrNull;
-    if (progress == null || progress.realWardrobeReady) return const [];
+    // Every row met: the backend has switched to wardrobe mode.
+    if (progress == null || progress.complete) return const [];
     return [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: StarterSeedCard(progress: progress, onTap: _openAddSheet),
+        child: StarterSeedCard(
+          progress: progress,
+          onTap: _openAddSheet,
+          onEnable: () => enableWardrobeMode(context, ref),
+        ),
       ),
       const SizedBox(height: 16),
     ];
@@ -349,27 +356,29 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
 
   Future<void> _onFavorite(String itemId) async {
     try {
-      await ref.read(wardrobeControllerProvider.notifier).toggleFavorite(itemId);
+      await ref
+          .read(wardrobeControllerProvider.notifier)
+          .toggleFavorite(itemId);
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
   WardrobeItemData _toCardData(WardrobeItem item) => WardrobeItemData(
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        imageUrl: item.displayImageUrl,
-        mannequinShot: item.showsMannequinShot,
-        processing: item.awaitingMannequinShot,
-        backgroundAsset: wardrobeBackgroundFor(item.id),
-        colorHex: item.colorHex,
-        favorited: item.isFavorite,
-        starter: item.isStarterWardrobe,
-      );
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    imageUrl: item.displayImageUrl,
+    mannequinShot: item.showsMannequinShot,
+    processing: item.awaitingMannequinShot,
+    backgroundAsset: wardrobeBackgroundFor(item.id),
+    colorHex: item.colorHex,
+    favorited: item.isFavorite,
+    starter: item.isStarterWardrobe,
+  );
 
   void _openAddSheet() {
     ref.read(analyticsProvider).capture(AnalyticsEvents.wardrobeFabTapped);
@@ -405,9 +414,9 @@ class _SearchField extends StatelessWidget {
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: 'Search your pieces...',
-                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.taupe,
-                    ),
+                hintStyle: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppColors.taupe),
               ),
             ),
           ),
@@ -430,8 +439,11 @@ class _MessageBlock extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(40, 48, 40, 24),
       child: Column(
         children: [
-          const Icon(Icons.checkroom_outlined,
-              color: AppColors.taupeSoft, size: 48),
+          const Icon(
+            Icons.checkroom_outlined,
+            color: AppColors.taupeSoft,
+            size: 48,
+          ),
           const SizedBox(height: 16),
           Text(
             message,

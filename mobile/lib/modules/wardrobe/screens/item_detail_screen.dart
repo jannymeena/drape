@@ -13,6 +13,7 @@ import '../models/wardrobe_item.dart';
 import '../wardrobe_backgrounds.dart';
 import '../wardrobe_controller.dart';
 import '../wardrobe_service.dart';
+import '../widgets/add_to_wardrobe_sheet.dart';
 import '../widgets/remove_confirmation_modal.dart';
 import '../widgets/wardrobe_picture.dart';
 import 'manual_entry_screen.dart';
@@ -170,9 +171,18 @@ class ItemDetailScreen extends ConsumerWidget {
       context.pop();
     } on ApiException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          // Wardrobe mode can't drop below the minimum: add first.
+          action: e.code == 'below_minimum'
+              ? SnackBarAction(
+                  label: 'Add items',
+                  onPressed: () => showAddToWardrobeSheet(context, ref),
+                )
+              : null,
+        ),
+      );
     }
   }
 }

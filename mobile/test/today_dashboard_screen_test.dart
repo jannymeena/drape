@@ -10,6 +10,7 @@ import 'package:mobile/modules/onboarding/models/onboarding_status.dart';
 import 'package:mobile/modules/onboarding/onboarding_service.dart';
 import 'package:mobile/modules/notifications/models/app_notification.dart';
 import 'package:mobile/modules/notifications/notifications_controller.dart';
+import 'package:mobile/shared/theme/app_colors.dart';
 import 'package:mobile/modules/today/day_plans_service.dart';
 import 'package:mobile/modules/today/models/day_plan.dart';
 import 'package:mobile/modules/today/models/today_dashboard.dart';
@@ -383,7 +384,7 @@ void main() {
     });
 
     testWidgets(
-      'starter mode: the seed card lists the categories still short',
+      'starter mode: the seed card shows every row, green from its minimum',
       (tester) async {
         _tallSurface(tester);
         _stubGeolocator(tester);
@@ -391,22 +392,58 @@ void main() {
           _host(
             _StubService(_frame(wardrobeMode: 'starter')),
             capacity: const WardrobeCapacity(
-              used: 6,
+              used: 5,
               isPro: false,
               visibleTotal: 14,
             ),
-            seed: const SeedProgress({'tops': 2, 'bottoms': 4}),
+            seed: const SeedProgress({'tops': 1, 'bottoms': 4}, dresses: true),
           ),
         );
         await _settle(tester);
         expect(find.byType(StarterSeedCard), findsOneWidget);
-        expect(find.text('Enable wardrobe mode'), findsOneWidget);
-        expect(find.text('6/14'), findsOneWidget);
-        expect(find.text('2/5'), findsOneWidget);
-        // Bottoms met its target, so it leaves the card.
-        expect(find.text('Bottoms'), findsNothing);
+        expect(find.text('Enable wardrobe mode'), findsOneWidget); // title
+        // Womenswear's goal: 14 + the Dresses row's 2.
+        expect(find.text('5/16'), findsOneWidget);
+        // Every row stays, met or not; womenswear (the default) adds Dresses.
+        for (final row in [
+          'Tops',
+          'Bottoms',
+          'Shoes',
+          'Outerwear',
+          'Dresses',
+        ]) {
+          expect(find.text(row), findsOneWidget);
+        }
+        Color? colorOf(String text) =>
+            tester.widget<Text>(find.text(text)).style?.color;
+        expect(colorOf('4/4'), AppColors.sage); // bottoms: at its minimum
+        expect(colorOf('1/5'), isNot(AppColors.sage)); // tops: short of 2
+        // Below the minimum: no switch yet.
+        expect(find.text('Add more items'), findsNothing);
       },
     );
+
+    testWidgets('starter mode: at the minimum the card offers wardrobe mode', (
+      tester,
+    ) async {
+      _tallSurface(tester);
+      _stubGeolocator(tester);
+      await tester.pumpWidget(
+        _host(
+          _StubService(_frame(wardrobeMode: 'starter')),
+          capacity: const WardrobeCapacity(
+            used: 4,
+            isPro: false,
+            visibleTotal: 14,
+          ),
+          seed: const SeedProgress({'tops': 2, 'bottoms': 2}),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('Add more items'), findsOneWidget);
+      // The title and the button.
+      expect(find.text('Enable wardrobe mode'), findsNWidgets(2));
+    });
 
     testWidgets('a look of cut-outs lies as a flat-lay', (tester) async {
       _tallSurface(tester);

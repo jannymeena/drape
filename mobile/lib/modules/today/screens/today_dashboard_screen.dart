@@ -588,7 +588,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   }
 
   /// "Enable wardrobe mode": while Today styles from the starter wardrobe
-  /// (backend `wardrobe_mode`), the Wardrobe tab's seed card — 14-item ring
+  /// (backend `wardrobe_mode`), the Wardrobe tab's seed card — goal ring
   /// and the categories still short of target. Not dismissible; left out
   /// while the counts load. Tapping it opens the add sheet.
   List<Widget> _starterBanner(TodayDashboard dashboard) {
@@ -599,7 +599,14 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     final fresh = ref.watch(starterSeedProgressProvider).valueOrNull;
     if (fresh != null) _keep('seed', fresh.counts);
     final kept = (_kept['seed'] as Map?)?.cast<String, int>();
-    final progress = fresh ?? (kept == null ? null : SeedProgress(kept));
+    final progress =
+        fresh ??
+        (kept == null
+            ? null
+            : SeedProgress(
+                kept,
+                dresses: ref.watch(seedCountsDressesProvider),
+              ));
     if (progress == null) return const [];
     return [
       const SizedBox(height: 20),
@@ -608,6 +615,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
         properties: const {'source': 'starter'},
         child: StarterSeedCard(
           progress: progress,
+          onEnable: () => enableWardrobeMode(context, ref),
           onTap: () {
             ref
                 .read(analyticsProvider)

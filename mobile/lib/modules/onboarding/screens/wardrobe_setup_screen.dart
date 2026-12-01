@@ -18,15 +18,17 @@ import 'blueprint_reveal_screen.dart';
 
 /// Build My Wardrobe — the last onboarding step (Stitch "Add your clothes"),
 /// in the Style Blueprint's look (header, type scale, cards, sticky button).
-/// The user seeds their wardrobe with ~14 real items in the target mix
+/// The user seeds their wardrobe with real items in their rows' mix
 /// (`seedTargets`), three ways:
 ///   * Upload photos → photo tips → camera roll → `SeedBatchScreen` (each
 ///     photo scanned and saved one by one)
 ///   * Scan an item → `SeedScanScreen` (live viewfinder)
 ///   * Add one manually → `SeedAddItemScreen`
 /// "Continue with starter wardrobe" assigns the starter wardrobe (shop products for the user's
-/// shopping style, retired as real items arrive) and ends onboarding; at 14+
-/// items "Continue" ends it without one.
+/// shopping style, retired as real items arrive) and ends onboarding; from
+/// the minimum (2 tops + 2 bottoms, or 2 dresses for womenswear) "Continue"
+/// ends it without one — the user's own wardrobe. Both are offered until the
+/// suggested 14.
 class WardrobeSetupScreen extends ConsumerStatefulWidget {
   static const path = '/onboarding/wardrobe-setup';
   static const name = 'wardrobe_setup';
@@ -49,7 +51,10 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
     );
     if (!mounted || choice == null) return;
     if (choice == PhotoTipsChoice.scan) return _scan();
-    final picked = await seedPickPhotos(context);
+    final picked = await seedPickPhotos(
+      context,
+      max: seedGoalFor(dresses: ref.read(seedCountsDressesProvider)),
+    );
     if (!mounted) return;
     if (picked == null) {
       setState(() => _photosDenied = true);
@@ -89,7 +94,11 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final items = ref.watch(seedWardrobeProvider).valueOrNull ?? const [];
-    final progress = SeedProgress.of(items.map((i) => i.category));
+    final dresses = ref.watch(seedCountsDressesProvider);
+    final progress = SeedProgress.of(
+      items.map((i) => i.category),
+      dresses: dresses,
+    );
     final busy = _finishing;
     void Function() guard(VoidCallback f) => () {
       if (!busy) f();
@@ -117,8 +126,11 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Add at least $seedGoal items so your first outfits '
-                              'come from your own closet.',
+                              'Add at least '
+                              '${seedMinimumText(dresses: dresses)} so your '
+                              'outfits come from your own closet. '
+                              '${progress.goal} '
+                              'pieces give them real variety.',
                               style: SeedText.subtitle(context),
                             ),
                             const SizedBox(height: 16),
@@ -193,8 +205,9 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                 button: SeedPrimaryButton(
                   label: 'Continue',
                   busy: busy,
-                  // Enabled at 14 items; before that, "Continue with starter wardrobe".
-                  onPressed: progress.complete ? _continue : null,
+                  // Enabled at the minimum; "Continue with starter wardrobe"
+                  // stays on offer until the suggested 14.
+                  onPressed: progress.minimumMet ? _continue : null,
                 ),
               ),
             ],
@@ -314,7 +327,7 @@ class _RecommendedPill extends StatelessWidget {
   );
 }
 
-/// The hub's footer strip on the progress card: opens "Why 14 items?".
+/// The hub's footer strip on the progress card: opens "Why N items?" (N = their goal).
 class _WhyStrip extends StatelessWidget {
   const _WhyStrip();
 

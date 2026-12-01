@@ -147,6 +147,25 @@ void main() {
       expect(p.headline, 'Start your curated wardrobe');
     });
 
+    test('the minimum: 2 tops + 2 bottoms, or 2 dresses for womenswear', () {
+      const separates = SeedProgress({'tops': 2, 'bottoms': 1}, dresses: true);
+      expect(separates.minimumMet, isFalse);
+      expect(separates.toMinimum, 1);
+      const met = SeedProgress({'tops': 2, 'bottoms': 2});
+      expect(met.minimumMet, isTrue);
+      expect(
+        const SeedProgress({'dresses': 2}, dresses: true).minimumMet,
+        isTrue,
+      );
+      expect(const SeedProgress({'dresses': 2}).minimumMet, isFalse);
+      expect(const SeedProgress({}, dresses: true).toMinimum, 2);
+      expect(const SeedProgress({}).toMinimum, 4);
+      // A row is green from its minimum; a 0-minimum row from its first piece.
+      final shoes = seedTargets.firstWhere((t) => t.category == 'shoes');
+      expect(const SeedProgress({}).rowMet(shoes), isFalse);
+      expect(const SeedProgress({'shoes': 1}).rowMet(shoes), isTrue);
+    });
+
     test('asks for the category furthest from its target (the mock: 9/14)', () {
       final p = SeedProgress.of(
         _mix({
@@ -160,7 +179,7 @@ void main() {
       expect(p.headline, 'Almost there. Add 2 more tops.');
     });
 
-    test('bonus categories count toward 14; a missing target is asked for', () {
+    test('each row counts up to its suggestion; bonus pieces don\'t', () {
       final p = SeedProgress.of(
         _mix({
           'tops': 5,
@@ -174,14 +193,15 @@ void main() {
 
       final bonus = SeedProgress.of(
         _mix({
-          'tops': 5,
+          'tops': 9,
           'bottoms': 4,
           'shoes': 3,
           'outerwear': 1,
-          'dresses': 1,
+          'bags': 2,
         }).map((i) => i.category),
       );
-      expect(bonus.complete, isTrue); // the dress still counts toward 14
+      expect(bonus.toward, 13); // extra tops and the bags don't count
+      expect(bonus.complete, isFalse);
       final short = SeedProgress.of(
         _mix({
           'tops': 5,
@@ -221,26 +241,42 @@ void main() {
     expect(seedKnownHex('navy'), '#22324E');
   });
 
-  testWidgets('the hub counts real items and offers Continue at 14', (
-    tester,
-  ) async {
-    final service = _FakeWardrobe(items: _mix({'tops': 3}));
-    await _pump(tester, service, const WardrobeSetupScreen());
-    expect(find.text('3/14'), findsOneWidget);
-    expect(find.text('3/5'), findsOneWidget); // tops row
-    expect(find.text('Continue with starter wardrobe'), findsOneWidget);
-    expect(_continueEnabled(tester), isFalse); // shown, but not until 14
+  testWidgets(
+    'the hub offers Continue from the minimum, the starter until the goal',
+    (tester) async {
+      final service = _FakeWardrobe(items: _mix({'tops': 3}));
+      await _pump(tester, service, const WardrobeSetupScreen());
+      // Womenswear (the default): 14 + the Dresses row's 2.
+      expect(find.text('3/16'), findsOneWidget);
+      expect(find.text('3/5'), findsOneWidget); // tops row
+      expect(find.text('Continue with starter wardrobe'), findsOneWidget);
+      expect(_continueEnabled(tester), isFalse); // no bottoms yet
 
-    service.items = _mix({'tops': 5, 'bottoms': 4, 'shoes': 3, 'outerwear': 2});
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(WardrobeSetupScreen)),
-    );
-    container.invalidate(seedWardrobeProvider);
-    await tester.pumpAndSettle();
-    expect(find.text('14/14'), findsOneWidget);
-    expect(_continueEnabled(tester), isTrue);
-    expect(find.text('Continue with starter wardrobe'), findsNothing);
-  });
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(WardrobeSetupScreen)),
+      );
+      // The minimum (2 tops + 2 bottoms): Continue, with the starter still on
+      // offer.
+      service.items = _mix({'tops': 3, 'bottoms': 2});
+      container.invalidate(seedWardrobeProvider);
+      await tester.pumpAndSettle();
+      expect(_continueEnabled(tester), isTrue);
+      expect(find.text('Continue with starter wardrobe'), findsOneWidget);
+
+      service.items = _mix({
+        'tops': 5,
+        'bottoms': 4,
+        'shoes': 3,
+        'outerwear': 2,
+        'dresses': 2,
+      });
+      container.invalidate(seedWardrobeProvider);
+      await tester.pumpAndSettle();
+      expect(find.text('16/16'), findsOneWidget);
+      expect(_continueEnabled(tester), isTrue);
+      expect(find.text('Continue with starter wardrobe'), findsNothing);
+    },
+  );
 
   testWidgets('Add an item needs a name and a category before it saves', (
     tester,
@@ -301,7 +337,7 @@ void main() {
     expect(service.created.single.name, 'White Oxford Shirt');
     expect(find.text('IMPORTED WARDROBE (1)'), findsOneWidget);
     expect(find.text('1 Auto-Categorized'), findsOneWidget);
-    expect(find.text('Add 13 more to continue'), findsOneWidget);
+    expect(find.text('Add 2 more to continue'), findsOneWidget);
   });
 
   testWidgets('a likely duplicate waits instead of saving', (tester) async {

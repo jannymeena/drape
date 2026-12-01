@@ -6,8 +6,10 @@ import 'seed_progress.dart';
 import 'seed_ui.dart';
 
 /// The seed's progress card, shared by the hub and the batch grid: the
-/// 0/14 ring ("Starter base") beside a bar per target category (tops,
-/// bottoms, shoes, outerwear),
+/// goal ring ("Starter base", 0/N: the user's rows summed) beside a bar per
+/// row (tops, bottoms, shoes, outerwear, and dresses for womenswear). A row's bar and
+/// counter turn green at its minimum, the ring once every minimum is met
+/// (`SeedProgress.minimumMet`),
 /// with an optional [header] above (the batch grid's headline) and
 /// [footer] strip below (the hub's "Why this target mix?").
 class SeedTargetCard extends StatelessWidget {
@@ -24,6 +26,7 @@ class SeedTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ready = progress.minimumMet;
     return Container(
       // The border is painted over the content: as a background it sat under
       // the footer strip, so the bottom corners vanished.
@@ -58,14 +61,15 @@ class SeedTargetCard extends StatelessWidget {
                   child: Column(
                     children: [
                       SeedRing(
-                        value: progress.total / seedGoal,
+                        value: progress.toward / progress.goal,
                         size: 76,
                         stroke: 5,
+                        color: ready ? AppColors.sage : AppColors.espresso,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '${progress.total}/$seedGoal',
+                              '${progress.toward}/${progress.goal}',
                               style: seedSerif(20),
                             ),
                             Text('ITEMS', style: seedLabel(context)),
@@ -101,12 +105,13 @@ class SeedTargetCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     children: [
-                      for (final t in seedTargets)
+                      for (final t in progress.rows)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: _TargetRow(
                             target: t,
                             count: progress.countOf(t.category),
+                            met: progress.rowMet(t),
                           ),
                         ),
                     ],
@@ -123,10 +128,17 @@ class SeedTargetCard extends StatelessWidget {
 }
 
 class _TargetRow extends StatelessWidget {
-  const _TargetRow({required this.target, required this.count});
+  const _TargetRow({
+    required this.target,
+    required this.count,
+    required this.met,
+  });
 
   final SeedTarget target;
   final int count;
+
+  /// At its minimum: bar and counter in green.
+  final bool met;
 
   @override
   Widget build(BuildContext context) {
@@ -146,14 +158,14 @@ class _TargetRow extends StatelessWidget {
             Text(
               '$count/${target.target}',
               style: SeedText.caption(context).copyWith(
-                color: AppColors.espressoDark,
+                color: met ? AppColors.sage : AppColors.espressoDark,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        SeedBar(value: shown / target.target, done: count >= target.target),
+        SeedBar(value: shown / target.target, done: met),
       ],
     );
   }
