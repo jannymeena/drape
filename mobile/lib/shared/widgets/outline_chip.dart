@@ -19,7 +19,7 @@ class OutlineChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = selected ? context.colors.espresso : context.colors.white;
-    final fg = selected ? context.colors.white : context.colors.ink;
+    final fg = selected ? context.colors.onAccent : context.colors.ink;
     final border = selected ? context.colors.espresso : context.colors.taupeSoft;
 
     return Material(

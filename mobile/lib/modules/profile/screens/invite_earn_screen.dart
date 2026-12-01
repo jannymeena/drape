@@ -268,7 +268,7 @@ class _Body extends StatelessWidget {
             onPressed: () =>
                 SharePlus.instance.share(ShareParams(text: _message)),
             style: FilledButton.styleFrom(
-              backgroundColor: context.colors.espressoDark,
+              backgroundColor: context.colors.fillStrong,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

@@ -54,6 +54,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.onAccent,
     required this.cream,
     required this.goldDeep,
+    required this.fillStrong,
+    required this.inkDeep,
+    required this.ctaTop,
+    required this.toast,
   });
 
   final Brightness brightness;
@@ -115,6 +119,22 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// The nudge cards' gold (bars, counters, ring).
   final Color goldDeep;
 
+  /// A strong filled control under white text (dark CTA buttons, selected
+  /// chips, badges): deep espresso in light, a mid espresso in dark — not
+  /// [espressoDark], which is a heading tone (light) in dark.
+  final Color fillStrong;
+
+  /// The darkest text (headings on sheets): [espressoDeep]'s text role —
+  /// that one stays near-black in dark for scrims.
+  final Color inkDeep;
+
+  /// The light end of the espresso CTA gradients (… → [espresso]).
+  final Color ctaTop;
+
+  /// Toasts and snackbars under white text: near-black in light, a raised
+  /// espresso in dark (near-black would vanish into the dark page).
+  final Color toast;
+
   bool get isDark => brightness == Brightness.dark;
 
   static const light = AppPalette(
@@ -151,6 +171,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: Color(0xFFFFFFFF),
     cream: Color(0xFFFFF8EC),
     goldDeep: Color(0xFFC8901C),
+    fillStrong: Color(0xFF512F1B),
+    inkDeep: Color(0xFF18100A),
+    ctaTop: Color(0xFF7B5238),
+    toast: Color(0xFF18100A),
   );
 
   static const dark = AppPalette(
@@ -187,6 +211,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAccent: Color(0xFFFFFFFF),
     cream: Color(0xFF261B12),
     goldDeep: Color(0xFFD9A441),
+    fillStrong: Color(0xFF8E5F43),
+    inkDeep: Color(0xFFF3EBE3),
+    ctaTop: Color(0xFFB98463),
+    toast: Color(0xFF3B2D23),
   );
 
   @override
@@ -230,6 +258,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onAccent: l(onAccent, other.onAccent),
       cream: l(cream, other.cream),
       goldDeep: l(goldDeep, other.goldDeep),
+      fillStrong: l(fillStrong, other.fillStrong),
+      inkDeep: l(inkDeep, other.inkDeep),
+      ctaTop: l(ctaTop, other.ctaTop),
+      toast: l(toast, other.toast),
     );
   }
 }

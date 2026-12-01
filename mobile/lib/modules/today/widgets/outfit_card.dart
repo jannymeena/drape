@@ -556,7 +556,7 @@ class _PrimaryAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null;
-    final fg = filled ? context.colors.white : context.colors.espressoDark;
+    final fg = filled ? context.colors.onAccent : context.colors.espressoDark;
     final decoration = BoxDecoration(
       borderRadius: BorderRadius.circular(12),
       color: filled ? null : context.colors.ivoryWarm,
@@ -564,7 +564,7 @@ class _PrimaryAction extends StatelessWidget {
           ? LinearGradient(
               colors: disabled
                   ? [context.colors.taupeSoft, context.colors.taupeSoft]
-                  : [Color(0xFF7B5238), context.colors.espresso],
+                  : [context.colors.ctaTop, context.colors.espresso],
             )
           : null,
       boxShadow: filled && !disabled ? todayCardShadow : null,

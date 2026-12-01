@@ -128,7 +128,7 @@ class ShopProductCard extends StatelessWidget {
                       child: _Pill(
                         '-${p.discountPercent}%',
                         color: context.colors.error,
-                        ink: context.colors.white,
+                        ink: context.colors.onAccent,
                       ),
                     ),
                   if (badge != null)

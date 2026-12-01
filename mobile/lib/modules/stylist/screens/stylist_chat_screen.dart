@@ -654,7 +654,7 @@ class _LimitCard extends StatelessWidget {
             width: double.infinity,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: onSeePro,

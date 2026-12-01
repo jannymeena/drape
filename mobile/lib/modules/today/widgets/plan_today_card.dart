@@ -98,7 +98,7 @@ class _PlanButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(12)),
         gradient: LinearGradient(
-          colors: [Color(0xFF7B5238), context.colors.espresso],
+          colors: [context.colors.ctaTop, context.colors.espresso],
         ),
         boxShadow: todayCardShadow,
       ),

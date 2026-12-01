@@ -215,7 +215,7 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleMedium!
                                     .copyWith(
                                       fontWeight: FontWeight.w700,
-                                      color: context.colors.espressoDeep,
+                                      color: context.colors.inkDeep,
                                     ),
                               ),
                               const SizedBox(width: 8),

@@ -121,7 +121,7 @@ class OutfitOccasionRetryCard extends StatelessWidget {
             "Couldn't style your $occasionLabel look",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: context.colors.espressoDeep,
+                  color: context.colors.inkDeep,
                   fontWeight: FontWeight.w700,
                 ),
           ),

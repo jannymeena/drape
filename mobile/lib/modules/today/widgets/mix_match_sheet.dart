@@ -196,7 +196,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: context.colors.espressoDeep,
+          backgroundColor: context.colors.toast,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -221,7 +221,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
     messenger.showSnackBar(
       SnackBar(
         content: Text('Saved to favourites'),
-        backgroundColor: context.colors.espressoDeep,
+        backgroundColor: context.colors.toast,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -703,7 +703,7 @@ class _SlotTab extends StatelessWidget {
                 slot.label,
                 maxLines: 1,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: selected ? context.colors.espressoDeep : context.colors.inkSoft,
+                  color: selected ? context.colors.inkDeep : context.colors.inkSoft,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -795,7 +795,7 @@ class _PieceTile extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: text.bodySmall?.copyWith(
                       color: selected
-                          ? context.colors.espressoDeep
+                          ? context.colors.inkDeep
                           : context.colors.inkSoft,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
@@ -1015,7 +1015,7 @@ class _BottomBar extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               gradient: LinearGradient(
-                colors: [Color(0xFF7B5238), context.colors.espresso],
+                colors: [context.colors.ctaTop, context.colors.espresso],
               ),
               boxShadow: const [
                 BoxShadow(

@@ -185,7 +185,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                   ? null
                   : () => Navigator.of(context).pop(_f),
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 disabledBackgroundColor: context.colors.taupeSoft,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

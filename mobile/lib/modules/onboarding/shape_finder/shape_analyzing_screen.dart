@@ -167,7 +167,7 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
                     height: 8,
                     decoration: BoxDecoration(
                       color: i == active
-                          ? context.colors.espressoDark
+                          ? context.colors.fillStrong
                           : context.colors.taupeSoft,
                       shape: BoxShape.circle,
                     ),

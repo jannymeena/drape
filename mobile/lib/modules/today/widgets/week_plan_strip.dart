@@ -207,7 +207,7 @@ class _DayMarker extends StatelessWidget {
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: context.colors.espressoDark,
+            color: context.colors.fillStrong,
             shape: BoxShape.circle,
           ),
           child: Icon(day.icon, size: 13, color: context.colors.onAccent),

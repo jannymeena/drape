@@ -39,7 +39,7 @@ class FreeVsProScreen extends ConsumerWidget {
             child: FilledButton(
               onPressed: () => showProUpgradeSheet(context, ref),
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -160,7 +160,7 @@ class _PlanHead extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: pro ? context.colors.espressoDark : context.colors.white,
+      color: pro ? context.colors.fillStrong : context.colors.white,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(

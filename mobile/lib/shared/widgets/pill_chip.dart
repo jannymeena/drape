@@ -25,7 +25,7 @@ class PillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? context.colors.white : context.colors.inkSoft;
+    final ink = selected ? context.colors.onAccent : context.colors.inkSoft;
     return Semantics(
       button: true,
       selected: selected,

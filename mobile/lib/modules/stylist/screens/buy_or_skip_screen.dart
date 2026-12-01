@@ -420,7 +420,7 @@ class _RecentRow extends StatelessWidget {
                 StylistPill(
                   c.isBuy ? 'BUY' : 'SKIP',
                   color: c.isBuy ? context.colors.sage : context.colors.error,
-                  ink: context.colors.white,
+                  ink: context.colors.onAccent,
                 ),
               ],
             ),
@@ -538,7 +538,7 @@ class _HowCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StylistPill(tag, color: color, ink: context.colors.white),
+        StylistPill(tag, color: color, ink: context.colors.onAccent),
         const SizedBox(height: 12),
         Icon(icon, color: color),
         const SizedBox(height: 6),
@@ -647,7 +647,7 @@ class _PhotosDenied extends StatelessWidget {
             height: 52,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

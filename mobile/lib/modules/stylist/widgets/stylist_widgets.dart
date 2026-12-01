@@ -208,7 +208,7 @@ class StylistComposer extends StatelessWidget {
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: context.colors.espressoDark,
+                          color: context.colors.fillStrong,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -269,7 +269,7 @@ class StylistComposer extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: ready ? context.colors.espressoDark : context.colors.sand,
+                      color: ready ? context.colors.fillStrong : context.colors.sand,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(

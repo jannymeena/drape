@@ -334,7 +334,7 @@ class _BuildingState extends State<_Building>
                           height: 6,
                           decoration: BoxDecoration(
                             color: i <= stage
-                                ? context.colors.espressoDark
+                                ? context.colors.fillStrong
                                 : context.colors.taupeSoft,
                             shape: BoxShape.circle,
                           ),

@@ -346,7 +346,7 @@ class _UnitToggle extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? context.colors.espressoDark : Colors.transparent,
+              color: selected ? context.colors.fillStrong : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(

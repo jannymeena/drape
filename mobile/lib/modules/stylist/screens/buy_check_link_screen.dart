@@ -348,7 +348,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                     height: 56,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: context.colors.espressoDark,
+                        backgroundColor: context.colors.fillStrong,
                         disabledBackgroundColor: context.colors.sand,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),

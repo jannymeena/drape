@@ -639,7 +639,7 @@ class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: context.colors.espressoDark,
+                  color: context.colors.fillStrong,
                   shape: BoxShape.circle,
                 ),
               ),

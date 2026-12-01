@@ -8,6 +8,7 @@ import '../onboarding_controller.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'blueprint_work_screen.dart';
+import '../widgets/blueprint_choice_card.dart';
 
 /// Step 5 of 8 — "Which colours do you gravitate toward?": six palette cards,
 /// any number of which can be picked, and an optional "Colours I avoid" row.
@@ -147,7 +148,6 @@ class _BlueprintPalettesScreenState
 }
 
 /// The mockup's dark brown text.
-const _cardInk = Color(0xFF2A1810);
 
 /// Soft card shadow (the mockup's `shadow-espresso-card`).
 const _cardShadow = [
@@ -178,7 +178,9 @@ class _PaletteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Material(
-      color: selected ? const Color(0xFFFDF5EE) : context.colors.white,
+      color: selected
+          ? (context.colors.isDark ? context.colors.ivoryHigh : const Color(0xFFFDF5EE))
+          : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
@@ -234,7 +236,7 @@ class _PaletteCard extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.55,
-                  color: selected ? context.colors.espresso : _cardInk,
+                  color: selected ? context.colors.espresso : BlueprintChoiceCard.ink(context),
                 ),
               ),
             ],
@@ -309,7 +311,7 @@ class _AvoidRow extends StatelessWidget {
                     style: body.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: _cardInk,
+                      color: BlueprintChoiceCard.ink(context),
                     ),
                     children: [
                       TextSpan(
@@ -421,7 +423,7 @@ class _AvoidChip extends StatelessWidget {
             style: BlueprintText.optionSupport(context).copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: _cardInk,
+              color: BlueprintChoiceCard.ink(context),
             ),
           ),
           Semantics(

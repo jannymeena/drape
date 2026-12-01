@@ -99,7 +99,7 @@ class PreMeasurementScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
                   height: 200,
-                  color: context.colors.espressoDark.withValues(alpha: 0.9),
+                  color: context.colors.fillStrong.withValues(alpha: 0.9),
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.accessibility_new,

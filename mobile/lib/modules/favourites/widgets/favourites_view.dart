@@ -45,7 +45,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: context.colors.espressoDeep,
+          backgroundColor: context.colors.toast,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -57,7 +57,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: context.colors.espressoDeep,
+          backgroundColor: context.colors.toast,
           behavior: SnackBarBehavior.floating,
           // With an action a snackbar stays up until dismissed unless told
           // otherwise (Flutter ≥ 3.29); this one times out like the rest.
@@ -482,7 +482,7 @@ class _SavedHeart extends StatelessWidget {
       button: true,
       label: 'Remove from favourites',
       child: Material(
-        color: context.colors.espressoDark,
+        color: context.colors.fillStrong,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,

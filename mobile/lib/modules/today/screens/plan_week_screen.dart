@@ -57,7 +57,7 @@ class PlanWeekScreen extends ConsumerWidget {
       message = e.message;
     }
     if (!context.mounted) return;
-    showDrapeToast(context, message, background: context.colors.espressoDeep);
+    showDrapeToast(context, message, background: context.colors.toast);
   }
 
   Future<void> _copyLastWeek(BuildContext context, WidgetRef ref) async {
@@ -71,7 +71,7 @@ class PlanWeekScreen extends ConsumerWidget {
       message = e.message;
     }
     if (!context.mounted) return;
-    showDrapeToast(context, message, background: context.colors.espressoDeep);
+    showDrapeToast(context, message, background: context.colors.toast);
   }
 
   static bool _isWeekday(DateTime d) => d.weekday <= DateTime.friday;
@@ -234,7 +234,7 @@ class _ProgressCard extends StatelessWidget {
                 child: Text(
                   '$planned of $total planned',
                   style: text.titleMedium?.copyWith(
-                    color: context.colors.espressoDeep,
+                    color: context.colors.inkDeep,
                     fontSize: 15,
                   ),
                 ),
@@ -290,12 +290,12 @@ class _PresetChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: context.colors.espressoDeep),
+              Icon(icon, size: 18, color: context.colors.inkDeep),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.colors.espressoDeep,
+                  color: context.colors.inkDeep,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -422,7 +422,7 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final fg = filled ? context.colors.white : context.colors.espressoDeep;
+    final fg = filled ? context.colors.onAccent : context.colors.inkDeep;
     final content = SizedBox(
       width: size,
       height: size,
@@ -455,7 +455,7 @@ class _DateTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF7B5238), context.colors.espressoDark],
+                colors: [context.colors.ctaTop, context.colors.fillStrong],
               ),
               boxShadow: _rowShadow,
             ),
@@ -513,7 +513,7 @@ class _PlanChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: context.colors.espressoDeep),
+          Icon(icon, size: 16, color: context.colors.inkDeep),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -522,7 +522,7 @@ class _PlanChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(color: context.colors.espressoDeep),
+              ).textTheme.titleSmall?.copyWith(color: context.colors.inkDeep),
             ),
           ),
         ],
@@ -552,7 +552,7 @@ class _DoneBar extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               gradient: LinearGradient(
-                colors: [Color(0xFF7B5238), context.colors.espresso],
+                colors: [context.colors.ctaTop, context.colors.espresso],
               ),
               boxShadow: const [
                 BoxShadow(

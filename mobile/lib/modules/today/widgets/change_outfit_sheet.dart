@@ -146,7 +146,7 @@ class _ChangeOutfitSheetState extends State<ChangeOutfitSheet> {
                   'What feels off',
                   style: text.titleSmall?.copyWith(
                     fontSize: 15,
-                    color: context.colors.espressoDeep,
+                    color: context.colors.inkDeep,
                   ),
                 ),
               ),
@@ -183,7 +183,7 @@ class _ChangeOutfitSheetState extends State<ChangeOutfitSheet> {
             'Keep these pieces',
             style: text.titleSmall?.copyWith(
               fontSize: 15,
-              color: context.colors.espressoDeep,
+              color: context.colors.inkDeep,
             ),
           ),
           const SizedBox(height: 2),
@@ -282,7 +282,7 @@ class _OtherField extends StatelessWidget {
           minLines: 3,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          style: text.bodyMedium?.copyWith(color: context.colors.espressoDeep),
+          style: text.bodyMedium?.copyWith(color: context.colors.inkDeep),
           decoration: InputDecoration(
             hintText: 'Tell us what you need',
             hintStyle: text.bodyMedium?.copyWith(color: context.colors.taupe),
@@ -427,7 +427,7 @@ class _PieceTile extends StatelessWidget {
               style: text.bodySmall?.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: kept ? context.colors.espressoDeep : context.colors.inkSoft,
+                color: kept ? context.colors.inkDeep : context.colors.inkSoft,
               ),
             ),
           ],
@@ -535,7 +535,7 @@ class _NotForMeCard extends StatelessWidget {
                       Text(
                         'Not for me, do not show this again',
                         style: text.titleSmall?.copyWith(
-                          color: context.colors.espressoDeep,
+                          color: context.colors.inkDeep,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -609,7 +609,7 @@ class _Footer extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: canUpdate
-                  ? [Color(0xFF7B5238), context.colors.espresso]
+                  ? [context.colors.ctaTop, context.colors.espresso]
                   : [context.colors.taupeSoft, context.colors.taupeSoft],
             ),
             boxShadow: canUpdate

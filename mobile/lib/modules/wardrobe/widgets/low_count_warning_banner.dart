@@ -28,20 +28,22 @@ class LowCountWarningBanner extends StatelessWidget {
   });
 
   // Mockup palette (warmer than the capacity banner's amber).
-  static const _amber = Color(0xFFC8A060);
-  static const _track = Color(0xFFE8D8C8);
-  static const _title = Color(0xFF2A1810);
-  static const _subtitle = Color(0xFF6B5848);
 
   @override
   Widget build(BuildContext context) {
+    // The mockup's tones in light; the palette's roles in dark.
+    final c = context.colors;
+    final amber = c.isDark ? c.goldDeep : const Color(0xFFC8A060);
+    final track = c.isDark ? c.sand : const Color(0xFFE8D8C8);
+    final title = c.isDark ? c.ink : const Color(0xFF2A1810);
+    final subtitle = c.isDark ? c.inkSoft : const Color(0xFF6B5848);
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.colors.cream,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _amber),
+        border: Border.all(color: amber),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +51,7 @@ class LowCountWarningBanner extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.warning_rounded, color: _amber, size: 22),
+              Icon(Icons.warning_rounded, color: amber, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -59,7 +61,7 @@ class LowCountWarningBanner extends StatelessWidget {
                       'Add at least $goalItems items for better outfit '
                       'suggestions.',
                       style: textTheme.bodyMedium?.copyWith(
-                        color: _title,
+                        color: title,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -67,7 +69,7 @@ class LowCountWarningBanner extends StatelessWidget {
                     Text(
                       'You have $itemCount '
                       '${itemCount == 1 ? 'item' : 'items'}.',
-                      style: textTheme.bodyMedium?.copyWith(color: _subtitle),
+                      style: textTheme.bodyMedium?.copyWith(color: subtitle),
                     ),
                   ],
                 ),
@@ -75,7 +77,7 @@ class LowCountWarningBanner extends StatelessWidget {
               const SizedBox(width: 10),
               GestureDetector(
                 onTap: onDismiss,
-                child: const Icon(Icons.close, color: _amber, size: 18),
+                child: Icon(Icons.close, color: amber, size: 18),
               ),
             ],
           ),
@@ -86,13 +88,13 @@ class LowCountWarningBanner extends StatelessWidget {
               value:
                   goalItems == 0 ? 0 : (itemCount / goalItems).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: _track,
-              valueColor: const AlwaysStoppedAnimation<Color>(_amber),
+              backgroundColor: track,
+              valueColor: AlwaysStoppedAnimation<Color>(amber),
             ),
           ),
           const SizedBox(height: 12),
           Material(
-            color: _amber,
+            color: amber,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: onScanMore,

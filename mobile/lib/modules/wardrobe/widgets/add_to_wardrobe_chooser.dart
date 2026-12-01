@@ -60,7 +60,9 @@ class AddToWardrobeChooser extends StatelessWidget {
                       Text(
                         'You have $used items. Add $remaining more to reach your limit.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: const Color(0xFF7D5A11),
+                              color: context.colors.isDark
+                                  ? context.colors.goldDark
+                                  : const Color(0xFF7D5A11),
                               fontWeight: FontWeight.w600,
                             ),
                       ),

@@ -66,7 +66,7 @@ class ProSoftNudge extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onSeePro,
                   style: FilledButton.styleFrom(
-                    backgroundColor: context.colors.espressoDark,
+                    backgroundColor: context.colors.fillStrong,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('See Pro'),

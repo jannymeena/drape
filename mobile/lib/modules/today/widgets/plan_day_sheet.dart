@@ -140,7 +140,7 @@ class PlanDaySheet extends StatefulWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: messenger.context.colors.espressoDeep,
+          backgroundColor: messenger.context.colors.toast,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

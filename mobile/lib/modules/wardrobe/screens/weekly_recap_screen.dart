@@ -280,12 +280,20 @@ class _ProTeaserCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFE7EFFA),
+        color: context.colors.isDark
+            ? context.colors.mist
+            : const Color(0xFFE7EFFA),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          const Icon(Icons.auto_awesome, color: Color(0xFF4A6CB6), size: 22),
+          Icon(
+            Icons.auto_awesome,
+            color: context.colors.isDark
+                ? context.colors.mistInk
+                : const Color(0xFF4A6CB6),
+            size: 22,
+          ),
           const SizedBox(height: 10),
           Text(
             text,

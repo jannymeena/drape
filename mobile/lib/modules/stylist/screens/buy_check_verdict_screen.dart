@@ -142,7 +142,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                       height: 52,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: context.colors.espressoDark,
+                          backgroundColor: context.colors.fillStrong,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -157,7 +157,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                       height: 52,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: context.colors.espressoDark,
+                          backgroundColor: context.colors.fillStrong,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),

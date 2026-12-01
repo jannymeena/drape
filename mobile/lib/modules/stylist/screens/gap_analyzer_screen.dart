@@ -733,7 +733,7 @@ class _NotEnough extends ConsumerWidget {
           height: 54,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: context.colors.espressoDark,
+              backgroundColor: context.colors.fillStrong,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -867,7 +867,7 @@ class _Recovery extends StatelessWidget {
           height: 54,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: context.colors.espressoDark,
+              backgroundColor: context.colors.fillStrong,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

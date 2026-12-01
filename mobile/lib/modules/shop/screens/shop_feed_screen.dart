@@ -597,7 +597,7 @@ class _Message extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

@@ -78,7 +78,7 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
         ..showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: context.colors.espressoDeep,
+            backgroundColor: context.colors.toast,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -98,7 +98,7 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
         child: FilledButton(
           onPressed: ready ? _save : null,
           style: FilledButton.styleFrom(
-            backgroundColor: context.colors.espressoDark,
+            backgroundColor: context.colors.fillStrong,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),

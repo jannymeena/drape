@@ -51,7 +51,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
         context,
         message,
         icon: icon,
-        background: context.colors.espressoDeep,
+        background: context.colors.toast,
       );
 
   void _showError(String message) {
@@ -60,7 +60,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: context.colors.espressoDeep,
+          backgroundColor: context.colors.toast,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -241,7 +241,7 @@ class _FilterChips extends StatelessWidget {
       selected: on,
       button: true,
       child: Material(
-        color: on ? context.colors.espressoDark : context.colors.ivoryWarm,
+        color: on ? context.colors.fillStrong : context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: () => onSelect(f),

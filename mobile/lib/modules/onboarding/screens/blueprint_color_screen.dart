@@ -293,7 +293,7 @@ class _ShadeSwatch extends StatelessWidget {
                 width: 16,
                 height: 16,
                 decoration: BoxDecoration(
-                  color: context.colors.espressoDark,
+                  color: context.colors.fillStrong,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -402,7 +402,9 @@ class _UndertoneCard extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? const Color(0xFFFDF5EE) : context.colors.white,
+        color: selected
+          ? (context.colors.isDark ? context.colors.ivoryHigh : const Color(0xFFFDF5EE))
+          : context.colors.white,
         elevation: selected ? 1 : 0,
         shadowColor: const Color(0x332A1810),
         shape: RoundedRectangleBorder(

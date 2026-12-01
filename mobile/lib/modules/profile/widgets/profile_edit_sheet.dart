@@ -298,7 +298,9 @@ class OptionCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: selected ? const Color(0xFFFFF4EE) : context.colors.white,
+        color: selected
+          ? (context.colors.isDark ? context.colors.ivoryHigh : const Color(0xFFFFF4EE))
+          : context.colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(

@@ -46,7 +46,7 @@ Future<void> enableWardrobeMode(BuildContext context, WidgetRef ref) async {
         context,
         e.message,
         icon: Icons.info_outline,
-        background: context.colors.ink,
+        background: context.colors.toast,
         duration: const Duration(seconds: 4),
       );
     }

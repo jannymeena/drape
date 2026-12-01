@@ -78,7 +78,7 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
                   ? () => notifier.buy(chosen)
                   : null,
               style: FilledButton.styleFrom(
-                backgroundColor: context.colors.espressoDark,
+                backgroundColor: context.colors.fillStrong,
                 disabledBackgroundColor: context.colors.taupeSoft,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -265,7 +265,9 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final price = product?.price;
     return Material(
-      color: selected ? const Color(0xFFFFF4EE) : context.colors.white,
+      color: selected
+          ? (context.colors.isDark ? context.colors.ivoryHigh : const Color(0xFFFFF4EE))
+          : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(

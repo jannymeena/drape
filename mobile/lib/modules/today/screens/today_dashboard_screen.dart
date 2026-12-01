@@ -198,7 +198,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: context.colors.espressoDeep,
+          backgroundColor: context.colors.toast,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -348,11 +348,13 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
 
   Widget _appBar() {
     final unread = ref.watch(unreadNotificationsProvider);
-    final now = DateTime.now();
+    // The app day (it turns at 05:00), like the week strip and the plan
+    // pill — not the calendar date, which runs ahead after midnight.
+    final day = appToday();
     return TabTopBar.sliver(
       title: 'Today',
       // "TUE, DEC 1", in the small taupe label style, beside the title.
-      label: '${weekdayShort(now)}, ${monthShort(now)} ${now.day}'
+      label: '${weekdayShort(day)}, ${monthShort(day)} ${day.day}'
           .toUpperCase(),
       pinned: true,
       actions: [

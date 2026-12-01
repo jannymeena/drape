@@ -171,7 +171,7 @@ class _ThemeGalleryScreenState extends State<ThemeGalleryScreen> {
                 OccasionBadge(
                   label: 'Evening',
                   background: context.colors.espresso,
-                  foreground: context.colors.white,
+                  foreground: context.colors.onAccent,
                 ),
                 OccasionBadge(
                   label: 'Recommended',

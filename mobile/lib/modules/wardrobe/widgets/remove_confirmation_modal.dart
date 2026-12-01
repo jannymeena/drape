@@ -112,7 +112,7 @@ class _DialogButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = danger ? context.colors.error : context.colors.white;
-    final fg = danger ? context.colors.white : context.colors.ink;
+    final fg = danger ? context.colors.onAccent : context.colors.ink;
 
     return Material(
       color: bg,
