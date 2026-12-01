@@ -50,8 +50,13 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
   @override
   Widget build(BuildContext context) {
     // The account's theme (Profile → Theme) wins once the profile loads.
+    // Fresh data only: while the hub reloads (right after a settings save)
+    // it still carries the old settings, and applying those flipped the
+    // theme back and forth — a flicker on every switch.
     ref.listen(profileHubProvider, (_, next) {
-      final theme = next.valueOrNull?.settings.theme;
+      // A refresh keeps the old value with `isLoading` set — skip it.
+      if (next.isLoading || !next.hasValue) return;
+      final theme = next.value?.settings.theme;
       if (theme != null) ref.read(themeModeProvider.notifier).apply(theme);
     });
     final current = _destinations[navigationShell.currentIndex];
