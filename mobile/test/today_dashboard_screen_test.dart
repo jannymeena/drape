@@ -306,6 +306,32 @@ void main() {
       expect(needsPlan(), findsNWidgets(6));
       expect(find.byIcon(DayOccasion.workDay.icon), findsWidgets);
     });
+
+    testWidgets("today's plan pill sits right of the name", (tester) async {
+      _tallSurface(tester);
+      _stubGeolocator(tester);
+      await tester.pumpWidget(
+        _host(
+          _StubService(_frame()),
+          plans: [
+            DayPlan(
+              date: appToday(),
+              occasion: DayOccasion.workDay,
+              dress: DressLevel.smartCasual,
+            ),
+          ],
+        ),
+      );
+      await _settle(tester);
+      final name = tester.getRect(find.text('Alex'));
+      final pill = tester.getRect(
+        find.text(
+          '${DayOccasion.workDay.label} · ${DressLevel.smartCasual.label}',
+        ),
+      );
+      expect((pill.center.dy - name.center.dy).abs(), lessThan(6));
+      expect(pill.left, greaterThan(name.right));
+    });
   });
 
   group('outfits from the day\'s plan', () {
@@ -852,20 +878,21 @@ void main() {
     await _settle(tester);
 
     expect(find.text('7°C, feels 4° · Rain'), findsOneWidget);
-    // "GOOD …" left and the date right on one line above the name; weather
-    // on the right of the name's line.
+    // The date beside the "Today" title, on its baseline row; one line above
+    // the name: "GOOD …" on the left, the weather on the right.
+    final title = tester.getRect(find.text('Today'));
     final date = tester.getRect(
       find.textContaining(RegExp(r'^[A-Z]{3}, [A-Z]{3} \d+$')),
     );
-    final hello = tester.getRect(find.textContaining('GOOD '));
+    expect(date.left, greaterThan(title.right));
+    expect(date.bottom, closeTo(title.bottom, 8));
+    final hello = tester.getRect(find.textContaining(RegExp(r'^GOOD [A-Z]+$')));
     final name = tester.getRect(find.text('Alex'));
     final pill = tester.getRect(find.text('7°C, feels 4° · Rain'));
-    expect((hello.center.dy - date.center.dy).abs(), lessThan(4));
     expect(hello.left, closeTo(16, 2));
-    expect(date.right, closeTo(1200 - 16, 2));
-    expect(date.bottom, lessThanOrEqualTo(name.top));
-    expect((pill.center.dy - name.center.dy).abs(), lessThan(4));
-    expect(pill.left, greaterThan(name.right));
+    expect((pill.center.dy - hello.center.dy).abs(), lessThan(4));
+    expect(pill.left, greaterThan(hello.right));
+    expect(pill.bottom, lessThanOrEqualTo(name.top));
     expect(
       pill.right,
       closeTo(1200 - 16 - 12, 2),
@@ -955,7 +982,7 @@ void main() {
     expect(tester.getRect(greeting).right, lessThanOrEqualTo(390 - 16));
   });
 
-  testWidgets('date + weather share a line even on a narrow phone', (
+  testWidgets('a narrow phone moves the weather under the greeting line', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 2400);
@@ -972,9 +999,12 @@ void main() {
     await tester.pumpWidget(_host(_StubService(TodayDashboard.fromJson(json))));
     await _settle(tester);
 
-    // No overflow error (the pill ellipsizes) and it stays on screen.
+    // No overflow: the greeting + date leave too little room, so the pill
+    // drops under them (still on screen, right-aligned).
     expect(tester.takeException(), isNull);
+    final hello = tester.getRect(find.textContaining('GOOD '));
     final pill = tester.getRect(find.textContaining('feels -21°'));
+    expect(pill.top, greaterThan(hello.bottom));
     expect(pill.right, lessThanOrEqualTo(320 - 16));
   });
 

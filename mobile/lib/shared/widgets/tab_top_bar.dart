@@ -10,9 +10,18 @@ import '../theme/app_colors.dart';
 /// It scrolls with the content; put it first in the tab's list (or use
 /// [TabTopBar.sliver] in a `CustomScrollView`).
 class TabTopBar extends StatelessWidget {
-  const TabTopBar({super.key, required this.title, this.actions = const []});
+  const TabTopBar({
+    super.key,
+    required this.title,
+    this.label,
+    this.actions = const [],
+  });
 
   final String title;
+
+  /// A small taupe small-caps label beside the title, on its baseline
+  /// (Today's date). It gives way (ellipsis) before the title does.
+  final String? label;
 
   /// Usually [TabTopBarAction]s.
   final List<Widget> actions;
@@ -26,12 +35,15 @@ class TabTopBar extends StatelessWidget {
   static Widget sliver({
     Key? key,
     required String title,
+    String? label,
     List<Widget> actions = const [],
     bool pinned = false,
   }) => SliverPersistentHeader(
     key: key,
     pinned: pinned,
-    delegate: _SliverBar(TabTopBar(title: title, actions: actions)),
+    delegate: _SliverBar(
+      TabTopBar(title: title, label: label, actions: actions),
+    ),
   );
 
   @override
@@ -43,14 +55,39 @@ class TabTopBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineLarge,
-                ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    flex: label == null ? 1 : 0,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineLarge,
+                      ),
+                    ),
+                  ),
+                  if (label case final label?) ...[
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: AppColors.taupe,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.8,
+                            ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             ...actions,

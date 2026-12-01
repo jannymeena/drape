@@ -348,8 +348,12 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
 
   Widget _appBar() {
     final unread = ref.watch(unreadNotificationsProvider);
+    final now = DateTime.now();
     return TabTopBar.sliver(
       title: 'Today',
+      // "TUE, DEC 1", in the small taupe label style, beside the title.
+      label: '${weekdayShort(now)}, ${monthShort(now)} ${now.day}'
+          .toUpperCase(),
       pinned: true,
       actions: [
         TabTopBarAction(
@@ -432,7 +436,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
   /// Weather pill (its required source credit sits at the bottom of the
   /// screen). The "rain from 5 pm" and day-plan pills join once the backend
   /// sends forecast + plans.
-  /// The weather pill, right of the name.
+  /// The weather pill, at the end of the greeting line.
   Widget? _weatherChip(TodayDashboard dashboard) {
     final w = dashboard.weather;
     if (w == null) return null;
@@ -445,7 +449,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     );
   }
 
-  /// Today's plan pill ("Day off · Casual"), on the line under the name.
+  /// Today's plan pill ("Day off · Casual"), right of the name.
   Widget? _planChip(TodayDashboard dashboard) {
     final plan = ref.watch(dayPlansProvider)[appToday()];
     if (plan == null) return null;
@@ -775,38 +779,35 @@ class _FrameLoading extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(_gutter, 8, _gutter, 0),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed([
-              // These bars stand in for the greeting + date line and the
-              // name + weather line, so their metrics mirror it — otherwise
-              // the heading visibly jumps when the frame lands. Row/Align is
-              // what makes the width stick: ShimmerSkeleton sizes itself with
-              // a Container, whose width loses to the tight cross-axis
+              // These bars stand in for the greeting + weather line and the
+              // name, so their metrics mirror it — otherwise the
+              // heading visibly jumps when the frame lands. Row/Align is what
+              // makes the width stick: ShimmerSkeleton sizes itself with a
+              // Container, whose width loses to the tight cross-axis
               // constraints a SliverList child is handed.
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(width: 120, child: ShimmerSkeleton(height: 14)),
-                  SizedBox(width: 90, child: ShimmerSkeleton(height: 14)),
-                ],
-              ),
-              SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
                   SizedBox(
-                    width: 140,
-                    child: ShimmerSkeleton(
-                      height: 36,
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 170,
+                    width: 160,
                     child: ShimmerSkeleton(
                       height: 28,
                       borderRadius: BorderRadius.all(Radius.circular(999)),
                     ),
                   ),
                 ],
+              ),
+              SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: 140,
+                  child: ShimmerSkeleton(
+                    height: 36,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
+                ),
               ),
               SizedBox(height: 24),
             ]),
@@ -929,11 +930,15 @@ class _AddItemsEmptyState extends StatelessWidget {
 class _Greeting extends StatelessWidget {
   final String name;
 
-  /// Today's plan pill: its own line under the name, on the left.
+  /// Today's plan pill, right of the name.
   final Widget? plan;
 
-  /// Right of the name; shrinks (ellipsis) before the name does past 60%.
+  /// Right end of the greeting line; it shrinks (ellipsis) first, so the
+  /// greeting always shows whole. With less than
+  /// [_minWeatherWidth] left (a narrow phone) it drops under them instead.
   final Widget? weather;
+
+  static const _minWeatherWidth = 110.0;
   const _Greeting({required this.name, this.plan, this.weather});
 
   String _prefix(DateTime now) {
@@ -946,8 +951,6 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final date = '${weekdayShort(now)}, ${monthShort(now)} ${now.day}'
-        .toUpperCase();
     final text = Theme.of(context).textTheme;
     final label = text.labelMedium?.copyWith(
       color: AppColors.taupe,
@@ -957,25 +960,47 @@ class _Greeting extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // "GOOD AFTERNOON" left, the date right — one small-caps line.
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                _prefix(now).toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: label,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(date, style: label),
-          ],
+        // One line: "GOOD AFTERNOON" on the left, the weather on the right
+        // (the date sits beside the "Today" title).
+        LayoutBuilder(
+          builder: (context, c) {
+            final hello = _prefix(now).toUpperCase();
+            final greeting = Text(hello, maxLines: 1, style: label);
+            final pill = weather;
+            if (pill == null) {
+              return Align(alignment: Alignment.centerLeft, child: greeting);
+            }
+            final helloWidth = (TextPainter(
+              text: TextSpan(text: hello, style: label),
+              maxLines: 1,
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout()).width;
+            if (c.maxWidth - helloWidth - 8 < _minWeatherWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  greeting,
+                  const SizedBox(height: 8),
+                  Align(alignment: Alignment.centerRight, child: pill),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                greeting,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Align(alignment: Alignment.centerRight, child: pill),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 6),
-        // The name, with the weather on its right. One line: a long name is
-        // cut with an ellipsis rather than wrapping; the weather keeps up to
-        // 60% of the line.
+        // The name, with today's plan pill on its right. One line: a long
+        // name is cut with an ellipsis rather than wrapping; the pill keeps
+        // up to 60% of the line (its label ellipsizes past that).
         LayoutBuilder(
           builder: (context, c) => Row(
             children: [
@@ -988,20 +1013,16 @@ class _Greeting extends StatelessWidget {
                   style: AppTypography.greeting,
                 ),
               ),
-              if (weather != null) ...[
+              if (plan case final plan?) ...[
                 const SizedBox(width: 8),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
-                  child: weather,
+                  child: plan,
                 ),
               ],
             ],
           ),
         ),
-        if (plan != null) ...[
-          const SizedBox(height: 10),
-          Align(alignment: Alignment.centerLeft, child: plan),
-        ],
       ],
     );
   }
