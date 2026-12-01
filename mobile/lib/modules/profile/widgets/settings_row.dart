@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Standard settings list row: circular icon + label + optional subtitle + trailing.
 /// Used as a child of [SettingsSection].
@@ -30,9 +30,9 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = danger ? AppColors.error : (labelColor ?? AppColors.ink);
-    final iconFg = danger ? AppColors.error : (iconColor ?? AppColors.espresso);
-    final iconBg = iconBackground ?? AppColors.ivoryWarm;
+    final fg = danger ? context.colors.error : (labelColor ?? context.colors.ink);
+    final iconFg = danger ? context.colors.error : (iconColor ?? context.colors.espresso);
+    final iconBg = iconBackground ?? context.colors.ivoryWarm;
 
     return InkWell(
       onTap: onTap,
@@ -73,7 +73,7 @@ class SettingsRow extends StatelessWidget {
               ),
             ),
             trailing ??
-                const Icon(Icons.chevron_right, color: AppColors.taupe, size: 22),
+                Icon(Icons.chevron_right, color: context.colors.taupe, size: 22),
           ],
         ),
       ),

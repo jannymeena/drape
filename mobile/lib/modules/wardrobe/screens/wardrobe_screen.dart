@@ -7,7 +7,7 @@ import '../../shop/screens/shop_feed_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../models/wardrobe_item.dart';
 import '../wardrobe_backgrounds.dart';
@@ -75,7 +75,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final controller = ref.read(wardrobeControllerProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       floatingActionButton: ScrollToTopButton(controller: _scroll),
       body: SafeArea(
         bottom: false,
@@ -164,11 +164,11 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   ) {
     // Nothing known yet for this filter: spinner, never the empty state.
     if (_isLoading(state)) {
-      return const [
+      return [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 64),
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.espresso),
+            child: CircularProgressIndicator(color: context.colors.espresso),
           ),
         ),
       ];
@@ -244,9 +244,9 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         const SizedBox(height: 16),
         Center(
           child: state.loadingMore
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(8),
-                  child: CircularProgressIndicator(color: AppColors.espresso),
+                  child: CircularProgressIndicator(color: context.colors.espresso),
                 )
               : TextButton(
                   onPressed: controller.loadMore,
@@ -424,13 +424,13 @@ class _SearchField extends StatelessWidget {
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppColors.taupe, size: 20),
+          Icon(Icons.search, color: context.colors.taupe, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -444,7 +444,7 @@ class _SearchField extends StatelessWidget {
                 hintText: 'Search your pieces...',
                 hintStyle: Theme.of(
                   context,
-                ).textTheme.bodyMedium?.copyWith(color: AppColors.taupe),
+                ).textTheme.bodyMedium?.copyWith(color: context.colors.taupe),
               ),
             ),
           ),
@@ -467,9 +467,9 @@ class _MessageBlock extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(40, 48, 40, 24),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.checkroom_outlined,
-            color: AppColors.taupeSoft,
+            color: context.colors.taupeSoft,
             size: 48,
           ),
           const SizedBox(height: 16),

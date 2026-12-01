@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 class DrapeTextField extends StatefulWidget {
   final String label;
@@ -47,7 +47,7 @@ class _DrapeTextFieldState extends State<DrapeTextField> {
         ? IconButton(
             icon: Icon(
               _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
               size: 20,
             ),
             onPressed: () => setState(() => _obscured = !_obscured),
@@ -62,39 +62,39 @@ class _DrapeTextFieldState extends State<DrapeTextField> {
       validator: widget.validator,
       onChanged: widget.onChanged,
       textInputAction: widget.textInputAction,
-      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.ink),
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.colors.ink),
       decoration: InputDecoration(
         labelText: widget.label,
         labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
             ),
         floatingLabelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: context.colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         errorText: widget.errorText,
         suffixIcon: widget.suffix ?? defaultSuffix,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.taupeSoft),
+          borderSide: BorderSide(color: context.colors.taupeSoft),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.taupeSoft),
+          borderSide: BorderSide(color: context.colors.taupeSoft),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.espresso, width: 1.5),
+          borderSide: BorderSide(color: context.colors.espresso, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.error),
+          borderSide: BorderSide(color: context.colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+          borderSide: BorderSide(color: context.colors.error, width: 1.5),
         ),
       ),
     );

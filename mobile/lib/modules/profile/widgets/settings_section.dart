@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Settings group: uppercase taupe header + rounded white card holding the rows.
 class SettingsSection extends StatelessWidget {
@@ -28,7 +28,7 @@ class SettingsSection extends StatelessWidget {
             child: Text(
               title!,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: titleColor ?? AppColors.taupe,
+                    color: titleColor ?? context.colors.taupe,
                     letterSpacing: 1.4,
                     fontWeight: FontWeight.w700,
                   ),
@@ -37,9 +37,9 @@ class SettingsSection extends StatelessWidget {
         ],
         Container(
           decoration: BoxDecoration(
-            color: background ?? AppColors.white,
+            color: background ?? context.colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+            border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
           ),
           child: Column(
             children: [
@@ -49,7 +49,7 @@ class SettingsSection extends StatelessWidget {
                   Divider(
                     height: 1,
                     thickness: 1,
-                    color: AppColors.taupeSoft.withValues(alpha: 0.3),
+                    color: context.colors.taupeSoft.withValues(alpha: 0.3),
                     indent: 62,
                     endIndent: 14,
                   ),

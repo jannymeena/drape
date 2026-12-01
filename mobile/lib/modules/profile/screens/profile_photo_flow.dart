@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../models/profile_hub.dart';
@@ -160,18 +160,18 @@ class _CropScreenState extends State<_CropScreen> {
   Widget build(BuildContext context) {
     final side = MediaQuery.sizeOf(context).width - 48;
     return Scaffold(
-      backgroundColor: AppColors.espressoDeep,
+      backgroundColor: context.colors.espressoDeep,
       appBar: AppBar(
-        backgroundColor: AppColors.espressoDeep,
-        foregroundColor: AppColors.white,
+        backgroundColor: context.colors.espressoDeep,
+        foregroundColor: context.colors.onAccent,
         title: const Text('Crop'),
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
-            child: const Text(
+            child: Text(
               'Save',
               style: TextStyle(
-                color: AppColors.white,
+                color: context.colors.onAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -219,9 +219,9 @@ class _CropScreenState extends State<_CropScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Pinch to zoom and drag to position within the circle',
-            style: TextStyle(color: AppColors.brandText),
+            style: TextStyle(color: context.colors.brandText),
           ),
           const Spacer(),
           Padding(
@@ -231,22 +231,22 @@ class _CropScreenState extends State<_CropScreen> {
               children: [
                 TextButton.icon(
                   onPressed: () => setState(() => _turns = (_turns + 1) % 4),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.rotate_90_degrees_cw_outlined,
-                    color: AppColors.white,
+                    color: context.colors.onAccent,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Rotate 90°',
-                    style: TextStyle(color: AppColors.white),
+                    style: TextStyle(color: context.colors.onAccent),
                   ),
                 ),
                 const SizedBox(width: 24),
                 TextButton.icon(
                   onPressed: _reset,
-                  icon: const Icon(Icons.restart_alt, color: AppColors.white),
-                  label: const Text(
+                  icon: Icon(Icons.restart_alt, color: context.colors.onAccent),
+                  label: Text(
                     'Reset',
-                    style: TextStyle(color: AppColors.white),
+                    style: TextStyle(color: context.colors.onAccent),
                   ),
                 ),
               ],
@@ -269,14 +269,14 @@ class _CircleMask extends CustomPainter {
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(
       path,
-      Paint()..color = AppColors.espressoDeep.withValues(alpha: 0.6),
+      Paint()..color = AppPalette.light.espressoDeep.withValues(alpha: 0.6),
     );
     canvas.drawOval(
       rect.deflate(1),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = AppColors.white,
+        ..color = Colors.white, // over the photo, both themes
     );
   }
 

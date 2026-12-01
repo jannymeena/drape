@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../shared/theme/app_colors.dart';
+import '../../shared/theme/app_palette.dart';
 import 'image_compress.dart';
 
 /// An image chosen by the user, ready to upload. Always JPEG after [_toPicked]'s
@@ -48,7 +48,7 @@ Future<PickedImage?> _toPicked(XFile? file) async {
 Future<PickedImage?> pickWardrobeImage(BuildContext context) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: AppColors.ivory,
+    backgroundColor: context.colors.ivory,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -61,22 +61,22 @@ Future<PickedImage?> pickWardrobeImage(BuildContext context) async {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.sand,
+              color: context.colors.sand,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.camera_alt_outlined,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
             title: const Text('Take Photo'),
             onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.photo_library_outlined,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
             title: const Text('Choose from Library'),
             onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),

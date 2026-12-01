@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// The app bar of every screen opened from a tab (second, third, … level):
 /// Flutter's [AppBar] with an espresso back arrow, the title bold and
@@ -41,7 +41,7 @@ class SubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       primary: primary,
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -50,7 +50,7 @@ class SubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       leading: IconButton(
         tooltip: backIcon == Icons.close ? 'Close' : 'Back',
-        icon: Icon(backIcon, color: AppColors.espresso),
+        icon: Icon(backIcon, color: context.colors.espresso),
         onPressed:
             onBack ??
             () => context.canPop()
@@ -62,7 +62,7 @@ class SubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: AppColors.ink,
+          color: context.colors.ink,
           fontWeight: FontWeight.w700,
         ),
       ),

@@ -8,7 +8,7 @@ import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_text_field.dart';
 import '../../../shared/widgets/drape_toast.dart';
@@ -121,10 +121,10 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
     if (_isEditing && !_prefilled) {
       final item = ref.watch(wardrobeItemProvider(widget.itemId!));
       return item.when(
-        loading: () => const _Scaffolded(
+        loading: () => _Scaffolded(
           title: 'Edit Item',
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.espresso),
+            child: CircularProgressIndicator(color: context.colors.espresso),
           ),
         ),
         error: (e, _) => _Scaffolded(
@@ -151,7 +151,7 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
 
   Widget _form(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         child: Column(
           children: [
@@ -246,8 +246,8 @@ class _ManualEntryScreenState extends ConsumerState<ManualEntryScreen> {
               child: DrapeButton(
                 label: _isEditing ? 'Save Changes' : 'Add to Wardrobe',
                 loading: _submitting,
-                leading: const Icon(Icons.inventory_2_outlined,
-                    color: AppColors.white, size: 18),
+                leading: Icon(Icons.inventory_2_outlined,
+                    color: context.colors.onAccent, size: 18),
                 onPressed: _submitting ? null : _submit,
               ),
             ),
@@ -397,7 +397,7 @@ class _Scaffolded extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         child: Column(
           children: [
@@ -440,7 +440,7 @@ class _PhotoTile extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 16 / 13,
         child: Material(
-          color: AppColors.tanFixed.withValues(alpha: 0.5),
+          color: context.colors.tanFixed.withValues(alpha: 0.5),
           child: InkWell(
             onTap: onTap,
             child: preview != null
@@ -460,14 +460,14 @@ class _PhotoTile extends StatelessWidget {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.espresso.withValues(alpha: 0.9),
+                            color: context.colors.espresso.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.photo_camera_outlined,
-                                  color: AppColors.white, size: 14),
+                              Icon(Icons.photo_camera_outlined,
+                                  color: context.colors.onAccent, size: 14),
                               const SizedBox(width: 6),
                               Text(
                                 'CHANGE',
@@ -475,7 +475,7 @@ class _PhotoTile extends StatelessWidget {
                                     .textTheme
                                     .labelSmall
                                     ?.copyWith(
-                                      color: AppColors.white,
+                                      color: context.colors.onAccent,
                                       letterSpacing: 1.2,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -490,13 +490,13 @@ class _PhotoTile extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add_a_photo_outlined,
-                      color: AppColors.espresso, size: 40),
+                  Icon(Icons.add_a_photo_outlined,
+                      color: context.colors.espresso, size: 40),
                   const SizedBox(height: 8),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                           letterSpacing: 1.6,
                           fontWeight: FontWeight.w700,
                         ),
@@ -524,7 +524,7 @@ class _Section extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.taupe,
+                color: context.colors.taupe,
                 letterSpacing: 1.4,
                 fontWeight: FontWeight.w700,
               ),
@@ -580,11 +580,11 @@ class _SelectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.espresso : AppColors.white,
+      color: selected ? context.colors.espresso : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: selected ? AppColors.espresso : AppColors.taupeSoft,
+          color: selected ? context.colors.espresso : context.colors.taupeSoft,
         ),
       ),
       child: InkWell(
@@ -595,7 +595,7 @@ class _SelectChip extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected ? AppColors.white : AppColors.ink,
+                  color: selected ? context.colors.onAccent : context.colors.ink,
                   fontWeight: FontWeight.w600,
                 ),
           ),
@@ -668,7 +668,7 @@ class _ColorTile extends StatelessWidget {
               color: swatch.color,
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected ? AppColors.espresso : AppColors.taupeSoft,
+                color: selected ? context.colors.espresso : context.colors.taupeSoft,
                 width: selected ? 2 : 1,
               ),
             ),
@@ -677,7 +677,7 @@ class _ColorTile extends StatelessWidget {
           Text(
             swatch.label.toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),

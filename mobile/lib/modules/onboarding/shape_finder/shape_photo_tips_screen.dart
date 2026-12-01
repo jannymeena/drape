@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../widgets/blueprint_scaffold.dart';
 import '../widgets/privacy_sheet.dart';
@@ -121,7 +121,7 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check, size: 16, color: AppColors.sage),
+                      Icon(Icons.check, size: 16, color: context.colors.sage),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -139,7 +139,7 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
         ),
         const SizedBox(height: 16),
         ShapeFinderCard(
-          color: AppColors.ivoryDim,
+          color: context.colors.ivoryDim,
           shadow: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +160,7 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                     width: 100,
                     padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -210,8 +210,8 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                                   ),
                                   width: 5,
                                   height: 5,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.taupe,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.taupe,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -248,7 +248,7 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                 Checkbox(
                   value: _consent,
                   onChanged: (v) => setState(() => _consent = v ?? false),
-                  activeColor: AppColors.espressoDark,
+                  activeColor: context.colors.espressoDark,
                 ),
                 Expanded(
                   child: Text.rich(
@@ -259,10 +259,10 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                       children: [
                         TextSpan(
                           text: 'Privacy Policy',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () => showPrivacySheet(context),
@@ -272,7 +272,7 @@ class _ShapePhotoTipsScreenState extends ConsumerState<ShapePhotoTipsScreen> {
                     ),
                     style: BlueprintText.optionSupport(
                       context,
-                    ).copyWith(fontSize: 13, color: AppColors.ink),
+                    ).copyWith(fontSize: 13, color: context.colors.ink),
                   ),
                 ),
               ],

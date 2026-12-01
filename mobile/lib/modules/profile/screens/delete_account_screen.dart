@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../auth/auth_controller.dart';
 import '../settings_service.dart';
 
@@ -67,7 +67,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.taupeSoft.withValues(alpha: 0.4),
+      backgroundColor: context.colors.taupeSoft.withValues(alpha: 0.4),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -75,7 +75,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.colors.white,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -85,12 +85,12 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: AppColors.errorContainer,
+                      color: context.colors.errorContainer,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(Icons.warning_amber_rounded,
-                        color: AppColors.error, size: 30),
+                    child: Icon(Icons.warning_amber_rounded,
+                        color: context.colors.error, size: 30),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -110,7 +110,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Column(
@@ -119,7 +119,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                         Text(
                           'DATA TO BE ERASED:',
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                                 letterSpacing: 1.4,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -129,10 +129,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 3),
                                 child: Icon(Icons.close,
-                                    color: AppColors.error, size: 14),
+                                    color: context.colors.error, size: 14),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -154,7 +154,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     child: Text(
                       'TYPE $_confirmString TO CONFIRM',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                             letterSpacing: 1.4,
                             fontWeight: FontWeight.w700,
                           ),
@@ -167,24 +167,24 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     decoration: InputDecoration(
                       hintText: 'Type $_confirmString to confirm',
                       hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                           ),
                       filled: true,
-                      fillColor: AppColors.white,
+                      fillColor: context.colors.white,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.taupeSoft),
+                        borderSide: BorderSide(color: context.colors.taupeSoft),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: AppColors.taupeSoft),
+                        borderSide: BorderSide(color: context.colors.taupeSoft),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: _enabled ? AppColors.error : AppColors.espresso,
+                          color: _enabled ? context.colors.error : context.colors.espresso,
                           width: 1.5,
                         ),
                       ),
@@ -193,8 +193,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   const SizedBox(height: 16),
                   Material(
                     color: _enabled
-                        ? AppColors.error
-                        : AppColors.error.withValues(alpha: 0.3),
+                        ? context.colors.error
+                        : context.colors.error.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(8),
                     child: InkWell(
                       onTap: (_enabled && !_deleting) ? _delete : null,
@@ -208,7 +208,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                                 ? 'Deleting…'
                                 : 'I Understand, Delete My Account',
                             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  color: AppColors.white,
+                                  color: context.colors.onAccent,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
@@ -222,7 +222,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     child: Text(
                       'Cancel',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppColors.ink,
+                            color: context.colors.ink,
                             fontWeight: FontWeight.w700,
                           ),
                     ),
@@ -231,7 +231,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   Text(
                     'ZOURA Atelier · Security Protocol 8.2',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w600,
                         ),

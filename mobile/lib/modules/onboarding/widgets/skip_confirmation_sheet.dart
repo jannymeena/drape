@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import 'blueprint_scaffold.dart';
 
@@ -8,7 +8,7 @@ import 'blueprint_scaffold.dart';
 Future<bool> showSkipConfirmationSheet(BuildContext context) async {
   final result = await showModalBottomSheet<bool>(
     context: context,
-    backgroundColor: AppColors.white,
+    backgroundColor: context.colors.white,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -34,7 +34,7 @@ class _SkipConfirmationSheet extends StatelessWidget {
               height: 4,
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: AppColors.tanFixed,
+                color: context.colors.tanFixed,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -50,7 +50,7 @@ class _SkipConfirmationSheet extends StatelessWidget {
                 Expanded(
                   child: _Column(
                     heading: 'WITHOUT AVATAR',
-                    headingColor: AppColors.error,
+                    headingColor: context.colors.error,
                     bullets: const [
                       'Generic outfit sizing',
                       'Less accurate fits',
@@ -63,7 +63,7 @@ class _SkipConfirmationSheet extends StatelessWidget {
                 Expanded(
                   child: _Column(
                     heading: 'WITH AVATAR',
-                    headingColor: AppColors.sage,
+                    headingColor: context.colors.sage,
                     bullets: const [
                       'Outfits match your build',
                       'Proportion-aware styling',
@@ -78,21 +78,22 @@ class _SkipConfirmationSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.ivoryWarm,
+                color: context.colors.ivoryWarm,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  _Tile(color: AppColors.sand),
+                  _Tile(color: context.colors.sand),
                   Expanded(
                     child: Column(
                       children: [
-                        Icon(Icons.straighten, color: AppColors.sage, size: 24),
+                        Icon(Icons.straighten, color: context.colors.sage, size: 24),
                         const SizedBox(height: 4),
                         Text(
                           '98% ACCURACY',
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: AppColors.sage,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: context.colors.sage,
                                 letterSpacing: 1.2,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -100,7 +101,7 @@ class _SkipConfirmationSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _Tile(color: AppColors.tan),
+                  _Tile(color: context.colors.tan),
                 ],
               ),
             ),
@@ -141,10 +142,10 @@ class _Column extends StatelessWidget {
         Text(
           heading,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: headingColor,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
+            color: headingColor,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 12),
         for (final b in bullets) ...[
@@ -153,16 +154,16 @@ class _Column extends StatelessWidget {
             children: [
               Icon(
                 isPositive ? Icons.check : Icons.close,
-                color: isPositive ? AppColors.sage : AppColors.error,
+                color: isPositive ? context.colors.sage : context.colors.error,
                 size: 16,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   b,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.ink,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: context.colors.ink),
                 ),
               ),
             ],
@@ -187,7 +188,7 @@ class _Tile extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Icon(Icons.person, color: AppColors.white, size: 28),
+      child: Icon(Icons.person, color: context.colors.onAccent, size: 28),
     );
   }
 }

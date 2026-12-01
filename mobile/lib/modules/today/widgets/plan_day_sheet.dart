@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../onboarding/widgets/pipeda_note.dart';
 import '../day_plans_controller.dart';
@@ -140,7 +140,7 @@ class PlanDaySheet extends StatefulWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: messenger.context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -153,7 +153,7 @@ class PlanDaySheet extends StatefulWidget {
               ? null
               : SnackBarAction(
                   label: 'Undo',
-                  textColor: AppColors.white,
+                  textColor: messenger.context.colors.onAccent,
                   onPressed: onUndo,
                 ),
         ),
@@ -310,12 +310,12 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
               Expanded(
                 child: Text(
                   'Anything else?',
-                  style: text.titleSmall?.copyWith(color: AppColors.ink),
+                  style: text.titleSmall?.copyWith(color: context.colors.ink),
                 ),
               ),
               Text(
                 '${_note.text.length} / $_noteMax',
-                style: text.bodySmall?.copyWith(color: AppColors.taupe),
+                style: text.bodySmall?.copyWith(color: context.colors.taupe),
               ),
             ],
           ),
@@ -329,13 +329,13 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
               child: TextButton(
                 onPressed: _clear,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.error,
+                  foregroundColor: context.colors.error,
                   minimumSize: const Size(48, 48),
                 ),
                 child: Text(
                   'Clear plan',
                   style: text.labelLarge?.copyWith(
-                    color: AppColors.error,
+                    color: context.colors.error,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -358,7 +358,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
               child: Text(
                 '${weekdayLong(date)}, ${monthShort(date)} ${date.day}',
                 style: text.headlineSmall?.copyWith(
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   fontWeight: FontWeight.w700,
                   height: 1.15,
                   // Cormorant's default old-style figures make "14" read "I4".
@@ -376,7 +376,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.ivoryWarm,
+                  color: context.colors.ivoryWarm,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
@@ -386,16 +386,16 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
                       widget.weatherIcon ?? Icons.cloud_outlined,
                       size: 14,
                       color: widget.weatherLabel == null
-                          ? AppColors.taupe
-                          : AppColors.inkSoft,
+                          ? context.colors.taupe
+                          : context.colors.inkSoft,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       widget.weatherLabel ?? 'Forecast soon',
                       style: text.labelMedium?.copyWith(
                         color: widget.weatherLabel == null
-                            ? AppColors.taupe
-                            : AppColors.inkSoft,
+                            ? context.colors.taupe
+                            : context.colors.inkSoft,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -417,7 +417,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
   Widget _sectionLabel(TextTheme text, String label) => Text(
     label.toUpperCase(),
     style: text.labelMedium?.copyWith(
-      color: AppColors.inkSoft,
+      color: context.colors.inkSoft,
       letterSpacing: 1.2,
     ),
   );
@@ -452,7 +452,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
   Widget _noteField(TextTheme text) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: todayCardShadow,
       ),
@@ -462,10 +462,10 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
         maxLines: 3,
         minLines: 3,
         textCapitalization: TextCapitalization.sentences,
-        style: text.bodyMedium?.copyWith(color: AppColors.ink),
+        style: text.bodyMedium?.copyWith(color: context.colors.ink),
         decoration: InputDecoration(
           hintText: 'e.g. outdoors, lots of walking, chilly room',
-          hintStyle: text.bodyMedium?.copyWith(color: AppColors.taupeSoft),
+          hintStyle: text.bodyMedium?.copyWith(color: context.colors.taupeSoft),
           counterText: '', // the "0 / 100" above replaces it
           contentPadding: const EdgeInsets.all(14),
           filled: false,
@@ -473,7 +473,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
           enabledBorder: InputBorder.none,
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.sage),
+            borderSide: BorderSide(color: context.colors.sage),
           ),
         ),
       ),
@@ -484,7 +484,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: todayCardShadow,
       ),
@@ -496,7 +496,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
               children: [
                 Text(
                   'Repeat every $weekday',
-                  style: text.titleSmall?.copyWith(color: AppColors.ink),
+                  style: text.titleSmall?.copyWith(color: context.colors.ink),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -526,8 +526,8 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
             borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(
               colors: enabled
-                  ? const [AppColors.espressoDark, AppColors.espresso]
-                  : const [AppColors.taupeSoft, AppColors.taupeSoft],
+                  ? [context.colors.espressoDark, context.colors.espresso]
+                  : [context.colors.taupeSoft, context.colors.taupeSoft],
             ),
             boxShadow: enabled
                 ? const [
@@ -549,7 +549,7 @@ class _PlanDaySheetState extends State<PlanDaySheet> {
                 child: Center(
                   child: Text(
                     'Save plan',
-                    style: text.titleMedium?.copyWith(color: AppColors.white),
+                    style: text.titleMedium?.copyWith(color: context.colors.onAccent),
                   ),
                 ),
               ),
@@ -585,10 +585,10 @@ class _OccasionTile extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         height: 64,
         decoration: BoxDecoration(
-          color: selected ? AppColors.ivoryDim : AppColors.white,
+          color: selected ? context.colors.ivoryDim : context.colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.espresso : Colors.transparent,
+            color: selected ? context.colors.espresso : Colors.transparent,
             width: 2,
           ),
           boxShadow: todayCardShadow,
@@ -606,7 +606,7 @@ class _OccasionTile extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                   child: Row(
                     children: [
-                      Icon(occasion.icon, size: 24, color: AppColors.espresso),
+                      Icon(occasion.icon, size: 24, color: context.colors.espresso),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -615,7 +615,7 @@ class _OccasionTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: AppColors.ink,
+                                color: context.colors.ink,
                                 fontWeight: FontWeight.w500,
                                 height: 1.2,
                               ),
@@ -654,7 +654,7 @@ class _DressSlider extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: todayCardShadow,
       ),
@@ -664,16 +664,16 @@ class _DressSlider extends StatelessWidget {
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 6,
-              activeTrackColor: AppColors.espresso,
-              inactiveTrackColor: AppColors.sand,
-              activeTickMarkColor: AppColors.espresso,
-              inactiveTickMarkColor: AppColors.taupeSoft,
+              activeTrackColor: context.colors.espresso,
+              inactiveTrackColor: context.colors.sand,
+              activeTickMarkColor: context.colors.espresso,
+              inactiveTickMarkColor: context.colors.taupeSoft,
               tickMarkShape: const RoundSliderTickMarkShape(tickMarkRadius: 4),
-              thumbShape: const _RingThumbShape(),
+              thumbShape: _RingThumbShape(context.colors),
               overlayShape: const RoundSliderOverlayShape(
                 overlayRadius: _trackInset,
               ),
-              overlayColor: AppColors.espresso.withValues(alpha: 0.08),
+              overlayColor: context.colors.espresso.withValues(alpha: 0.08),
               showValueIndicator: ShowValueIndicator.never,
             ),
             child: Slider(
@@ -721,8 +721,8 @@ class _DressSlider extends StatelessWidget {
                                 fontSize: 11,
                                 letterSpacing: 0,
                                 color: l == value
-                                    ? AppColors.espressoDark
-                                    : AppColors.taupe,
+                                    ? context.colors.espressoDark
+                                    : context.colors.taupe,
                                 fontWeight: l == value
                                     ? FontWeight.w800
                                     : FontWeight.w500,
@@ -743,7 +743,9 @@ class _DressSlider extends StatelessWidget {
 }
 
 class _RingThumbShape extends SliderComponentShape {
-  const _RingThumbShape();
+  const _RingThumbShape(this.p);
+
+  final AppPalette p;
 
   static const _radius = 12.0;
 
@@ -774,16 +776,16 @@ class _RingThumbShape extends SliderComponentShape {
         ..color = const Color(0x382A1810)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
     );
-    canvas.drawCircle(center, _radius, Paint()..color = AppColors.white);
+    canvas.drawCircle(center, _radius, Paint()..color = p.white);
     canvas.drawCircle(
       center,
       _radius - 1,
       Paint()
-        ..color = AppColors.espresso
+        ..color = p.espresso
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    canvas.drawCircle(center, 3, Paint()..color = AppColors.espresso);
+    canvas.drawCircle(center, 3, Paint()..color = p.espresso);
   }
 }
 
@@ -849,7 +851,7 @@ class _ScopeOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
@@ -864,14 +866,14 @@ class _ScopeOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: text.titleSmall?.copyWith(color: AppColors.ink),
+                      style: text.titleSmall?.copyWith(color: context.colors.ink),
                     ),
                     const SizedBox(height: 2),
                     Text(body, style: text.bodySmall),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.taupe),
+              Icon(Icons.chevron_right, color: context.colors.taupe),
             ],
           ),
         ),

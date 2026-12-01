@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
@@ -51,7 +51,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
         context,
         message,
         icon: icon,
-        background: AppColors.espressoDeep,
+        background: context.colors.espressoDeep,
       );
 
   void _showError(String message) {
@@ -60,7 +60,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -88,7 +88,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
       showDrapeToast(
         context,
         result.toast.message,
-        background: AppColors.espresso,
+        background: context.colors.espresso,
         duration: Duration(milliseconds: result.toast.durationMs),
       );
     } on ApiException catch (err) {
@@ -227,7 +227,7 @@ class _FilterChips extends StatelessWidget {
           children: [
             for (final (i, f) in HistoryFilter.values.indexed) ...[
               if (i > 0) const SizedBox(width: 8),
-              _chip(f, text),
+              _chip(context, f, text),
             ],
           ],
         ),
@@ -235,13 +235,13 @@ class _FilterChips extends StatelessWidget {
     );
   }
 
-  Widget _chip(HistoryFilter f, TextTheme text) {
+  Widget _chip(BuildContext context, HistoryFilter f, TextTheme text) {
     final on = f == selected;
     return Semantics(
       selected: on,
       button: true,
       child: Material(
-        color: on ? AppColors.espressoDark : AppColors.ivoryWarm,
+        color: on ? context.colors.espressoDark : context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: () => onSelect(f),
@@ -253,7 +253,7 @@ class _FilterChips extends StatelessWidget {
                 f.label,
                 style: text.bodyLarge?.copyWith(
                   fontSize: 15,
-                  color: on ? AppColors.white : AppColors.ink,
+                  color: on ? context.colors.onAccent : context.colors.ink,
                 ),
               ),
             ),
@@ -284,7 +284,7 @@ class _StreakCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: todayCardShadow,
       ),
@@ -293,14 +293,14 @@ class _StreakCard extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.local_fire_department_outlined,
               size: 24,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
           ),
           const SizedBox(width: 14),
@@ -311,7 +311,7 @@ class _StreakCard extends StatelessWidget {
                 Text(
                   title,
                   style: text.titleMedium?.copyWith(
-                    color: AppColors.ink,
+                    color: context.colors.ink,
                     fontWeight: FontWeight.w500,
                     fontSize: 17,
                   ),
@@ -330,13 +330,13 @@ class _StreakCard extends StatelessWidget {
             TextButton(
               onPressed: onShare,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.espressoDark,
+                foregroundColor: context.colors.espressoDark,
                 minimumSize: const Size(48, 48),
               ),
               child: Text(
                 'Share',
                 style: text.bodyLarge?.copyWith(
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -366,13 +366,13 @@ class _MonthHeader extends StatelessWidget {
           child: Text(
             month.label,
             style: text.labelMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 1.4,
               fontSize: 13,
             ),
           ),
         ),
-        Text(tally, style: text.bodyMedium?.copyWith(color: AppColors.taupe)),
+        Text(tally, style: text.bodyMedium?.copyWith(color: context.colors.taupe)),
       ],
     );
   }
@@ -408,7 +408,7 @@ class _WornCard extends StatelessWidget {
     final w = entry.weatherContext;
     final condition = w == null ? null : weatherConditionLabel(w.condition);
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onOpen,
@@ -428,7 +428,7 @@ class _WornCard extends StatelessWidget {
                   width: _thumbWidth,
                   height: 130,
                   child: ColoredBox(
-                    color: AppColors.ivoryWarm,
+                    color: context.colors.ivoryWarm,
                     child: OutfitImage(
                       imageUrl: entry.imageUrl,
                       seed: entry.outfitId,
@@ -460,22 +460,22 @@ class _WornCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.titleMedium?.copyWith(
-                              color: AppColors.ink,
+                              color: context.colors.ink,
                               fontWeight: FontWeight.w500,
                               fontSize: 17,
                             ),
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.check_circle_outline,
                           size: 16,
-                          color: AppColors.sage,
+                          color: context.colors.sage,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           'Worn',
                           style: text.bodyMedium?.copyWith(
-                            color: AppColors.sage,
+                            color: context.colors.sage,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -514,7 +514,7 @@ class _WornCard extends StatelessWidget {
                           Icon(
                             weatherConditionIcon(w.condition),
                             size: 16,
-                            color: AppColors.inkSoft,
+                            color: context.colors.inkSoft,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -546,7 +546,7 @@ class _WornCard extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                           icon: Icon(
                             favourite ? Icons.favorite : Icons.favorite_border,
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                           ),
                           onPressed: onFavourite,
                         ),
@@ -572,7 +572,7 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -581,7 +581,7 @@ class _Chip extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: Theme.of(
           context,
-        ).textTheme.bodyMedium?.copyWith(color: AppColors.ink),
+        ).textTheme.bodyMedium?.copyWith(color: context.colors.ink),
       ),
     );
   }
@@ -595,7 +595,7 @@ class _WearAgainButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: loading ? null : onTap,
@@ -608,19 +608,19 @@ class _WearAgainButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (loading)
-                  const SizedBox(
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.espresso,
+                      color: context.colors.espresso,
                     ),
                   )
                 else
-                  const Icon(
+                  Icon(
                     Icons.sync,
                     size: 18,
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -629,7 +629,7 @@ class _WearAgainButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -680,7 +680,7 @@ class _SkippedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -689,13 +689,13 @@ class _SkippedCard extends StatelessWidget {
             width: _thumbWidth,
             height: 100,
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.radio_button_unchecked,
               size: 30,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
           ),
           const SizedBox(width: 14),
@@ -711,21 +711,21 @@ class _SkippedCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.titleMedium?.copyWith(
-                          color: AppColors.ink,
+                          color: context.colors.ink,
                           fontWeight: FontWeight.w500,
                           fontSize: 17,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.fast_forward_outlined,
                       size: 16,
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'Skipped',
-                      style: text.bodyMedium?.copyWith(color: AppColors.taupe),
+                      style: text.bodyMedium?.copyWith(color: context.colors.taupe),
                     ),
                   ],
                 ),
@@ -742,16 +742,16 @@ class _SkippedCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium?.copyWith(
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward,
                         size: 16,
-                        color: AppColors.espressoDark,
+                        color: context.colors.espressoDark,
                       ),
                     ],
                   ),

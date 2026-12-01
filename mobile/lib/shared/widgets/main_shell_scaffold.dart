@@ -8,7 +8,8 @@ import '../../modules/profile/profile_hub_service.dart';
 import '../../modules/shop/shop_browse_controller.dart';
 import '../../modules/stylist/stylist_service.dart';
 import '../../modules/wardrobe/wardrobe_controller.dart';
-import '../theme/app_colors.dart';
+import '../providers/theme_mode_provider.dart';
+import '../theme/app_palette.dart';
 import 'drape_bottom_nav.dart';
 
 /// Hosts the five tab branches of the main app shell so each tab keeps its
@@ -48,9 +49,14 @@ class _MainShellScaffoldState extends ConsumerState<MainShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    // The account's theme (Profile → Theme) wins once the profile loads.
+    ref.listen(profileHubProvider, (_, next) {
+      final theme = next.valueOrNull?.settings.theme;
+      if (theme != null) ref.read(themeModeProvider.notifier).apply(theme);
+    });
     final current = _destinations[navigationShell.currentIndex];
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: navigationShell,
       bottomNavigationBar: DrapeBottomNav(
         current: current,
@@ -164,7 +170,7 @@ class _FadeBranchContainerState extends State<FadeBranchContainer>
       current,
     ];
     return ColoredBox(
-      color: AppColors.ivory,
+      color: context.colors.ivory,
       child: Stack(
         fit: StackFit.expand,
         children: [for (final i in order) _branch(i, widget.children[i])],

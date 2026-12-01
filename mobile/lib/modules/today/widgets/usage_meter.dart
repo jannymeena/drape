@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'outfit_card.dart';
 
 /// "2 of 10 outfit ideas used this week · Get unlimited" — the always-on
@@ -26,7 +26,7 @@ class UsageMeter extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: todayCardShadow,
       ),
@@ -35,7 +35,7 @@ class UsageMeter extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.tune, size: 16, color: AppColors.espressoDark),
+              Icon(Icons.tune, size: 16, color: context.colors.espressoDark),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -53,9 +53,9 @@ class UsageMeter extends StatelessWidget {
                   child: Text(
                     'Get unlimited',
                     style: text.labelMedium?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.espressoDark,
+                      decorationColor: context.colors.espressoDark,
                     ),
                   ),
                 ),
@@ -68,9 +68,9 @@ class UsageMeter extends StatelessWidget {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 4,
-              backgroundColor: AppColors.sand,
+              backgroundColor: context.colors.sand,
               valueColor: AlwaysStoppedAnimation(
-                blocked ? AppColors.error : AppColors.espresso,
+                blocked ? context.colors.error : context.colors.espresso,
               ),
             ),
           ),

@@ -8,7 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'shape_finder_controller.dart';
 
 /// Makes the photo the shape finder works from after "Use This Photo": the
@@ -143,7 +143,7 @@ class CanvasShapePhotoRenderer implements ShapePhotoRenderer {
       )
       ..drawRect(
         circle,
-        Paint()..color = AppColors.white.withValues(alpha: 0.15),
+        Paint()..color = AppPalette.light.white.withValues(alpha: 0.15),
       )
       ..restore();
   }
@@ -158,7 +158,7 @@ class CanvasShapePhotoRenderer implements ShapePhotoRenderer {
     double s,
   ) {
     final gold = Paint()
-      ..color = AppColors.goldSoft
+      ..color = AppPalette.light.goldSoft
       ..strokeWidth = 1.5 * s;
     for (var x = 24 * s; x < w - 24 * s; x += 8 * s) {
       canvas.drawLine(Offset(x, y), Offset(x + 4 * s, y), gold);
@@ -173,7 +173,7 @@ class CanvasShapePhotoRenderer implements ShapePhotoRenderer {
         style: TextStyle(
           fontSize: 10.5 * s,
           fontWeight: FontWeight.w600,
-          color: AppColors.espressoDark,
+          color: AppPalette.light.espressoDark,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -186,7 +186,7 @@ class CanvasShapePhotoRenderer implements ShapePhotoRenderer {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(chip, Radius.circular(chip.height / 2)),
-      Paint()..color = AppColors.white.withValues(alpha: 0.92),
+      Paint()..color = AppPalette.light.white.withValues(alpha: 0.92),
     );
     text
       ..paint(canvas, Offset(chip.left + 10 * s, chip.top + 4 * s))

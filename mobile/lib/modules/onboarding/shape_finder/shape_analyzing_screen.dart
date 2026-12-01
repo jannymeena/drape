@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../widgets/blueprint_scaffold.dart';
 import '../widgets/line_glyph.dart';
@@ -83,7 +83,7 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.colors.white,
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: const [
                   BoxShadow(
@@ -105,7 +105,7 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
                       bodyShapesFor(BodyShapeSet.neutral).first.glyph,
                       size: Size.infinite,
                       highlight: true,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                   ),
                   AnimatedBuilder(
@@ -140,8 +140,8 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
                       leading: Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.sage,
+                        decoration: BoxDecoration(
+                          color: context.colors.sage,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -167,8 +167,8 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
                     height: 8,
                     decoration: BoxDecoration(
                       color: i == active
-                          ? AppColors.espressoDark
-                          : AppColors.taupeSoft,
+                          ? context.colors.espressoDark
+                          : context.colors.taupeSoft,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -178,11 +178,11 @@ class _ShapeAnalyzingScreenState extends ConsumerState<ShapeAnalyzingScreen>
         ),
         const SizedBox(height: 24),
         ShapeFinderCard(
-          color: AppColors.ivoryDim,
+          color: context.colors.ivoryDim,
           shadow: false,
           child: Row(
             children: [
-              const Icon(Icons.lock, size: 18, color: AppColors.sage),
+              Icon(Icons.lock, size: 18, color: context.colors.sage),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

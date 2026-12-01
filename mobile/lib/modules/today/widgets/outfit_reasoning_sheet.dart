@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_button.dart';
@@ -36,18 +36,18 @@ class OutfitReasoningSheet extends ConsumerWidget {
         heightFactor: 0.88,
         actions: DrapeButton(
           label: 'Got it',
-          leading: const Icon(
+          leading: Icon(
             Icons.check_circle_outline,
-            color: AppColors.white,
+            color: context.colors.onAccent,
             size: 18,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         child: reasoning.when(
-          loading: () => const Padding(
+          loading: () => Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
             child: Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: context.colors.espresso),
             ),
           ),
           error: (e, _) => Padding(
@@ -93,10 +93,10 @@ class OutfitPiecesSheet extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
         child: reasoning.when(
-          loading: () => const Padding(
+          loading: () => Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
             child: Center(
-              child: CircularProgressIndicator(color: AppColors.espresso),
+              child: CircularProgressIndicator(color: context.colors.espresso),
             ),
           ),
           error: (e, _) => Padding(
@@ -151,7 +151,7 @@ class _ReasoningBody extends StatelessWidget {
             'Item by Item',
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(color: AppColors.espresso),
+            ).textTheme.titleMedium?.copyWith(color: context.colors.espresso),
           ),
           const SizedBox(height: 12),
           ...data.items.map(
@@ -188,7 +188,7 @@ class _NarrativeBlock extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(body, style: base),
@@ -205,13 +205,13 @@ class _FactorChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.tanFixed,
+        color: context.colors.tanFixed,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: AppColors.espressoDark,
+          color: context.colors.espressoDark,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -237,7 +237,7 @@ class ReasoningItemRow extends StatelessWidget {
     final note = item.whyItWorks;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.sand.withValues(alpha: 0.4),
+        color: context.colors.sand.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(16),
       ),
       padding: const EdgeInsets.all(12),
@@ -293,13 +293,13 @@ class _CompatibilityScore extends StatelessWidget {
             Expanded(
               child: Text(
                 'Compatibility Score',
-                style: text.titleMedium?.copyWith(color: AppColors.espresso),
+                style: text.titleMedium?.copyWith(color: context.colors.espresso),
               ),
             ),
             Text(
               '$score/100',
               style: text.headlineSmall?.copyWith(
-                color: AppColors.sage,
+                color: context.colors.sage,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -311,8 +311,8 @@ class _CompatibilityScore extends StatelessWidget {
           child: LinearProgressIndicator(
             value: score / 100,
             minHeight: 12,
-            backgroundColor: AppColors.sand,
-            valueColor: const AlwaysStoppedAnimation(AppColors.sage),
+            backgroundColor: context.colors.sand,
+            valueColor: AlwaysStoppedAnimation(context.colors.sage),
           ),
         ),
         if (label.isNotEmpty) ...[

@@ -10,7 +10,7 @@ import 'package:mobile/modules/onboarding/models/onboarding_status.dart';
 import 'package:mobile/modules/onboarding/onboarding_service.dart';
 import 'package:mobile/modules/notifications/models/app_notification.dart';
 import 'package:mobile/modules/notifications/notifications_controller.dart';
-import 'package:mobile/shared/theme/app_colors.dart';
+import 'package:mobile/shared/theme/app_palette.dart';
 import 'package:mobile/modules/today/day_plans_service.dart';
 import 'package:mobile/modules/today/models/day_plan.dart';
 import 'package:mobile/modules/today/models/today_dashboard.dart';
@@ -442,8 +442,8 @@ void main() {
         }
         Color? colorOf(String text) =>
             tester.widget<Text>(find.text(text)).style?.color;
-        expect(colorOf('4/4'), AppColors.sage); // bottoms: at its minimum
-        expect(colorOf('1/5'), isNot(AppColors.sage)); // tops: short of 2
+        expect(colorOf('4/4'), AppPalette.light.sage); // bottoms: at its minimum
+        expect(colorOf('1/5'), isNot(AppPalette.light.sage)); // tops: short of 2
         // Below the minimum: no switch yet.
         expect(find.text('Add more items'), findsNothing);
       },
@@ -987,7 +987,7 @@ void main() {
     expect(tester.getRect(greeting).right, lessThanOrEqualTo(390 - 16));
   });
 
-  testWidgets('a narrow phone moves the weather under the greeting line', (
+  testWidgets('a narrow phone keeps the weather on screen, never overlapping', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 2400);
@@ -1004,13 +1004,19 @@ void main() {
     await tester.pumpWidget(_host(_StubService(TodayDashboard.fromJson(json))));
     await _settle(tester);
 
-    // No overflow: the greeting + date leave too little room, so the pill
-    // drops under them (still on screen, right-aligned).
+    // No overflow and nothing hidden: the weather stays on the greeting's
+    // line when it fits, else drops under it — which one depends on the
+    // greeting (GOOD MORNING / AFTERNOON / EVENING), so either is fine.
     expect(tester.takeException(), isNull);
     final hello = tester.getRect(find.textContaining('GOOD '));
     final pill = tester.getRect(find.textContaining('feels -21°'));
-    expect(pill.top, greaterThan(hello.bottom));
     expect(pill.right, lessThanOrEqualTo(320 - 16));
+    final sameLine = (pill.center.dy - hello.center.dy).abs() < 4;
+    if (sameLine) {
+      expect(pill.left, greaterThan(hello.right));
+    } else {
+      expect(pill.top, greaterThan(hello.bottom));
+    }
   });
 
   testWidgets('the bell shows a dot while notifications are unread', (
@@ -1092,7 +1098,7 @@ void main() {
     );
     await _settle(tester);
     expect(find.text('6/8'), findsOneWidget);
-    expect(counter('6/8'), isNot(AppColors.sage));
+    expect(counter('6/8'), isNot(AppPalette.light.sage));
   });
 
   testWidgets('the profile card turns green with the required, still shown', (
@@ -1118,7 +1124,7 @@ void main() {
     );
     await _settle(tester);
     expect(find.text('5/8'), findsOneWidget);
-    expect(counter('5/8'), AppColors.sage);
+    expect(counter('5/8'), AppPalette.light.sage);
   });
 
   testWidgets('the profile card can be closed once the required are in', (

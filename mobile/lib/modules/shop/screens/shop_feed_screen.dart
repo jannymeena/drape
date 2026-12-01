@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/pill_chip.dart';
 import '../../../shared/widgets/scroll_to_top_button.dart';
@@ -94,12 +94,12 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
     final f = s.filters;
     final rows3 = _rowExtent(MediaQuery.sizeOf(context).width) * 3;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       floatingActionButton: ScrollToTopButton(controller: _scroll),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color: AppColors.espresso,
+          color: context.colors.espresso,
           onRefresh: _c.load,
           child: NotificationListener<ScrollNotification>(
             onNotification: (n) {
@@ -158,11 +158,11 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                     ),
                   )
                 else if (b == null)
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.espresso,
+                        color: context.colors.espresso,
                       ),
                     ),
                   )
@@ -226,12 +226,12 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                       serif: true,
                     ),
                     if (s.loading)
-                      const SliverToBoxAdapter(
+                      SliverToBoxAdapter(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: Center(
                             child: CircularProgressIndicator(
-                              color: AppColors.espresso,
+                              color: context.colors.espresso,
                             ),
                           ),
                         ),
@@ -239,12 +239,12 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                     else
                       _grid(b.results),
                     if (s.loadingMore)
-                      const SliverToBoxAdapter(
+                      SliverToBoxAdapter(
                         child: Padding(
                           padding: EdgeInsets.all(16),
                           child: Center(
                             child: CircularProgressIndicator(
-                              color: AppColors.espresso,
+                              color: context.colors.espresso,
                             ),
                           ),
                         ),
@@ -310,9 +310,9 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'Search brands, pieces, colours…',
-        prefixIcon: const Icon(Icons.search, color: AppColors.espressoDark),
+        prefixIcon: Icon(Icons.search, color: context.colors.espressoDark),
         filled: true,
-        fillColor: AppColors.ivoryWarm,
+        fillColor: context.colors.ivoryWarm,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -364,12 +364,12 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                   ? null
                   : CircleAvatar(
                       radius: 9,
-                      backgroundColor: AppColors.espresso,
+                      backgroundColor: context.colors.espresso,
                       child: Text(
                         '${f.activeCount}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.white,
+                          color: context.colors.onAccent,
                         ),
                       ),
                     ),
@@ -413,7 +413,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: AppColors.sage),
+              Icon(icon, size: 18, color: context.colors.sage),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -426,13 +426,13 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
                         ? text.headlineSmall
                         : text.labelMedium?.copyWith(
                             letterSpacing: 1.2,
-                            color: AppColors.ink,
+                            color: context.colors.ink,
                           ),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle,
-                      style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                      style: text.bodySmall?.copyWith(color: context.colors.inkSoft),
                     ),
                 ],
               ),
@@ -440,7 +440,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
             if (trailing != null)
               Text(
                 trailing,
-                style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                style: text.bodySmall?.copyWith(color: context.colors.inkSoft),
               ),
           ],
         ),
@@ -521,19 +521,19 @@ class _OfflineBanner extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const Icon(Icons.wifi_off, size: 18, color: AppColors.inkSoft),
+          Icon(Icons.wifi_off, size: 18, color: context.colors.inkSoft),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Offline · showing what was saved on this phone',
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.inkSoft),
+              ).textTheme.bodySmall?.copyWith(color: context.colors.inkSoft),
             ),
           ),
           TextButton.icon(
@@ -576,11 +576,11 @@ class _Message extends StatelessWidget {
           Container(
             width: 84,
             height: 84,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 34, color: AppColors.espressoDark),
+            child: Icon(icon, size: 34, color: context.colors.espressoDark),
           ),
           const SizedBox(height: 16),
           Text(title, textAlign: TextAlign.center, style: text.headlineSmall),
@@ -588,7 +588,7 @@ class _Message extends StatelessWidget {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            style: text.bodyMedium?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -597,7 +597,7 @@ class _Message extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onAction,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.espressoDark,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

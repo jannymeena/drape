@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../../../shared/widgets/thumbnail_image.dart';
@@ -40,7 +40,7 @@ class WishlistScreen extends ConsumerWidget {
     final items =
         ref.watch(wishlistProvider).valueOrNull ?? const <WishlistEntry>[];
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       appBar: const SubPageAppBar(title: 'Wishlist'),
       body: SafeArea(
         top: false,
@@ -54,7 +54,7 @@ class WishlistScreen extends ConsumerWidget {
                   Text(
                     'SAVED PIECES',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
                     ),
@@ -119,7 +119,7 @@ class _WishCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onOpen,
@@ -159,7 +159,7 @@ class _WishCard extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: text.titleSmall?.copyWith(
-                                      color: AppColors.ink,
+                                      color: context.colors.ink,
                                       height: 1.25,
                                     ),
                                   ),
@@ -179,11 +179,11 @@ class _WishCard extends StatelessWidget {
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 onTap: onRemove,
-                                child: const Padding(
+                                child: Padding(
                                   padding: EdgeInsets.only(left: 4, bottom: 4),
                                   child: Icon(
                                     Icons.delete_outline,
-                                    color: AppColors.taupe,
+                                    color: context.colors.taupe,
                                     size: 20,
                                   ),
                                 ),
@@ -214,7 +214,7 @@ class _WishCard extends StatelessWidget {
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.sageDim.withValues(
+                                      color: context.colors.sageDim.withValues(
                                         alpha: 0.6,
                                       ),
                                       borderRadius: BorderRadius.circular(4),
@@ -224,7 +224,7 @@ class _WishCard extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: text.labelSmall?.copyWith(
-                                        color: AppColors.sageContent,
+                                        color: context.colors.sageContent,
                                         letterSpacing: 0.8,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -260,7 +260,7 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: [
-          const Icon(Icons.favorite_border, color: AppColors.taupe, size: 44),
+          Icon(Icons.favorite_border, color: context.colors.taupe, size: 44),
           const SizedBox(height: 12),
           Text(
             'Your wishlist is empty',
@@ -290,9 +290,9 @@ class _ProductPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const hanger = Icon(
+    final hanger = Icon(
       Icons.checkroom_outlined,
-      color: AppColors.espresso,
+      color: context.colors.espresso,
       size: 32,
     );
     return ClipRRect(
@@ -300,7 +300,7 @@ class _ProductPhoto extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        color: AppColors.tanFixed,
+        color: context.colors.tanFixed,
         alignment: Alignment.center,
         child: url.isEmpty
             ? hanger

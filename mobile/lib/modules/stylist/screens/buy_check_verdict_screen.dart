@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/buy_pill.dart' show openProductLink;
 import '../../today/widgets/today_shop_section.dart' show ShopPick;
@@ -25,12 +25,12 @@ class BuyCheckVerdictScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = check;
     final buy = c.isBuy;
-    final accent = buy ? AppColors.sage : AppColors.error;
+    final accent = buy ? context.colors.sage : context.colors.error;
     final price = c.priceCents == null
         ? null
         : ShopPick.formatPrice(c.priceCents!, c.currency ?? 'CAD');
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -43,7 +43,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.colors.white,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: Row(
@@ -54,7 +54,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                             width: 84,
                             height: 96,
                             child: ColoredBox(
-                              color: AppColors.ivoryWarm,
+                              color: context.colors.ivoryWarm,
                               child: c.imageUrl == null
                                   ? Icon(
                                       buy
@@ -80,11 +80,11 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                                     ? 'DEFINITE BUY · ${c.score}% FIT'
                                     : 'SKIP · ${c.score}% FIT',
                                 color: buy
-                                    ? AppColors.sageDim
-                                    : AppColors.errorContainer,
+                                    ? context.colors.sageDim
+                                    : context.colors.errorContainer,
                                 ink: buy
-                                    ? AppColors.sage
-                                    : AppColors.onErrorContainer,
+                                    ? context.colors.sage
+                                    : context.colors.onErrorContainer,
                                 icon: buy ? Icons.check : Icons.close,
                               ),
                               const SizedBox(height: 10),
@@ -95,7 +95,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                                         : 'Give this one a miss'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.sectionTitle.copyWith(
+                                style: AppTypography.sectionTitle(context).copyWith(
                                   fontSize: 21,
                                 ),
                               ),
@@ -103,7 +103,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                                 Text(
                                   [?price, ?c.retailer].join(' · '),
                                   style: t.bodySmall?.copyWith(
-                                    color: AppColors.inkSoft,
+                                    color: context.colors.inkSoft,
                                   ),
                                 ),
                             ],
@@ -115,7 +115,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     buy ? 'Why it works for you' : 'Why we’d skip it',
-                    style: AppTypography.sectionTitle.copyWith(fontSize: 22),
+                    style: AppTypography.sectionTitle(context).copyWith(fontSize: 22),
                   ),
                   const SizedBox(height: 10),
                   if (c.gapReason.isNotEmpty)
@@ -142,7 +142,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                       height: 52,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.espressoDark,
+                          backgroundColor: context.colors.espressoDark,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -157,7 +157,7 @@ class BuyCheckVerdictScreen extends StatelessWidget {
                       height: 52,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.espressoDark,
+                          backgroundColor: context.colors.espressoDark,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -200,7 +200,7 @@ class _Reason extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -210,10 +210,10 @@ class _Reason extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 20, color: AppColors.espressoDark),
+            child: Icon(icon, size: 20, color: context.colors.espressoDark),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -224,7 +224,7 @@ class _Reason extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   body,
-                  style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                  style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
                 ),
               ],
             ),

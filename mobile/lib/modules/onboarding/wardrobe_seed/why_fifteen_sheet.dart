@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'seed_progress.dart';
 import 'seed_ui.dart';
@@ -38,7 +38,7 @@ class _WhyFifteenSheet extends ConsumerWidget {
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-            decoration: seedCard(),
+            decoration: seedCard(context),
             child: Column(
               children: [
                 for (final t in seedRows(dresses: dresses))
@@ -50,7 +50,7 @@ class _WhyFifteenSheet extends ConsumerWidget {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: AppColors.ivoryWarm,
+                            color: context.colors.ivoryWarm,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           alignment: Alignment.center,
@@ -70,12 +70,12 @@ class _WhyFifteenSheet extends ConsumerWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 16, color: AppColors.sage),
+              Icon(Icons.auto_awesome, size: 16, color: context.colors.sage),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Bags, belts and scarves are a bonus.',
-                  style: SeedText.body(context).copyWith(color: AppColors.sage),
+                  style: SeedText.body(context).copyWith(color: context.colors.sage),
                 ),
               ),
             ],
@@ -100,13 +100,13 @@ class _WhyFifteenSheet extends ConsumerWidget {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(15),
-            decoration: seedCard(color: AppColors.ivoryDim),
+            decoration: seedCard(context, color: context.colors.ivoryDim),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.inventory_2_outlined,
                   size: 18,
-                  color: AppColors.inkSoft,
+                  color: context.colors.inkSoft,
                 ),
                 const SizedBox(width: 10),
                 Expanded(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Order = the shell's branch order in `router_provider.dart`.
 enum DrapeNavDestination { today, wardrobe, stylist, shop, profile }
@@ -31,10 +31,10 @@ class DrapeBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.05),
+            color: context.colors.espressoDark.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -94,7 +94,7 @@ class _PillSlot extends StatelessWidget {
         width: 52,
         height: _pillHeight,
         decoration: BoxDecoration(
-          color: AppColors.sand,
+          color: context.colors.sand,
           borderRadius: BorderRadius.circular(999),
         ),
       ),
@@ -126,7 +126,7 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.espressoDark : AppColors.inkSoft;
+    final color = selected ? context.colors.espressoDark : context.colors.inkSoft;
     return Expanded(
       child: Semantics(
         button: true,

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_text_field.dart';
@@ -159,7 +159,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       Text(
         "This password reset link isn't valid anymore. Request a new one to continue.",
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
       ),
       const SizedBox(height: 24),

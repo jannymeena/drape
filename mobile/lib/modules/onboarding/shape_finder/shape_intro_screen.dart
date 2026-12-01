@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'shape_finder_ui.dart';
 import 'shape_measure_screen.dart';
@@ -70,7 +70,7 @@ class ShapeIntroScreen extends ConsumerWidget {
         const _AtelierCard(),
         const SizedBox(height: 20),
         ShapeFinderCard(
-          color: AppColors.ivoryDim,
+          color: context.colors.ivoryDim,
           shadow: false,
           child: const Column(
             children: [
@@ -124,7 +124,7 @@ class _Stat extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -133,8 +133,8 @@ class _Stat extends StatelessWidget {
           ShapeFinderBadgeIcon(
             icon,
             size: 34,
-            background: AppColors.ivoryHigh,
-            color: AppColors.espressoDark,
+            background: context.colors.ivoryHigh,
+            color: context.colors.espressoDark,
           ),
           const SizedBox(height: 10),
           Text(
@@ -171,8 +171,8 @@ class _AtelierCard extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: AppColors.sage,
+                decoration: BoxDecoration(
+                  color: context.colors.sage,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -183,7 +183,7 @@ class _AtelierCard extends StatelessWidget {
                   fontSize: 11,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.sage,
+                  color: context.colors.sage,
                 ),
               ),
             ],
@@ -226,7 +226,7 @@ class _AtelierCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.view_in_ar, size: 18, color: AppColors.espresso),
+              Icon(Icons.view_in_ar, size: 18, color: context.colors.espresso),
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(
@@ -236,7 +236,7 @@ class _AtelierCard extends StatelessWidget {
                         text: 'Your avatar: ',
                         style: caption.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                         ),
                       ),
                       const TextSpan(
@@ -268,19 +268,19 @@ class _CallOut extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.85),
+        color: context.colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.espressoDark),
+          Icon(icon, size: 13, color: context.colors.espressoDark),
           const SizedBox(width: 5),
           Text(
             label,
             style: BlueprintText.caption(
               context,
-            ).copyWith(fontSize: 11, color: AppColors.espressoDark),
+            ).copyWith(fontSize: 11, color: context.colors.espressoDark),
           ),
         ],
       ),

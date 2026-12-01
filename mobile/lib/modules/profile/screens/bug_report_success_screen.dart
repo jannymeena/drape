@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'profile_hub_screen.dart';
 
 class BugReportSuccessScreen extends StatelessWidget {
@@ -13,7 +13,7 @@ class BugReportSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sageDim.withValues(alpha: 0.35),
+      backgroundColor: context.colors.sageDim.withValues(alpha: 0.35),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
@@ -24,12 +24,12 @@ class BugReportSuccessScreen extends StatelessWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: AppColors.sageDim,
+                  color: context.colors.sageDim,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.check_circle_outline,
-                    color: AppColors.sage, size: 44),
+                child: Icon(Icons.check_circle_outline,
+                    color: context.colors.sage, size: 44),
               ),
               const SizedBox(height: 20),
               Text(
@@ -58,13 +58,13 @@ class BugReportSuccessScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: context.colors.white,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   '#BUG-2026-0234',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.espresso,
+                        color: context.colors.espresso,
                         fontWeight: FontWeight.w700,
                       ),
                 ),
@@ -75,28 +75,28 @@ class BugReportSuccessScreen extends StatelessWidget {
                 child: Container(
                   height: 160,
                   width: double.infinity,
-                  color: AppColors.ivoryWarm,
+                  color: context.colors.ivoryWarm,
                   alignment: Alignment.center,
-                  child: const Icon(Icons.checkroom,
-                      color: AppColors.taupeSoft, size: 64),
+                  child: Icon(Icons.checkroom,
+                      color: context.colors.taupeSoft, size: 64),
                 ),
               ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
                 child: Material(
-                  color: AppColors.espresso,
+                  color: context.colors.espresso,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     onTap: () => context.goNamed(ProfileHubScreen.name),
                     borderRadius: BorderRadius.circular(12),
-                    child: const SizedBox(
+                    child: SizedBox(
                       height: 56,
                       child: Center(
                         child: Text(
                           'BACK TO SETTINGS',
                           style: TextStyle(
-                            color: AppColors.white,
+                            color: context.colors.onAccent,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.4,
                           ),
@@ -110,7 +110,7 @@ class BugReportSuccessScreen extends StatelessWidget {
               Text(
                 'ZOURA',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                       letterSpacing: 4,
                     ),
               ),

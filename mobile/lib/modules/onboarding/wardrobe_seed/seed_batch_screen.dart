@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../wardrobe/image_pick.dart';
 import '../../wardrobe/models/scan_detection.dart';
@@ -526,7 +526,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
     final ready = _tiles.where((t) => !t.busy).length;
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         child: Column(
           children: [
@@ -568,8 +568,8 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
                               Container(
                                 width: 7,
                                 height: 7,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.sage,
+                                decoration: BoxDecoration(
+                                  color: context.colors.sage,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -578,7 +578,7 @@ class _SeedBatchScreenState extends ConsumerState<SeedBatchScreen> {
                                 '$autoTagged Auto-Categorized',
                                 style: SeedText.caption(
                                   context,
-                                ).copyWith(color: AppColors.sage),
+                                ).copyWith(color: context.colors.sage),
                               ),
                             ],
                           ],
@@ -718,10 +718,10 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: Container(
         padding: const EdgeInsets.fromLTRB(15, 12, 8, 12),
-        decoration: seedCard(color: AppColors.ivoryDim),
+        decoration: seedCard(context, color: context.colors.ivoryDim),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.espressoDark, size: 20),
+            Icon(icon, color: context.colors.espressoDark, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -740,7 +740,7 @@ class _Banner extends StatelessWidget {
                   action,
                   style: SeedText.option(
                     context,
-                  ).copyWith(fontSize: 13, color: AppColors.espressoDark),
+                  ).copyWith(fontSize: 13, color: context.colors.espressoDark),
                 ),
               ),
           ],
@@ -801,28 +801,28 @@ class _TileView extends StatelessWidget {
     Widget? badge;
     switch (tile.status) {
       case _Status.added:
-        badge = const _RoundBadge(
+        badge = _RoundBadge(
           icon: Icons.check,
-          color: AppColors.sage,
-          background: AppColors.white,
+          color: context.colors.sage,
+          background: context.colors.white,
         );
       case _Status.check:
-        badge = const _PillBadge(
+        badge = _PillBadge(
           'Check',
-          AppColors.tanFixed,
-          AppColors.espressoDark,
+          context.colors.tanFixed,
+          context.colors.espressoDark,
         );
       case _Status.duplicate:
-        badge = const _PillBadge(
+        badge = _PillBadge(
           'Duplicate',
-          AppColors.goldSoft,
-          AppColors.goldDark,
+          context.colors.goldSoft,
+          context.colors.goldDark,
         );
       case _Status.issue:
-        badge = const _RoundBadge(
+        badge = _RoundBadge(
           icon: Icons.refresh,
-          color: AppColors.white,
-          background: AppColors.error,
+          color: context.colors.white,
+          background: context.colors.error,
         );
       case _Status.queued:
       case _Status.analyzing:
@@ -845,7 +845,7 @@ class _TileView extends StatelessWidget {
         onTap: busy ? null : onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.ivoryWarm,
+            color: context.colors.ivoryWarm,
             borderRadius: BorderRadius.circular(12),
           ),
           clipBehavior: Clip.antiAlias,
@@ -867,23 +867,23 @@ class _TileView extends StatelessWidget {
                   ),
                 ),
               if (tile.status == _Status.issue)
-                Container(color: AppColors.error.withValues(alpha: 0.18)),
+                Container(color: context.colors.error.withValues(alpha: 0.18)),
               if (busy)
                 Positioned(
                   top: 10,
                   left: 10,
                   child: tile.status == _Status.queued
-                      ? const Icon(
+                      ? Icon(
                           Icons.schedule,
                           size: 20,
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                         )
-                      : const SizedBox(
+                      : SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                           ),
                         ),
                 ),
@@ -901,7 +901,7 @@ class _TileView extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.92),
+                        color: context.colors.white.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -909,7 +909,7 @@ class _TileView extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: SeedText.caption(context).copyWith(
-                          color: AppColors.ink,
+                          color: context.colors.ink,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -970,10 +970,10 @@ class _AddMoreTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: BlueprintChoiceCard.line),
+        side: BorderSide(color: BlueprintChoiceCard.line(context)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -988,13 +988,13 @@ class _AddMoreTile extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppColors.ivoryWarm,
+                  decoration: BoxDecoration(
+                    color: context.colors.ivoryWarm,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.add_a_photo_outlined,
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                     size: 22,
                   ),
                 ),
@@ -1102,7 +1102,7 @@ class _Thumb extends StatelessWidget {
       image: provider,
       fit: BoxFit.cover,
       gaplessPlayback: true,
-      errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.ivoryWarm),
+      errorBuilder: (_, _, _) => ColoredBox(color: context.colors.ivoryWarm),
     );
   }
 }
@@ -1123,7 +1123,7 @@ class _SheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = muted ? AppColors.taupe : AppColors.espressoDark;
+    final color = muted ? context.colors.taupe : context.colors.espressoDark;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: color),
@@ -1131,7 +1131,7 @@ class _SheetOption extends StatelessWidget {
         label,
         style: SeedText.option(
           context,
-        ).copyWith(color: muted ? AppColors.taupe : AppColors.ink),
+        ).copyWith(color: muted ? context.colors.taupe : context.colors.ink),
       ),
       onTap: onTap,
     );

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/blueprint_options.dart';
 import '../models/skin_shades.dart';
 import '../onboarding_controller.dart';
@@ -79,14 +79,14 @@ class _BlueprintColorScreenState extends ConsumerState<BlueprintColorScreen> {
       centeredFooter: TextButton(
         onPressed: () => _leave(skip: true),
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.inkSoft.withValues(alpha: 0.75),
+          foregroundColor: context.colors.inkSoft.withValues(alpha: 0.75),
         ),
         child: Text(
           'Skip for now',
           style: BlueprintText.optionSupport(context).copyWith(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: AppColors.inkSoft.withValues(alpha: 0.75),
+            color: context.colors.inkSoft.withValues(alpha: 0.75),
           ),
         ),
       ),
@@ -111,7 +111,7 @@ class _BlueprintColorScreenState extends ConsumerState<BlueprintColorScreen> {
           'A quick guess is fine, you can refine it later with a photo.',
           style: BlueprintText.optionSupport(
             context,
-          ).copyWith(fontSize: 12, color: AppColors.inkSoft),
+          ).copyWith(fontSize: 12, color: context.colors.inkSoft),
         ),
         const SizedBox(height: 10),
         IntrinsicHeight(
@@ -154,7 +154,7 @@ class _SectionLabel extends StatelessWidget {
         fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: 2,
-        color: AppColors.inkSoft.withValues(alpha: 0.8),
+        color: context.colors.inkSoft.withValues(alpha: 0.8),
       ),
     );
   }
@@ -185,7 +185,7 @@ class _ShadeGrid extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(_padding),
           decoration: BoxDecoration(
-            color: AppColors.ivoryDim,
+            color: context.colors.ivoryDim,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -257,11 +257,11 @@ class _ShadeSwatch extends StatelessWidget {
                 color: shade.color,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.taupeSoft.withValues(alpha: 0.45),
+                  color: context.colors.taupeSoft.withValues(alpha: 0.45),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.black.withValues(
+                    color: context.colors.black.withValues(
                       alpha: selected ? 0.16 : 0.06,
                     ),
                     blurRadius: selected ? 8 : 3,
@@ -272,7 +272,7 @@ class _ShadeSwatch extends StatelessWidget {
             ),
           ),
           if (selected) ...[
-            const Positioned(
+            Positioned(
               left: -ringOut,
               top: -ringOut,
               right: -ringOut,
@@ -281,7 +281,7 @@ class _ShadeSwatch extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.fromBorderSide(
-                    BorderSide(color: AppColors.espressoDark, width: ringWidth),
+                    BorderSide(color: context.colors.espressoDark, width: ringWidth),
                   ),
                 ),
               ),
@@ -292,14 +292,14 @@ class _ShadeSwatch extends StatelessWidget {
               child: Container(
                 width: 16,
                 height: 16,
-                decoration: const BoxDecoration(
-                  color: AppColors.espressoDark,
+                decoration: BoxDecoration(
+                  color: context.colors.espressoDark,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check,
                   size: 11,
-                  color: AppColors.white,
+                  color: context.colors.onAccent,
                 ),
               ),
             ),
@@ -336,7 +336,7 @@ class _FlatteringStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.sand.withValues(alpha: 0.7),
+        color: context.colors.sand.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(
@@ -349,7 +349,7 @@ class _FlatteringStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.palette, size: 18, color: AppColors.espressoDark),
+          Icon(Icons.palette, size: 18, color: context.colors.espressoDark),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -357,7 +357,7 @@ class _FlatteringStrip extends StatelessWidget {
               style: BlueprintText.optionSupport(context).copyWith(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.ink,
+                color: context.colors.ink,
               ),
             ),
           ),
@@ -371,7 +371,7 @@ class _FlatteringStrip extends StatelessWidget {
                 color: c,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.taupeSoft.withValues(alpha: 0.4),
+                  color: context.colors.taupeSoft.withValues(alpha: 0.4),
                 ),
               ),
             ),
@@ -402,13 +402,13 @@ class _UndertoneCard extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? const Color(0xFFFDF5EE) : AppColors.white,
+        color: selected ? const Color(0xFFFDF5EE) : context.colors.white,
         elevation: selected ? 1 : 0,
         shadowColor: const Color(0x332A1810),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: selected ? AppColors.espressoDark : Colors.transparent,
+            color: selected ? context.colors.espressoDark : Colors.transparent,
             width: 2,
           ),
         ),
@@ -437,7 +437,7 @@ class _UndertoneCard extends StatelessWidget {
                   style: BlueprintText.optionSupport(context).copyWith(
                     fontSize: 13,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: AppColors.ink,
+                    color: context.colors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -448,7 +448,7 @@ class _UndertoneCard extends StatelessWidget {
                   style: BlueprintText.optionSupport(context).copyWith(
                     fontSize: 10,
                     height: 1.25,
-                    color: AppColors.inkSoft,
+                    color: context.colors.inkSoft,
                   ),
                 ),
               ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 enum DrapeButtonVariant { filled, outlined, text, apple, google }
 
@@ -71,7 +71,8 @@ class DrapeButton extends StatelessWidget {
     this.loading = false,
     this.labelStyle,
   }) : variant = DrapeButtonVariant.apple,
-       leading = const Icon(Icons.apple, color: AppColors.white, size: 20),
+       // Apple's mark stays white on its black button in both themes.
+       leading = const Icon(Icons.apple, color: Colors.white, size: 20),
        trailing = null,
        pill = false,
        elevation = 0;
@@ -96,7 +97,7 @@ class DrapeButton extends StatelessWidget {
     // call site that gates on a condition (unsaved form, in-flight submit, a
     // feature switched off).
     final disabled = onPressed == null && !loading;
-    final colors = _colorsFor(variant, disabled: disabled);
+    final colors = _colorsFor(context.colors, variant, disabled: disabled);
     final textStyle = (labelStyle ?? Theme.of(context).textTheme.titleSmall)
         ?.copyWith(color: colors.foreground);
 
@@ -138,7 +139,7 @@ class DrapeButton extends StatelessWidget {
       color: colors.background,
       // A muted button shouldn't also cast a shadow suggesting it's raised.
       elevation: disabled ? 0 : elevation,
-      shadowColor: AppColors.espressoDeep.withValues(alpha: 0.25),
+      shadowColor: context.colors.espressoDeep.withValues(alpha: 0.25),
       shape: RoundedRectangleBorder(borderRadius: radius, side: border),
       child: InkWell(
         onTap: loading ? null : onPressed,
@@ -160,45 +161,50 @@ class DrapeButton extends StatelessWidget {
 
   /// Muted stand-in for a disabled button: the fill washes out toward the page
   /// and the label drops to the secondary ink.
-  _ButtonColors _muted(_ButtonColors c) => _ButtonColors(
-    background: Color.lerp(c.background, AppColors.ivory, 0.78)!,
-    foreground: AppColors.taupe,
-    border: c.border == null ? null : AppColors.taupeSoft,
+  _ButtonColors _muted(AppPalette p, _ButtonColors c) => _ButtonColors(
+    background: Color.lerp(c.background, p.ivory, 0.78)!,
+    foreground: p.taupe,
+    border: c.border == null ? null : p.taupeSoft,
   );
 
-  _ButtonColors _colorsFor(DrapeButtonVariant v, {bool disabled = false}) {
-    final colors = _baseColorsFor(v);
-    return disabled ? _muted(colors) : colors;
+  _ButtonColors _colorsFor(
+    AppPalette p,
+    DrapeButtonVariant v, {
+    bool disabled = false,
+  }) {
+    final colors = _baseColorsFor(p, v);
+    return disabled ? _muted(p, colors) : colors;
   }
 
-  _ButtonColors _baseColorsFor(DrapeButtonVariant v) {
+  _ButtonColors _baseColorsFor(AppPalette p, DrapeButtonVariant v) {
     switch (v) {
       case DrapeButtonVariant.filled:
-        return const _ButtonColors(
-          background: AppColors.espresso,
-          foreground: AppColors.white,
+        return _ButtonColors(
+          background: p.espresso,
+          foreground: p.onAccent,
         );
       case DrapeButtonVariant.outlined:
-        return const _ButtonColors(
-          background: AppColors.white,
-          foreground: AppColors.ink,
-          border: AppColors.taupeSoft,
+        return _ButtonColors(
+          background: p.white,
+          foreground: p.ink,
+          border: p.taupeSoft,
         );
       case DrapeButtonVariant.text:
-        return const _ButtonColors(
+        return _ButtonColors(
           background: Colors.transparent,
-          foreground: AppColors.espresso,
+          foreground: p.espresso,
         );
       case DrapeButtonVariant.apple:
-        return const _ButtonColors(
-          background: AppColors.black,
-          foreground: AppColors.white,
+        return _ButtonColors(
+          // Apple's own style: black and white in both themes.
+          background: Colors.black,
+          foreground: Colors.white,
         );
       case DrapeButtonVariant.google:
-        return const _ButtonColors(
-          background: AppColors.white,
-          foreground: AppColors.ink,
-          border: AppColors.taupeSoft,
+        return _ButtonColors(
+          background: p.white,
+          foreground: p.ink,
+          border: p.taupeSoft,
         );
     }
   }
@@ -236,11 +242,11 @@ class _GoogleLogo extends StatelessWidget {
         shape: BoxShape.rectangle,
         borderRadius: BorderRadius.all(Radius.circular(2)),
       ),
-      child: const Center(
+      child: Center(
         child: Text(
           'G',
           style: TextStyle(
-            color: AppColors.white,
+            color: context.colors.onAccent,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),

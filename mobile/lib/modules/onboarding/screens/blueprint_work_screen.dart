@@ -3,7 +3,7 @@ import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_choice_card.dart';
@@ -244,7 +244,7 @@ class _OtherField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: _softShadow,
       ),
@@ -259,13 +259,13 @@ class _OtherField extends StatelessWidget {
                   style: body.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.inkSoft,
+                    color: context.colors.inkSoft,
                   ),
                 ),
               ),
               Text(
                 '${controller.text.length} / $max',
-                style: body.copyWith(fontSize: 11, color: AppColors.taupe),
+                style: body.copyWith(fontSize: 11, color: context.colors.taupe),
               ),
             ],
           ),
@@ -274,7 +274,7 @@ class _OtherField extends StatelessWidget {
             controller: controller,
             maxLength: max,
             textCapitalization: TextCapitalization.words,
-            style: body.copyWith(fontSize: 14, color: AppColors.ink),
+            style: body.copyWith(fontSize: 14, color: context.colors.ink),
             decoration: InputDecoration(
               isCollapsed: true,
               border: InputBorder.none,
@@ -282,7 +282,7 @@ class _OtherField extends StatelessWidget {
               hintText: 'e.g. Architectural Restoration, Brand Strategist',
               hintStyle: body.copyWith(
                 fontSize: 14,
-                color: AppColors.taupe.withValues(alpha: 0.7),
+                color: context.colors.taupe.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -348,7 +348,7 @@ class _FormalitySlider extends StatelessWidget {
                         child: Container(
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.ivoryHigh,
+                            color: context.colors.ivoryHigh,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -359,7 +359,7 @@ class _FormalitySlider extends StatelessWidget {
                         child: Container(
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.espresso,
+                            color: context.colors.espresso,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -372,8 +372,8 @@ class _FormalitySlider extends StatelessWidget {
                             height: i == index ? 10 : 8,
                             decoration: BoxDecoration(
                               color: i <= index
-                                  ? AppColors.espresso
-                                  : AppColors.sand,
+                                  ? context.colors.espresso
+                                  : context.colors.sand,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -385,8 +385,8 @@ class _FormalitySlider extends StatelessWidget {
                         child: Container(
                           width: 24,
                           height: 24,
-                          decoration: const BoxDecoration(
-                            color: AppColors.espresso,
+                          decoration: BoxDecoration(
+                            color: context.colors.espresso,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
@@ -400,8 +400,8 @@ class _FormalitySlider extends StatelessWidget {
                           child: Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.ivory,
+                            decoration: BoxDecoration(
+                              color: context.colors.ivory,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -435,8 +435,8 @@ class _FormalitySlider extends StatelessWidget {
                                     ? FontWeight.w600
                                     : FontWeight.w400,
                                 color: i == index
-                                    ? AppColors.espressoDark
-                                    : AppColors.taupe,
+                                    ? context.colors.espressoDark
+                                    : context.colors.taupe,
                               ),
                             ),
                           ),

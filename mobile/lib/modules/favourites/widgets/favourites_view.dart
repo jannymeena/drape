@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
@@ -45,7 +45,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -57,14 +57,14 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
           // With an action a snackbar stays up until dismissed unless told
           // otherwise (Flutter ≥ 3.29); this one times out like the rest.
           persist: false,
           action: SnackBarAction(
             label: 'Undo',
-            textColor: AppColors.white,
+            textColor: context.colors.onAccent,
             onPressed: () => undo(),
           ),
         ),
@@ -118,7 +118,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
       showDrapeToast(
         context,
         result.toast.message,
-        background: AppColors.espresso,
+        background: context.colors.espresso,
         duration: Duration(milliseconds: result.toast.durationMs),
       );
     } on ApiException catch (e) {
@@ -129,7 +129,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
   void _whyThis() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -143,7 +143,7 @@ class _FavouritesViewState extends ConsumerState<FavouritesView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Why am I seeing this?', style: AppTypography.screenTitle),
+                Text('Why am I seeing this?', style: AppTypography.screenTitle(context)),
                 const SizedBox(height: 8),
                 Text(
                   'It comes from the outfits and pieces you save here — the '
@@ -297,7 +297,7 @@ class _InsightCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -306,14 +306,14 @@ class _InsightCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.auto_awesome_outlined,
               size: 20,
-              color: AppColors.espressoDark,
+              color: context.colors.espressoDark,
             ),
           ),
           const SizedBox(width: 14),
@@ -323,7 +323,7 @@ class _InsightCard extends StatelessWidget {
               children: [
                 Text(
                   'We are learning your taste',
-                  style: AppTypography.sectionTitle.copyWith(fontSize: 20),
+                  style: AppTypography.sectionTitle(context).copyWith(fontSize: 20),
                 ),
                 const SizedBox(height: 4),
                 Text(message, style: text.bodyMedium),
@@ -333,9 +333,9 @@ class _InsightCard extends StatelessWidget {
                   child: Text(
                     'Why am I seeing this?',
                     style: text.bodyMedium?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       decoration: TextDecoration.underline,
-                      decorationColor: AppColors.espressoDark,
+                      decorationColor: context.colors.espressoDark,
                     ),
                   ),
                 ),
@@ -403,7 +403,7 @@ class _TileShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
@@ -446,7 +446,7 @@ class _TileShell extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: text.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
-                        color: AppColors.ink,
+                        color: context.colors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -482,15 +482,15 @@ class _SavedHeart extends StatelessWidget {
       button: true,
       label: 'Remove from favourites',
       child: Material(
-        color: AppColors.espressoDark,
+        color: context.colors.espressoDark,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: const SizedBox(
+          child: SizedBox(
             width: 36,
             height: 36,
-            child: Icon(Icons.favorite, size: 18, color: AppColors.white),
+            child: Icon(Icons.favorite, size: 18, color: context.colors.onAccent),
           ),
         ),
       ),
@@ -559,7 +559,7 @@ class _ItemTile extends StatelessWidget {
     final url = item.displayImageUrl;
     return _TileShell(
       image: ColoredBox(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         child: url == null
             ? placeholder
             : ThumbnailImage(
@@ -585,7 +585,7 @@ class _TonalButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -594,18 +594,18 @@ class _TonalButton extends StatelessWidget {
           height: 40,
           child: Center(
             child: loading
-                ? const SizedBox(
+                ? SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.espresso,
+                      color: context.colors.espresso,
                     ),
                   )
                 : Text(
                     label,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -626,7 +626,7 @@ class _GridSkeleton extends StatelessWidget {
     Widget tile() => Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: todayCardShadow,
       ),

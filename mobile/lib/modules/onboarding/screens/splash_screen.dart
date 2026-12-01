@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/screens/welcome_screen.dart';
@@ -69,15 +69,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.espressoDeep,
+      backgroundColor: context.colors.espressoDeep,
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('ZOURA', style: AppTypography.brandMark),
+              Text('ZOURA', style: AppTypography.brandMark(context)),
               const SizedBox(height: 12),
-              Text('Your personal stylist.', style: AppTypography.tagline),
+              Text('Your personal stylist.', style: AppTypography.tagline(context)),
             ],
           ),
         ),

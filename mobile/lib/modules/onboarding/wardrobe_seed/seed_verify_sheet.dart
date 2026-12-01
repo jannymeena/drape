@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'seed_progress.dart';
@@ -116,16 +116,16 @@ class _SeedVerifySheetState extends State<_SeedVerifySheet> {
           TextButton.icon(
             onPressed: () =>
                 Navigator.of(context).pop(const SeedVerifyRemoved()),
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline,
               size: 18,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
             label: Text(
               'Remove item',
               style: SeedText.option(
                 context,
-              ).copyWith(fontSize: 13, color: AppColors.taupe),
+              ).copyWith(fontSize: 13, color: context.colors.taupe),
             ),
           ),
           const SizedBox(height: 4),
@@ -164,23 +164,23 @@ class _SeedVerifySheetState extends State<_SeedVerifySheet> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.white,
+                          color: context.colors.white,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.auto_awesome,
                               size: 13,
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${widget.confidence}% Match',
                               style: SeedText.caption(
                                 context,
-                              ).copyWith(color: AppColors.ink),
+                              ).copyWith(color: context.colors.ink),
                             ),
                           ],
                         ),
@@ -212,10 +212,10 @@ class _SeedVerifySheetState extends State<_SeedVerifySheet> {
             style: BlueprintText.option(context),
             decoration: seedInput(
               context,
-              suffixIcon: const Icon(
+              suffixIcon: Icon(
                 Icons.edit_outlined,
                 size: 18,
-                color: AppColors.inkSoft,
+                color: context.colors.inkSoft,
               ),
             ),
           ),
@@ -234,7 +234,7 @@ class _SeedVerifySheetState extends State<_SeedVerifySheet> {
               ),
               Text(
                 seedColourFor(_color).label,
-                style: SeedText.caption(context).copyWith(color: AppColors.ink),
+                style: SeedText.caption(context).copyWith(color: context.colors.ink),
               ),
             ],
           ),

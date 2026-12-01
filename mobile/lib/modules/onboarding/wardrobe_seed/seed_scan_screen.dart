@@ -11,7 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../wardrobe/image_compress.dart';
 import '../../wardrobe/image_pick.dart';
@@ -494,7 +494,7 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
         if (!didPop) _close();
       },
       child: Scaffold(
-        backgroundColor: AppColors.espressoDeep,
+        backgroundColor: context.colors.espressoDeep,
         body: switch (_phase) {
           _Phase.access => _AccessView(
             onPickInstead: _pickInstead,
@@ -531,8 +531,8 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
         else if (_shot != null)
           Image.memory(_shot!.bytes, fit: BoxFit.cover)
         else
-          const Center(
-            child: CircularProgressIndicator(color: AppColors.brandText),
+          Center(
+            child: CircularProgressIndicator(color: context.colors.brandText),
           ),
         // Warm the bottom so the buttons read over any garment.
         const DecoratedBox(
@@ -569,7 +569,7 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.espressoDeep.withValues(alpha: 0.6),
+                        color: context.colors.espressoDeep.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
@@ -577,8 +577,8 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.tan,
+                            decoration: BoxDecoration(
+                              color: context.colors.tan,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -589,7 +589,7 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                                 : '${progress.toward} of ${progress.goal}',
                             style: SeedText.option(
                               context,
-                            ).copyWith(color: AppColors.white),
+                            ).copyWith(color: context.colors.onAccent),
                           ),
                         ],
                       ),
@@ -640,23 +640,23 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                             child: TextButton.icon(
                               style: TextButton.styleFrom(
                                 backgroundColor: const Color(0xFF1C1C19),
-                                foregroundColor: AppColors.white,
+                                foregroundColor: context.colors.onAccent,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               onPressed: _adding ? null : _change,
                               iconAlignment: IconAlignment.end,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.edit_outlined,
                                 size: 18,
-                                color: AppColors.tan,
+                                color: context.colors.tan,
                               ),
                               label: Text(
                                 'Not right? Change',
                                 style: SeedText.option(
                                   context,
-                                ).copyWith(color: AppColors.white),
+                                ).copyWith(color: context.colors.onAccent),
                               ),
                             ),
                           ),
@@ -685,11 +685,11 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           _Pill(
-            background: AppColors.ivory,
+            background: context.colors.ivory,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.check_circle, color: AppColors.sage, size: 22),
+                Icon(Icons.check_circle, color: context.colors.sage, size: 22),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
@@ -707,7 +707,7 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
             result.suggestManualEntry
                 ? 'Please double-check'
                 : 'Instant AI match',
-            style: SeedText.detail(context).copyWith(color: AppColors.white),
+            style: SeedText.detail(context).copyWith(color: context.colors.onAccent),
           ),
         ],
       );
@@ -729,21 +729,21 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
     };
     return Center(
       child: _Pill(
-        background: AppColors.espressoDeep.withValues(alpha: 0.7),
+        background: context.colors.espressoDeep.withValues(alpha: 0.7),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (spin)
-              const SizedBox(
+              SizedBox(
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.tan,
+                  color: context.colors.tan,
                 ),
               )
             else
-              Icon(icon, color: AppColors.tan, size: 20),
+              Icon(icon, color: context.colors.tan, size: 20),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
@@ -751,7 +751,7 @@ class _SeedScanScreenState extends ConsumerState<SeedScanScreen>
                 textAlign: TextAlign.center,
                 style: SeedText.option(
                   context,
-                ).copyWith(color: AppColors.white),
+                ).copyWith(color: context.colors.onAccent),
               ),
             ),
           ],
@@ -787,13 +787,13 @@ class _CircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.espressoDeep.withValues(alpha: 0.6),
+    color: context.colors.espressoDeep.withValues(alpha: 0.6),
     shape: const CircleBorder(),
     child: IconButton(
       tooltip: tooltip,
       iconSize: 26,
       padding: const EdgeInsets.all(14),
-      icon: Icon(icon, color: AppColors.white),
+      icon: Icon(icon, color: context.colors.onAccent),
       onPressed: onTap,
     ),
   );
@@ -816,13 +816,13 @@ class _Shutter extends StatelessWidget {
         height: 76,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.white, width: 4),
+          border: Border.all(color: context.colors.white, width: 4),
         ),
         padding: const EdgeInsets.all(5),
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.white.withValues(
+            color: context.colors.white.withValues(
               alpha: onTap == null ? 0.4 : 0.95,
             ),
           ),
@@ -841,7 +841,7 @@ class _CornersPainter extends CustomPainter {
     const len = 34.0;
     const r = 12.0;
     final p = Paint()
-      ..color = AppColors.white
+      ..color = Colors.white // over the camera, both themes
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;
@@ -899,12 +899,12 @@ class _AccessView extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.08),
+                  color: context.colors.white.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.photo_camera_back_outlined,
-                  color: AppColors.tan,
+                  color: context.colors.tan,
                   size: 40,
                 ),
               ),
@@ -916,7 +916,7 @@ class _AccessView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: SeedText.title(
                   context,
-                ).copyWith(color: AppColors.brandText),
+                ).copyWith(color: context.colors.brandText),
               ),
             ),
             const SizedBox(height: 10),
@@ -930,7 +930,7 @@ class _AccessView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: SeedText.subtitle(
                   context,
-                ).copyWith(color: AppColors.taupeSoft),
+                ).copyWith(color: context.colors.taupeSoft),
               ),
             ),
             const Spacer(),
@@ -948,7 +948,7 @@ class _AccessView extends StatelessWidget {
                   'Choose a photo instead',
                   style: SeedText.option(
                     context,
-                  ).copyWith(color: AppColors.brandText),
+                  ).copyWith(color: context.colors.brandText),
                 ),
               ),
             ),
@@ -956,17 +956,17 @@ class _AccessView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_outline,
                   size: 14,
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'Photos are stored securely in Canada',
                   style: SeedText.detail(
                     context,
-                  ).copyWith(color: AppColors.taupe),
+                  ).copyWith(color: context.colors.taupe),
                 ),
               ],
             ),

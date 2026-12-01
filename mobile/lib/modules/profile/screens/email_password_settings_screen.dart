@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_service.dart';
@@ -37,7 +37,7 @@ class _EmailPasswordSettingsScreenState
     final newEmail = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         title: const Text('Change email'),
         content: TextField(
           controller: controller,
@@ -87,7 +87,7 @@ class _EmailPasswordSettingsScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         title: const Text('Change password'),
         content: Text(
           "We'll email a password-reset link to $email. Follow it to set "
@@ -128,7 +128,7 @@ class _EmailPasswordSettingsScreenState
   Widget build(BuildContext context) {
     final userAsync = ref.watch(currentUserProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -138,8 +138,8 @@ class _EmailPasswordSettingsScreenState
               title: 'Email & Password', onBack: () => context.pop()),
             Expanded(
               child: userAsync.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: AppColors.espresso),
+                loading: () => Center(
+                  child: CircularProgressIndicator(color: context.colors.espresso),
                 ),
                 error: (e, _) => Center(
                   child: Padding(
@@ -202,7 +202,7 @@ class _EmailPasswordSettingsScreenState
                                       .textTheme
                                       .titleLarge
                                       ?.copyWith(
-                                        color: AppColors.taupe,
+                                        color: context.colors.taupe,
                                         letterSpacing: 6,
                                       ),
                                 ),
@@ -246,9 +246,9 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -272,14 +272,14 @@ class _PillButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.espresso),
+        side: BorderSide(color: context.colors.espresso),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.espresso,
+              color: context.colors.espresso,
               fontWeight: FontWeight.w700,
             ),
       ),

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Horizontal, card-snapping carousel for Today's outfits. The next card peeks
 /// in from the right so it reads as swipeable; every card is stretched to the
@@ -155,8 +155,8 @@ class _PageDots extends StatelessWidget {
                   height: 6,
                   decoration: BoxDecoration(
                     color: i == current
-                        ? AppColors.espresso
-                        : AppColors.taupeSoft,
+                        ? context.colors.espresso
+                        : context.colors.taupeSoft,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),

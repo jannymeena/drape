@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 enum CapacityLevel { soft, urgent, blocked }
 
@@ -24,7 +24,7 @@ class CapacityWarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _palette(level);
+    final palette = _palette(context.colors, level);
     final remaining = total - used;
 
     final headline = switch (level) {
@@ -84,7 +84,7 @@ class CapacityWarningBanner extends StatelessWidget {
                 cta,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       fontWeight: FontWeight.w700,
                     ),
               ),
@@ -95,33 +95,35 @@ class CapacityWarningBanner extends StatelessWidget {
     );
   }
 
-  _Palette _palette(CapacityLevel l) {
+  _Palette _palette(AppPalette c, CapacityLevel l) {
     switch (l) {
       case CapacityLevel.soft:
-        return const _Palette(
-          background: Color(0xFFFFF8EC),
-          border: Color(0x4DC8901C),
-          accent: Color(0xFFC8901C),
-          text: Color(0xFF7D5A11),
-          cta: AppColors.gold,
+        return _Palette(
+          background: c.cream,
+          border: c.goldDeep.withValues(alpha: 0.3),
+          accent: c.goldDeep,
+          text: c.isDark ? c.goldDark : const Color(0xFF7D5A11),
+          cta: c.gold,
           icon: Icons.warning_amber_rounded,
         );
       case CapacityLevel.urgent:
-        return const _Palette(
-          background: Color(0xFFFDECDC),
-          border: Color(0x66B8631C),
-          accent: Color(0xFFB8631C),
-          text: Color(0xFF6E380C),
-          cta: AppColors.gold,
+        return _Palette(
+          background: c.isDark
+              ? const Color(0xFF2E1D10)
+              : const Color(0xFFFDECDC),
+          border: const Color(0x66B8631C),
+          accent: c.isDark ? const Color(0xFFE08A45) : const Color(0xFFB8631C),
+          text: c.isDark ? const Color(0xFFF2C29A) : const Color(0xFF6E380C),
+          cta: c.gold,
           icon: Icons.warning_amber_rounded,
         );
       case CapacityLevel.blocked:
         return _Palette(
-          background: AppColors.errorContainer,
-          border: AppColors.error.withValues(alpha: 0.4),
-          accent: AppColors.error,
-          text: AppColors.onErrorContainer,
-          cta: AppColors.espresso,
+          background: c.errorContainer,
+          border: c.error.withValues(alpha: 0.4),
+          accent: c.error,
+          text: c.onErrorContainer,
+          cta: c.espresso,
           icon: Icons.block,
         );
     }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../day_plans_controller.dart';
@@ -57,7 +57,7 @@ class PlanWeekScreen extends ConsumerWidget {
       message = e.message;
     }
     if (!context.mounted) return;
-    showDrapeToast(context, message, background: AppColors.espressoDeep);
+    showDrapeToast(context, message, background: context.colors.espressoDeep);
   }
 
   Future<void> _copyLastWeek(BuildContext context, WidgetRef ref) async {
@@ -71,7 +71,7 @@ class PlanWeekScreen extends ConsumerWidget {
       message = e.message;
     }
     if (!context.mounted) return;
-    showDrapeToast(context, message, background: AppColors.espressoDeep);
+    showDrapeToast(context, message, background: context.colors.espressoDeep);
   }
 
   static bool _isWeekday(DateTime d) => d.weekday <= DateTime.friday;
@@ -88,7 +88,7 @@ class PlanWeekScreen extends ConsumerWidget {
     final toPlan = days.length - planned;
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -100,10 +100,10 @@ class PlanWeekScreen extends ConsumerWidget {
                 children: [
                   IconButton(
                     tooltip: 'Back',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left,
                       size: 28,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -111,7 +111,7 @@ class PlanWeekScreen extends ConsumerWidget {
                     child: Text(
                       'Plan your week',
                       textAlign: TextAlign.center,
-                      style: AppTypography.screenTitle,
+                      style: AppTypography.screenTitle(context),
                     ),
                   ),
                   const SizedBox(width: 48),
@@ -137,7 +137,7 @@ class PlanWeekScreen extends ConsumerWidget {
                   Text(
                     'QUICK START',
                     style: text.labelMedium?.copyWith(
-                      color: AppColors.inkSoft,
+                      color: context.colors.inkSoft,
                       letterSpacing: 1.6,
                     ),
                   ),
@@ -220,9 +220,9 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.sand),
+        border: Border.all(color: context.colors.sand),
         boxShadow: _rowShadow,
       ),
       child: Column(
@@ -234,7 +234,7 @@ class _ProgressCard extends StatelessWidget {
                 child: Text(
                   '$planned of $total planned',
                   style: text.titleMedium?.copyWith(
-                    color: AppColors.espressoDeep,
+                    color: context.colors.espressoDeep,
                     fontSize: 15,
                   ),
                 ),
@@ -253,8 +253,8 @@ class _ProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : planned / total,
               minHeight: 4,
-              backgroundColor: AppColors.sand,
-              valueColor: const AlwaysStoppedAnimation(AppColors.espresso),
+              backgroundColor: context.colors.sand,
+              valueColor: AlwaysStoppedAnimation(context.colors.espresso),
             ),
           ),
         ],
@@ -280,7 +280,7 @@ class _PresetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -290,12 +290,12 @@ class _PresetChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppColors.espressoDeep),
+              Icon(icon, size: 18, color: context.colors.espressoDeep),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.espressoDeep,
+                  color: context.colors.espressoDeep,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -328,10 +328,10 @@ class _DayRow extends StatelessWidget {
           '${plan?.title ?? (isToday ? "today's picks" : 'needs a plan')}',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.white,
+        color: context.colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.sand),
+          side: BorderSide(color: context.colors.sand),
         ),
         child: InkWell(
           onTap: onTap,
@@ -370,23 +370,23 @@ class _DayRow extends StatelessWidget {
                           )
                         // Full width, and as tall as the date tile beside it.
                         : DashedOutline(
-                            color: AppColors.taupe,
-                            fill: AppColors.white,
+                            color: context.colors.taupe,
+                            fill: context.colors.white,
                             child: SizedBox(
                               height: _DateTile.size,
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.add,
                                     size: 18,
-                                    color: AppColors.espresso,
+                                    color: context.colors.espresso,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     'Add plan',
                                     style: text.titleSmall?.copyWith(
-                                      color: AppColors.espresso,
+                                      color: context.colors.espresso,
                                     ),
                                   ),
                                 ],
@@ -395,7 +395,7 @@ class _DayRow extends StatelessWidget {
                           ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right, color: AppColors.inkSoft),
+                  Icon(Icons.chevron_right, color: context.colors.inkSoft),
                 ],
               ),
             ),
@@ -422,7 +422,7 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final fg = filled ? AppColors.white : AppColors.espressoDeep;
+    final fg = filled ? context.colors.white : context.colors.espressoDeep;
     final content = SizedBox(
       width: size,
       height: size,
@@ -452,18 +452,18 @@ class _DateTile extends StatelessWidget {
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF7B5238), AppColors.espressoDark],
+                colors: [Color(0xFF7B5238), context.colors.espressoDark],
               ),
               boxShadow: _rowShadow,
             ),
             child: content,
           )
         : DashedOutline(
-            color: AppColors.taupe,
-            fill: AppColors.ivoryDim,
+            color: context.colors.taupe,
+            fill: context.colors.ivoryDim,
             child: content,
           );
     if (!isToday) return tile;
@@ -477,16 +477,16 @@ class _DateTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.white),
+              border: Border.all(color: context.colors.white),
             ),
             child: Text(
               'Today',
               style: text.labelSmall?.copyWith(
                 fontSize: 10,
                 letterSpacing: 0,
-                color: AppColors.espresso,
+                color: context.colors.espresso,
                 height: 1.1,
               ),
             ),
@@ -507,13 +507,13 @@ class _PlanChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: AppColors.espressoDeep),
+          Icon(icon, size: 16, color: context.colors.espressoDeep),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -522,7 +522,7 @@ class _PlanChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(color: AppColors.espressoDeep),
+              ).textTheme.titleSmall?.copyWith(color: context.colors.espressoDeep),
             ),
           ),
         ],
@@ -539,9 +539,9 @@ class _DoneBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.ivory.withValues(alpha: 0.95),
+        color: context.colors.ivory.withValues(alpha: 0.95),
         border: Border(
-          top: BorderSide(color: AppColors.sand.withValues(alpha: 0.4)),
+          top: BorderSide(color: context.colors.sand.withValues(alpha: 0.4)),
         ),
       ),
       child: SafeArea(
@@ -551,8 +551,8 @@ class _DoneBar extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7B5238), AppColors.espresso],
+              gradient: LinearGradient(
+                colors: [Color(0xFF7B5238), context.colors.espresso],
               ),
               boxShadow: const [
                 BoxShadow(
@@ -574,7 +574,7 @@ class _DoneBar extends StatelessWidget {
                       'Done',
                       style: Theme.of(
                         context,
-                      ).textTheme.titleMedium?.copyWith(color: AppColors.white),
+                      ).textTheme.titleMedium?.copyWith(color: context.colors.onAccent),
                     ),
                   ),
                 ),

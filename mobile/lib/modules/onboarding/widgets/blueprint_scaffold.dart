@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../resume_route_map.dart';
 import 'pipeda_note.dart';
 import '../../../shared/back_navigation.dart';
@@ -32,39 +32,39 @@ class BlueprintText {
     fontWeight: FontWeight.w600,
     height: 1.25,
     letterSpacing: -0.65,
-    color: AppColors.ink,
+    color: context.colors.ink,
   );
 
   /// The question at the top of a section. Serif, semibold.
   static TextStyle question(BuildContext context) => Theme.of(context)
       .textTheme
       .headlineSmall!
-      .copyWith(color: AppColors.ink, fontWeight: FontWeight.w600, height: 1.2);
+      .copyWith(color: context.colors.ink, fontWeight: FontWeight.w600, height: 1.2);
 
   /// The explanatory line under a question. 13sp.
   static TextStyle subtitle(BuildContext context) => Theme.of(context)
       .textTheme
       .bodyMedium!
-      .copyWith(fontSize: 13, height: 1.4, color: AppColors.inkSoft);
+      .copyWith(fontSize: 13, height: 1.4, color: context.colors.inkSoft);
 
   /// The label on a selectable option (card, row, radio). 15sp medium.
   static TextStyle option(BuildContext context) =>
       Theme.of(context).textTheme.bodyLarge!.copyWith(
         fontSize: 15,
         fontWeight: FontWeight.w500,
-        color: AppColors.ink,
+        color: context.colors.ink,
       );
 
   /// Secondary copy inside an option, under its label. 13sp.
   static TextStyle optionSupport(BuildContext context) => Theme.of(context)
       .textTheme
       .bodyMedium!
-      .copyWith(fontSize: 13, height: 1.35, color: AppColors.inkSoft);
+      .copyWith(fontSize: 13, height: 1.35, color: context.colors.inkSoft);
 
   /// A compact label: chips, palette captions, slider endpoints. 12sp medium.
   static TextStyle caption(BuildContext context) => Theme.of(
     context,
-  ).textTheme.labelMedium!.copyWith(color: AppColors.inkSoft);
+  ).textTheme.labelMedium!.copyWith(color: context.colors.inkSoft);
 }
 
 /// A question heading plus its optional explanatory line, at the shared scale.
@@ -160,7 +160,7 @@ class BlueprintScaffold extends StatelessWidget {
     final scaffold = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         body: StepSwipe(
           // Right: the previous step (step 1 only when there's a screen to
           // go back to). Left: the next step, once this one is answered.
@@ -276,7 +276,7 @@ Widget _footerFlight(
   final from = (fromHeroContext.widget as Hero).child;
   final to = (toHeroContext.widget as Hero).child;
   return Material(
-    color: AppColors.ivory,
+    color: toHeroContext.colors.ivory,
     child: AnimatedBuilder(
       animation: animation,
       builder: (_, _) {
@@ -314,7 +314,7 @@ Widget _headerFlight(
   // A route's animation runs 0→1 when pushed and 1→0 when popped; either
   // way the bar should move from the old step toward the new one.
   return Material(
-    color: AppColors.ivory,
+    color: toHeroContext.colors.ivory,
     child: AnimatedBuilder(
       animation: animation,
       builder: (_, _) {
@@ -358,7 +358,7 @@ class _Header extends StatelessWidget {
                 IconButton(
                   onPressed: () => goToPreviousStep(context, step),
                   icon: const Icon(Icons.chevron_left, size: 28),
-                  color: AppColors.ink,
+                  color: context.colors.ink,
                   tooltip: 'Go back',
                 )
               else
@@ -391,7 +391,7 @@ class BlueprintStepPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryHigh,
+        color: context.colors.ivoryHigh,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -399,7 +399,7 @@ class BlueprintStepPill extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w500,
-          color: AppColors.ink,
+          color: context.colors.ink,
         ),
       ),
     );
@@ -419,8 +419,8 @@ class BlueprintProgressLine extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value,
         minHeight: 4,
-        backgroundColor: AppColors.sand,
-        valueColor: const AlwaysStoppedAnimation(AppColors.espresso),
+        backgroundColor: context.colors.sand,
+        valueColor: AlwaysStoppedAnimation(context.colors.espresso),
       ),
     );
   }
@@ -448,15 +448,15 @@ class _ContinueBar extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: AppColors.white,
+        color: context.colors.onAccent,
         fontWeight: FontWeight.w600,
       ),
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.ivory,
-        border: Border(top: BorderSide(color: AppColors.sand)),
+      decoration: BoxDecoration(
+        color: context.colors.ivory,
+        border: Border(top: BorderSide(color: context.colors.sand)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -467,20 +467,20 @@ class _ContinueBar extends StatelessWidget {
             child: FilledButton(
               onPressed: enabled && !loading ? onPressed : null,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espresso,
-                disabledBackgroundColor: AppColors.taupeSoft,
-                foregroundColor: AppColors.white,
+                backgroundColor: context.colors.espresso,
+                disabledBackgroundColor: context.colors.taupeSoft,
+                foregroundColor: context.colors.onAccent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(AppColors.white),
+                        valueColor: AlwaysStoppedAnimation(context.colors.onAccent),
                       ),
                     )
                   : icon == null
@@ -490,7 +490,7 @@ class _ContinueBar extends StatelessWidget {
                       children: [
                         Flexible(child: text),
                         const SizedBox(width: 8),
-                        Icon(icon, size: 20, color: AppColors.white),
+                        Icon(icon, size: 20, color: context.colors.onAccent),
                       ],
                     ),
             ),

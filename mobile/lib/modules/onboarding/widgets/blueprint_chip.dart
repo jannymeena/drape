@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'blueprint_choice_card.dart';
 import 'blueprint_scaffold.dart';
 
@@ -46,7 +46,7 @@ class BlueprintChip extends StatelessWidget {
             style: BlueprintText.optionSupport(context).copyWith(
               fontSize: expand ? 16 : 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? AppColors.white : AppColors.ink,
+              color: selected ? context.colors.onAccent : context.colors.ink,
             ),
           ),
         ),
@@ -56,12 +56,12 @@ class BlueprintChip extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? AppColors.espresso : AppColors.white,
+        color: selected ? context.colors.espresso : context.colors.white,
         elevation: selected ? 2 : 0,
-        shadowColor: AppColors.black.withValues(alpha: 0.3),
+        shadowColor: context.colors.black.withValues(alpha: 0.3),
         shape: StadiumBorder(
           side: BorderSide(
-            color: selected ? AppColors.espresso : BlueprintChoiceCard.line,
+            color: selected ? context.colors.espresso : BlueprintChoiceCard.line(context),
           ),
         ),
         clipBehavior: Clip.antiAlias,

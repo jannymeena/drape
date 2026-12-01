@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/shared/theme/app_colors.dart';
+import 'package:mobile/shared/theme/app_palette.dart';
 import 'package:mobile/shared/widgets/app_switch.dart';
 
 Color _track(WidgetTester tester) =>
@@ -29,12 +29,12 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(AnimatedContainer)), const Size(48, 24));
-    expect(_track(tester), AppColors.sand);
+    expect(_track(tester), AppPalette.light.sand);
 
     await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
     expect(value, isTrue);
-    expect(_track(tester), AppColors.espressoDark);
+    expect(_track(tester), AppPalette.light.espressoDark);
   });
 
   testWidgets('no onChanged: taps do nothing', (tester) async {
@@ -47,6 +47,6 @@ void main() {
     );
     await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
-    expect(_track(tester), AppColors.espressoDark);
+    expect(_track(tester), AppPalette.light.espressoDark);
   });
 }

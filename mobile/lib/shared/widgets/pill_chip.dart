@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// The app's filter pill (Wardrobe categories, Shop filters): tan when off,
 /// espresso with white text when on, fully rounded, 40 high. Optional
@@ -25,12 +25,12 @@ class PillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? AppColors.white : AppColors.inkSoft;
+    final ink = selected ? context.colors.white : context.colors.inkSoft;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? AppColors.espresso : AppColors.tanFixed,
+        color: selected ? context.colors.espresso : context.colors.tanFixed,
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: onTap,

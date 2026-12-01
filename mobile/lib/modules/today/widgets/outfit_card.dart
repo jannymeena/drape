@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../models/outfit.dart';
@@ -185,7 +185,7 @@ class OutfitCard extends StatelessWidget {
     final toShop = outfit.items.length - owned;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: todayCardShadow,
       ),
@@ -207,20 +207,20 @@ class OutfitCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        color: AppColors.white.withValues(alpha: 0.72),
+                        color: context.colors.white.withValues(alpha: 0.72),
                         alignment: Alignment.center,
-                        child: const Column(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CircularProgressIndicator(
-                              color: AppColors.espresso,
+                              color: context.colors.espresso,
                               strokeWidth: 2.5,
                             ),
                             SizedBox(height: 12),
                             Text(
                               'Restyling…',
                               style: TextStyle(
-                                color: AppColors.espresso,
+                                color: context.colors.espresso,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -236,7 +236,7 @@ class OutfitCard extends StatelessWidget {
                     child: Text(
                       outfit.occasion.toUpperCase(),
                       style: text.labelSmall?.copyWith(
-                        color: AppColors.ink,
+                        color: context.colors.ink,
                         fontSize: 11,
                         letterSpacing: 1.1,
                       ),
@@ -256,20 +256,20 @@ class OutfitCard extends StatelessWidget {
                     bottom: 12,
                     right: 12,
                     child: _ImagePill(
-                      color: AppColors.ivoryDim.withValues(alpha: 0.95),
+                      color: context.colors.ivoryDim.withValues(alpha: 0.95),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             outfit.weatherBadge!.icon,
                             size: 14,
-                            color: AppColors.sage,
+                            color: context.colors.sage,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             outfit.weatherBadge!.label,
                             style: text.labelSmall?.copyWith(
-                              color: AppColors.ink,
+                              color: context.colors.ink,
                               fontSize: 11,
                               letterSpacing: 0,
                             ),
@@ -295,7 +295,7 @@ class OutfitCard extends StatelessWidget {
                           outfit.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.sectionTitle,
+                          style: AppTypography.sectionTitle(context),
                         ),
                       ),
                       if (outfit.matchScore != null) ...[
@@ -312,7 +312,7 @@ class OutfitCard extends StatelessWidget {
                         ? 'Styled from ${_pieces(toShop)} to shop'
                         : 'Built from ${_items(owned)} you own + $toShop to shop',
                     style: text.bodySmall?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -420,7 +420,7 @@ class _ImagePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color ?? AppColors.ivory.withValues(alpha: 0.9),
+        color: color ?? context.colors.ivory.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(999),
         boxShadow: const [
           BoxShadow(
@@ -444,13 +444,13 @@ class _MatchPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.sageDim.withValues(alpha: 0.5),
+        color: context.colors.sageDim.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         '$score% match',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.sage,
+          color: context.colors.sage,
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0,
@@ -469,7 +469,7 @@ class _ReasonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryDim,
+      color: context.colors.ivoryDim,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
@@ -479,12 +479,12 @@ class _ReasonRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(
                   Icons.auto_awesome_outlined,
                   size: 15,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
               const SizedBox(width: 6),
@@ -499,10 +499,10 @@ class _ReasonRow extends StatelessWidget {
                 ),
               ),
               if (onTap != null)
-                const Icon(
+                Icon(
                   Icons.chevron_right,
                   size: 16,
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                 ),
             ],
           ),
@@ -521,13 +521,13 @@ class _ItemChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.ink,
+          color: context.colors.ink,
           fontSize: 11,
           fontWeight: FontWeight.w500,
           letterSpacing: 0,
@@ -556,15 +556,15 @@ class _PrimaryAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null;
-    final fg = filled ? AppColors.white : AppColors.espressoDark;
+    final fg = filled ? context.colors.white : context.colors.espressoDark;
     final decoration = BoxDecoration(
       borderRadius: BorderRadius.circular(12),
-      color: filled ? null : AppColors.ivoryWarm,
+      color: filled ? null : context.colors.ivoryWarm,
       gradient: filled
           ? LinearGradient(
               colors: disabled
-                  ? const [AppColors.taupeSoft, AppColors.taupeSoft]
-                  : const [Color(0xFF7B5238), AppColors.espresso],
+                  ? [context.colors.taupeSoft, context.colors.taupeSoft]
+                  : [Color(0xFF7B5238), context.colors.espresso],
             )
           : null,
       boxShadow: filled && !disabled ? todayCardShadow : null,
@@ -622,9 +622,9 @@ class _SecondaryAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = onPressed == null ? AppColors.taupe : AppColors.ink;
+    final fg = onPressed == null ? context.colors.taupe : context.colors.ink;
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onPressed,
@@ -669,7 +669,7 @@ class _FavoriteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivory.withValues(alpha: 0.9),
+      color: context.colors.ivory.withValues(alpha: 0.9),
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
@@ -679,7 +679,7 @@ class _FavoriteButton extends StatelessWidget {
           height: 32,
           child: Icon(
             filled ? Icons.favorite : Icons.favorite_border,
-            color: AppColors.espressoDark,
+            color: context.colors.espressoDark,
             size: 18,
           ),
         ),

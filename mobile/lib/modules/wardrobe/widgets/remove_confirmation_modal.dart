@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 class RemoveConfirmationModal extends StatelessWidget {
   final String itemName;
@@ -18,7 +18,7 @@ class RemoveConfirmationModal extends StatelessWidget {
   }) async {
     final result = await showDialog<bool>(
       context: context,
-      barrierColor: AppColors.espressoDeep.withValues(alpha: 0.6),
+      barrierColor: context.colors.espressoDeep.withValues(alpha: 0.6),
       builder: (ctx) => RemoveConfirmationModal(
         itemName: itemName,
         onConfirm: () => Navigator.of(ctx).pop(true),
@@ -34,7 +34,7 @@ class RemoveConfirmationModal extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      backgroundColor: AppColors.white,
+      backgroundColor: context.colors.white,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
         child: Column(
@@ -44,12 +44,12 @@ class RemoveConfirmationModal extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.errorContainer,
+                color: context.colors.errorContainer,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: const Icon(Icons.delete_outline,
-                  color: AppColors.error, size: 22),
+              child: Icon(Icons.delete_outline,
+                  color: context.colors.error, size: 22),
             ),
             const SizedBox(height: 16),
             Text(
@@ -67,7 +67,7 @@ class RemoveConfirmationModal extends StatelessWidget {
             Text(
               'This cannot be undone.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.error,
+                    color: context.colors.error,
                     fontWeight: FontWeight.w700,
                   ),
               textAlign: TextAlign.center,
@@ -111,8 +111,8 @@ class _DialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = danger ? AppColors.error : AppColors.white;
-    final fg = danger ? AppColors.white : AppColors.ink;
+    final bg = danger ? context.colors.error : context.colors.white;
+    final fg = danger ? context.colors.white : context.colors.ink;
 
     return Material(
       color: bg,
@@ -120,7 +120,7 @@ class _DialogButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         side: danger
             ? BorderSide.none
-            : const BorderSide(color: AppColors.taupeSoft),
+            : BorderSide(color: context.colors.taupeSoft),
       ),
       child: InkWell(
         onTap: onPressed,

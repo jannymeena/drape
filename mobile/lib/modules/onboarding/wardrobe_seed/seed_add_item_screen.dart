@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../wardrobe/image_pick.dart';
 import '../widgets/blueprint_choice_card.dart';
@@ -118,7 +118,7 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
         children: [
           Text(label, style: seedLabel(context)),
           if (required)
-            Text(' *', style: seedLabel(context, color: AppColors.error)),
+            Text(' *', style: seedLabel(context, color: context.colors.error)),
           const Spacer(),
           ?trailing,
         ],
@@ -130,15 +130,15 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
     padding: const EdgeInsets.only(top: 6),
     child: Row(
       children: [
-        const Icon(
+        Icon(
           Icons.warning_amber_rounded,
           size: 16,
-          color: AppColors.error,
+          color: context.colors.error,
         ),
         const SizedBox(width: 6),
         Text(
           message,
-          style: SeedText.detail(context).copyWith(color: AppColors.error),
+          style: SeedText.detail(context).copyWith(color: context.colors.error),
         ),
       ],
     ),
@@ -149,7 +149,7 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
     final nameError = _showErrors && _nameMissing;
     final categoryError = _showErrors && _categoryMissing;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -176,14 +176,14 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.errorContainer,
+                          color: context.colors.errorContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.error_outline,
-                              color: AppColors.onErrorContainer,
+                              color: context.colors.onErrorContainer,
                               size: 20,
                             ),
                             const SizedBox(width: 10),
@@ -192,7 +192,7 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
                                 'Please add an item name and select a category.',
                                 style: SeedText.body(
                                   context,
-                                ).copyWith(color: AppColors.onErrorContainer),
+                                ).copyWith(color: context.colors.onErrorContainer),
                               ),
                             ),
                           ],
@@ -237,7 +237,7 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
                               seedColourFor(_colour!).label,
                               style: SeedText.caption(
                                 context,
-                              ).copyWith(color: AppColors.ink),
+                              ).copyWith(color: context.colors.ink),
                             ),
                     ),
                     // Two rows of six.
@@ -286,7 +286,7 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
                     const SizedBox(height: 24),
                     Container(
                       padding: const EdgeInsets.all(15),
-                      decoration: seedCard(color: AppColors.ivoryDim),
+                      decoration: seedCard(context, color: context.colors.ivoryDim),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -294,13 +294,13 @@ class _SeedAddItemScreenState extends ConsumerState<SeedAddItemScreen> {
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: AppColors.sageDim,
+                              color: context.colors.sageDim,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.auto_awesome,
                               size: 18,
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -378,11 +378,11 @@ class _PhotoTile extends StatelessWidget {
             top: 10,
             right: 10,
             child: Material(
-              color: AppColors.white,
+              color: context.colors.white,
               shape: const CircleBorder(),
               child: IconButton(
                 tooltip: 'Remove photo',
-                icon: const Icon(Icons.close, color: AppColors.ink, size: 20),
+                icon: Icon(Icons.close, color: context.colors.ink, size: 20),
                 onPressed: onClear,
               ),
             ),
@@ -399,11 +399,11 @@ class _PhotoTile extends StatelessWidget {
           height: 200,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: BlueprintChoiceCard.radioFill,
+            color: BlueprintChoiceCard.radioFill(context),
             borderRadius: BorderRadius.circular(12),
           ),
           child: CustomPaint(
-            painter: const _DashedRRect(),
+            painter: _DashedRRect(context.colors.taupeSoft),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -411,14 +411,14 @@ class _PhotoTile extends StatelessWidget {
                   Container(
                     width: 64,
                     height: 64,
-                    decoration: const BoxDecoration(
-                      color: AppColors.white,
+                    decoration: BoxDecoration(
+                      color: context.colors.white,
                       shape: BoxShape.circle,
                       boxShadow: seedShadow,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.photo_camera_outlined,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       size: 28,
                     ),
                   ),
@@ -440,12 +440,14 @@ class _PhotoTile extends StatelessWidget {
 }
 
 class _DashedRRect extends CustomPainter {
-  const _DashedRRect();
+  const _DashedRRect(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.taupeSoft
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final path = Path()
@@ -462,5 +464,5 @@ class _DashedRRect extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedRRect oldDelegate) => false;
+  bool shouldRepaint(_DashedRRect oldDelegate) => oldDelegate.color != color;
 }

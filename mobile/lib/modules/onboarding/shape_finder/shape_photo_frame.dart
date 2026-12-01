@@ -5,7 +5,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'shape_finder_controller.dart';
 
@@ -163,10 +163,10 @@ class _ShapePhotoFrameState extends State<ShapePhotoFrame> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.white.withValues(alpha: 0.15),
+            color: context.colors.white.withValues(alpha: 0.15),
             border: editable
                 ? Border.all(
-                    color: AppColors.white.withValues(alpha: 0.9),
+                    color: context.colors.white.withValues(alpha: 0.9),
                     width: 2,
                   )
                 : null,
@@ -231,16 +231,16 @@ class _ShapePhotoFrameState extends State<ShapePhotoFrame> {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: context.colors.white,
                   shape: BoxShape.circle,
                   boxShadow: const [
                     BoxShadow(color: Color(0x33000000), blurRadius: 4),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.open_in_full,
                   size: 12,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
             ),
@@ -270,7 +270,7 @@ class _GuideLine extends StatelessWidget {
           margin: const EdgeInsetsDirectional.only(start: 30),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.white.withValues(alpha: 0.92),
+            color: context.colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
@@ -281,15 +281,15 @@ class _GuideLine extends StatelessWidget {
                 style: BlueprintText.caption(context).copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
               if (onDrag != null) ...[
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.unfold_more,
                   size: 14,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ],
             ],
@@ -320,13 +320,13 @@ class _DashedLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.goldSoft
+      ..color = AppPalette.light.goldSoft
       ..strokeWidth = 1.5;
     final y = size.height / 2;
     for (var x = 24.0; x < size.width - 24; x += 8) {
       canvas.drawLine(Offset(x, y), Offset(x + 4, y), paint);
     }
-    final dot = Paint()..color = AppColors.goldSoft;
+    final dot = Paint()..color = AppPalette.light.goldSoft;
     canvas
       ..drawCircle(Offset(20, y), 4, dot)
       ..drawCircle(Offset(size.width - 20, y), 4, dot);
@@ -375,7 +375,7 @@ class ShapePhotoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.9),
+        color: context.colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -387,7 +387,7 @@ class ShapePhotoChip extends StatelessWidget {
             style: BlueprintText.caption(context).copyWith(
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.espressoDark,
+              color: context.colors.espressoDark,
             ),
           ),
         ],

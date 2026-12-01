@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'contact_us_screen.dart';
 import 'faqs_screen.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
@@ -29,7 +29,7 @@ class HelpCenterHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -51,7 +51,7 @@ class HelpCenterHubScreen extends StatelessWidget {
                   Container(
                     height: 120,
                     decoration: BoxDecoration(
-                      color: AppColors.espressoDeep,
+                      color: context.colors.espressoDeep,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.bottomLeft,
@@ -59,7 +59,7 @@ class HelpCenterHubScreen extends StatelessWidget {
                     child: Text(
                       'Curation Essentials',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.brandText,
+                            color: context.colors.brandText,
                             fontStyle: FontStyle.italic,
                           ),
                     ),
@@ -85,7 +85,7 @@ class HelpCenterHubScreen extends StatelessWidget {
                   Text(
                     'TROUBLESHOOTING',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w700,
                         ),
@@ -137,13 +137,13 @@ class _SearchField extends StatelessWidget {
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.5)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppColors.taupe, size: 20),
+          Icon(Icons.search, color: context.colors.taupe, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -154,7 +154,7 @@ class _SearchField extends StatelessWidget {
                 border: InputBorder.none,
                 hintText: 'How can we help you today?',
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                     ),
               ),
             ),
@@ -178,7 +178,7 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -192,12 +192,12 @@ class _CategoryCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
+                decoration: BoxDecoration(
+                  color: context.colors.white,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, color: AppColors.espresso, size: 18),
+                child: Icon(icon, color: context.colors.espresso, size: 18),
               ),
               Text(label, style: Theme.of(context).textTheme.titleSmall),
             ],
@@ -221,7 +221,7 @@ class _TroubleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.sageDim.withValues(alpha: 0.4),
+      color: context.colors.sageDim.withValues(alpha: 0.4),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -233,7 +233,7 @@ class _TroubleCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: AppColors.sage, size: 18),
+              Icon(icon, color: context.colors.sage, size: 18),
               Text(label, style: Theme.of(context).textTheme.titleSmall),
             ],
           ),
@@ -252,7 +252,7 @@ class _StillNeedHelpCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.espresso,
+        color: context.colors.espresso,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -260,7 +260,7 @@ class _StillNeedHelpCard extends StatelessWidget {
           Text(
             'Still need help?',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppColors.brandText,
+                  color: context.colors.brandText,
                   fontStyle: FontStyle.italic,
                 ),
           ),
@@ -269,12 +269,12 @@ class _StillNeedHelpCard extends StatelessWidget {
             'Our master stylists are available for 1-on-1 consultations to perfect your digital wardrobe.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.brandText.withValues(alpha: 0.75),
+                  color: context.colors.brandText.withValues(alpha: 0.75),
                 ),
           ),
           const SizedBox(height: 16),
           Material(
-            color: AppColors.gold,
+            color: context.colors.gold,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               onTap: onContact,
@@ -285,7 +285,7 @@ class _StillNeedHelpCard extends StatelessWidget {
                 child: Text(
                   'Contact Stylist',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.espressoDark,
+                        color: context.colors.espressoDark,
                         fontWeight: FontWeight.w700,
                       ),
                 ),

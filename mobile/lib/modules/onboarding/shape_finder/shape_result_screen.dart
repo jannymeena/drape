@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../models/measurements_draft.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -63,7 +63,7 @@ class ShapeResultScreen extends ConsumerWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.ivoryHigh,
+                    color: context.colors.ivoryHigh,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -72,8 +72,8 @@ class ShapeResultScreen extends ConsumerWidget {
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.sage,
+                        decoration: BoxDecoration(
+                          color: context.colors.sage,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -83,7 +83,7 @@ class ShapeResultScreen extends ConsumerWidget {
                         style: caption.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                         ),
                       ),
                     ],
@@ -93,8 +93,8 @@ class ShapeResultScreen extends ConsumerWidget {
               Container(
                 width: 150,
                 height: 150,
-                decoration: const BoxDecoration(
-                  color: AppColors.ivoryDim,
+                decoration: BoxDecoration(
+                  color: context.colors.ivoryDim,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -110,7 +110,7 @@ class ShapeResultScreen extends ConsumerWidget {
                 best.label,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -124,7 +124,7 @@ class ShapeResultScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.ivoryDim,
+                  color: context.colors.ivoryDim,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -217,7 +217,7 @@ class _Basis extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.espressoDark),
+        Icon(icon, size: 16, color: context.colors.espressoDark),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -269,11 +269,11 @@ class _Alternative extends StatelessWidget {
                     excludeFromSemantics: true,
                   ),
                   const Spacer(),
-                  const ShapeFinderBadgeIcon(
+                  ShapeFinderBadgeIcon(
                     Icons.chevron_right,
                     size: 24,
-                    background: AppColors.ivoryWarm,
-                    color: AppColors.espressoDark,
+                    background: context.colors.ivoryWarm,
+                    color: context.colors.espressoDark,
                   ),
                 ],
               ),
@@ -283,7 +283,7 @@ class _Alternative extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
               const SizedBox(height: 2),

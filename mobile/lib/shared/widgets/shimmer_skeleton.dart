@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 class ShimmerSkeleton extends StatefulWidget {
   final double? width;
@@ -52,10 +52,10 @@ class _ShimmerSkeletonState extends State<ShimmerSkeleton>
               gradient: LinearGradient(
                 begin: Alignment(-1 + 2 * t, 0),
                 end: Alignment(1 + 2 * t, 0),
-                colors: const [
-                  AppColors.sand,
-                  AppColors.ivoryDim,
-                  AppColors.sand,
+                colors: [
+                  context.colors.sand,
+                  context.colors.ivoryDim,
+                  context.colors.sand,
                 ],
                 stops: const [0.0, 0.5, 1.0],
               ),

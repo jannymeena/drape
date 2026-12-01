@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart' show Geolocator;
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../profile/widgets/measurements_sheet.dart';
 import '../buy_check_flow.dart';
@@ -71,7 +71,7 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
         : usage.remaining;
     final checks = history.valueOrNull?.checks;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -79,7 +79,7 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
             const StylistHeader(),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.espresso,
+                color: context.colors.espresso,
                 onRefresh: () => ref.refresh(buyCheckHistoryProvider.future),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
@@ -89,35 +89,35 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
                     else
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_outlined,
                             size: 18,
-                            color: AppColors.sage,
+                            color: context.colors.sage,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Stylist Smart Check',
                             style: t.labelLarge?.copyWith(
-                              color: AppColors.inkSoft,
+                              color: context.colors.inkSoft,
                             ),
                           ),
                           const Spacer(),
                           if (left != null)
                             StylistPill(
                               '$left free this week',
-                              dot: AppColors.sage,
+                              dot: context.colors.sage,
                             ),
                         ],
                       ),
                     const SizedBox(height: 16),
                     Text(
                       'Thinking of buying something?',
-                      style: AppTypography.greeting.copyWith(fontSize: 28),
+                      style: AppTypography.greeting(context).copyWith(fontSize: 28),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Check it against your wardrobe before you spend.',
-                      style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
+                      style: t.bodyLarge?.copyWith(color: context.colors.inkSoft),
                     ),
                     const SizedBox(height: 18),
                     if (_photosDenied)
@@ -161,11 +161,11 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
                     ],
                     const SizedBox(height: 24),
                     if (checks == null && history.isLoading)
-                      const Center(
+                      Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: CircularProgressIndicator(
-                            color: AppColors.espresso,
+                            color: context.colors.espresso,
                           ),
                         ),
                       )
@@ -179,7 +179,7 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
                           Text(
                             '${checks.length} total',
                             style: t.labelMedium?.copyWith(
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                             ),
                           ),
                         ],
@@ -192,21 +192,21 @@ class _BuyOrSkipScreenState extends ConsumerState<BuyOrSkipScreen> {
                       'Zoura weighs colour harmony, what it pairs with and '
                       'cost-per-wear before you spend.',
                       textAlign: TextAlign.center,
-                      style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                      style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.lock_outline,
                           size: 14,
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Photos are checked, never kept.',
-                          style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                          style: t.bodySmall?.copyWith(color: context.colors.taupe),
                         ),
                       ],
                     ),
@@ -244,7 +244,7 @@ class _Option extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           onTap: onTap,
@@ -256,13 +256,13 @@ class _Option extends StatelessWidget {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: const BoxDecoration(
-                    color: AppColors.ivoryWarm,
+                  decoration: BoxDecoration(
+                    color: context.colors.ivoryWarm,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
-                    color: muted ? AppColors.taupe : AppColors.espressoDark,
+                    color: muted ? context.colors.taupe : context.colors.espressoDark,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -277,8 +277,8 @@ class _Option extends StatelessWidget {
                               title,
                               style: t.titleMedium?.copyWith(
                                 color: muted
-                                    ? AppColors.inkSoft
-                                    : AppColors.ink,
+                                    ? context.colors.inkSoft
+                                    : context.colors.ink,
                               ),
                             ),
                           ),
@@ -287,9 +287,9 @@ class _Option extends StatelessWidget {
                             StylistPill(
                               tag!,
                               color: muted
-                                  ? AppColors.ivoryWarm
-                                  : AppColors.sageDim,
-                              ink: muted ? AppColors.taupe : AppColors.sage,
+                                  ? context.colors.ivoryWarm
+                                  : context.colors.sageDim,
+                              ink: muted ? context.colors.taupe : context.colors.sage,
                             ),
                           ],
                         ],
@@ -298,12 +298,12 @@ class _Option extends StatelessWidget {
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                        style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.taupe),
+                Icon(Icons.chevron_right, color: context.colors.taupe),
               ],
             ),
           ),
@@ -325,24 +325,24 @@ class _FitNudge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const Icon(Icons.straighten, color: AppColors.espressoDark),
+          Icon(Icons.straighten, color: context.colors.espressoDark),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Want tailored fit advice too? Add your key measurements.',
-              style: t.bodyMedium?.copyWith(color: AppColors.ink),
+              style: t.bodyMedium?.copyWith(color: context.colors.ink),
             ),
           ),
           TextButton(onPressed: onAdd, child: const Text('Add')),
           IconButton(
             tooltip: 'Dismiss',
             onPressed: onClose,
-            icon: const Icon(Icons.close, size: 18, color: AppColors.taupe),
+            icon: Icon(Icons.close, size: 18, color: context.colors.taupe),
           ),
         ],
       ),
@@ -362,7 +362,7 @@ class _RecentRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -377,13 +377,13 @@ class _RecentRow extends StatelessWidget {
                     width: 56,
                     height: 56,
                     child: ColoredBox(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       child: c.imageUrl == null
                           ? Icon(
                               c.source == 'link'
                                   ? Icons.link
                                   : Icons.photo_outlined,
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                             )
                           : ThumbnailImage(
                               imageUrl: c.imageUrl!,
@@ -411,7 +411,7 @@ class _RecentRow extends StatelessWidget {
                         '${StylistHistoryScreen.ago(c.createdAt)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                        style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                       ),
                     ],
                   ),
@@ -419,8 +419,8 @@ class _RecentRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 StylistPill(
                   c.isBuy ? 'BUY' : 'SKIP',
-                  color: c.isBuy ? AppColors.sage : AppColors.error,
-                  ink: AppColors.white,
+                  color: c.isBuy ? context.colors.sage : context.colors.error,
+                  ink: context.colors.white,
                 ),
               ],
             ),
@@ -443,7 +443,7 @@ class _NothingYet extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -451,20 +451,20 @@ class _NothingYet extends StatelessWidget {
               Container(
                 width: 96,
                 height: 96,
-                decoration: const BoxDecoration(
-                  color: AppColors.ivoryWarm,
+                decoration: BoxDecoration(
+                  color: context.colors.ivoryWarm,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.sell_outlined,
                   size: 40,
-                  color: AppColors.espresso,
+                  color: context.colors.espresso,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Nothing evaluated yet',
-                style: AppTypography.sectionTitle.copyWith(
+                style: AppTypography.sectionTitle(context).copyWith(
                   fontSize: 22,
                   fontStyle: FontStyle.italic,
                 ),
@@ -474,7 +474,7 @@ class _NothingYet extends StatelessWidget {
                 'Test your first piece in seconds. We weigh colour harmony, '
                 'silhouette and cost-per-wear alongside your existing pieces.',
                 textAlign: TextAlign.center,
-                style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
               ),
             ],
           ),
@@ -483,17 +483,17 @@ class _NothingYet extends StatelessWidget {
         Text(
           'HOW VERDICTS WORK',
           style: t.labelMedium?.copyWith(
-            color: AppColors.inkSoft,
+            color: context.colors.inkSoft,
             letterSpacing: 1.6,
           ),
         ),
         const SizedBox(height: 10),
-        const Row(
+        Row(
           children: [
             Expanded(
               child: _HowCard(
                 tag: 'DEFINITE BUY',
-                color: AppColors.sage,
+                color: context.colors.sage,
                 icon: Icons.add_link,
                 body:
                     'Pairs with lots of what you own — more outfits for one piece.',
@@ -503,7 +503,7 @@ class _NothingYet extends StatelessWidget {
             Expanded(
               child: _HowCard(
                 tag: 'SKIP',
-                color: AppColors.error,
+                color: context.colors.error,
                 icon: Icons.content_copy_outlined,
                 body: 'Duplicates what you have, or pairs with little of it.',
               ),
@@ -532,13 +532,13 @@ class _HowCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StylistPill(tag, color: color, ink: AppColors.white),
+        StylistPill(tag, color: color, ink: context.colors.white),
         const SizedBox(height: 12),
         Icon(icon, color: color),
         const SizedBox(height: 6),
@@ -546,7 +546,7 @@ class _HowCard extends StatelessWidget {
           body,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.inkSoft),
+          ).textTheme.bodySmall?.copyWith(color: context.colors.inkSoft),
         ),
       ],
     ),
@@ -562,12 +562,12 @@ class _AllowanceProtected extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.sageDim,
+        color: context.colors.sageDim,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const Icon(Icons.verified_user_outlined, color: AppColors.sage),
+          Icon(Icons.verified_user_outlined, color: context.colors.sage),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -576,13 +576,13 @@ class _AllowanceProtected extends StatelessWidget {
                 Text(
                   'ALLOWANCE PROTECTED',
                   style: t.labelSmall?.copyWith(
-                    color: AppColors.sage,
+                    color: context.colors.sage,
                     letterSpacing: 1.2,
                   ),
                 ),
                 Text(
                   'No check used — your weekly allowance is untouched.',
-                  style: t.bodyMedium?.copyWith(color: AppColors.ink),
+                  style: t.bodyMedium?.copyWith(color: context.colors.ink),
                 ),
               ],
             ),
@@ -610,7 +610,7 @@ class _PhotosDenied extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -618,13 +618,13 @@ class _PhotosDenied extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: const BoxDecoration(
-              color: AppColors.errorContainer,
+            decoration: BoxDecoration(
+              color: context.colors.errorContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.no_photography_outlined,
-              color: AppColors.error,
+              color: context.colors.error,
               size: 32,
             ),
           ),
@@ -632,14 +632,14 @@ class _PhotosDenied extends StatelessWidget {
           Text(
             "We couldn't open your photos",
             textAlign: TextAlign.center,
-            style: AppTypography.sectionTitle.copyWith(fontSize: 22),
+            style: AppTypography.sectionTitle(context).copyWith(fontSize: 22),
           ),
           const SizedBox(height: 8),
           Text(
             'Zoura needs photo or camera access to check a piece against your '
             'wardrobe. Only the photo you pick is used, and it isn’t kept.',
             textAlign: TextAlign.center,
-            style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -647,7 +647,7 @@ class _PhotosDenied extends StatelessWidget {
             height: 52,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.espressoDark,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -663,8 +663,8 @@ class _PhotosDenied extends StatelessWidget {
             height: 52,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.ivoryWarm,
-                foregroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.ivoryWarm,
+                foregroundColor: context.colors.espressoDark,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

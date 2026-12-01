@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Today's inline nudge once the week's outfit ideas are used up
 /// (`handoff/Profile_Settings/zoura_inline_soft_nudge_feed_context`): what
@@ -30,35 +30,35 @@ class ProSoftNudge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.goldSoft.withValues(alpha: 0.6)),
+        border: Border.all(color: context.colors.goldSoft.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 18, color: AppColors.goldDark),
+              Icon(Icons.auto_awesome, size: 18, color: context.colors.goldDark),
               const SizedBox(width: 8),
               Text(
                 'ZOURA PRO',
-                style: text.labelSmall?.copyWith(color: AppColors.goldDark, letterSpacing: 1.6),
+                style: text.labelSmall?.copyWith(color: context.colors.goldDark, letterSpacing: 1.6),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             'You’ve used this week’s outfit ideas.',
-            style: text.titleMedium?.copyWith(color: AppColors.ink),
+            style: text.titleMedium?.copyWith(color: context.colors.ink),
           ),
           const SizedBox(height: 4),
           Text(
             'Pro unlocks unlimited styling, unlimited wardrobe items and a smarter stylist.',
-            style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+            style: text.bodySmall?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 6),
-          Text(_reset(context), style: text.bodySmall?.copyWith(color: AppColors.taupe)),
+          Text(_reset(context), style: text.bodySmall?.copyWith(color: context.colors.taupe)),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -66,7 +66,7 @@ class ProSoftNudge extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onSeePro,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.espressoDark,
+                    backgroundColor: context.colors.espressoDark,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('See Pro'),
@@ -77,7 +77,7 @@ class ProSoftNudge extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onExplore,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.espressoDark,
+                    foregroundColor: context.colors.espressoDark,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Explore benefits'),

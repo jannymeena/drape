@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../models/skin_shades.dart';
 import '../models/style_blueprint_draft.dart';
@@ -126,7 +126,7 @@ class _BlueprintRevealScreenState extends ConsumerState<BlueprintRevealScreen> {
         if (!didPop) _toStep8();
       },
       child: Scaffold(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         body: SafeArea(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 400),
@@ -140,13 +140,14 @@ class _BlueprintRevealScreenState extends ConsumerState<BlueprintRevealScreen> {
 
 /// The small uppercase "YOUR STYLE BLUEPRINT" over each state.
 class _Eyebrow extends StatelessWidget {
-  const _Eyebrow({this.color = AppColors.taupe, this.spacing = 1.8});
+  const _Eyebrow({this.color, this.spacing = 1.8});
 
-  final Color color;
+  final Color? color;
   final double spacing;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.colors.taupe;
     return Text(
       'YOUR STYLE BLUEPRINT',
       textAlign: TextAlign.center,
@@ -243,7 +244,7 @@ class _BuildingState extends State<_Building>
                           width: 256,
                           height: 256,
                           decoration: BoxDecoration(
-                            color: AppColors.sageDim.withValues(alpha: 0.3),
+                            color: context.colors.sageDim.withValues(alpha: 0.3),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -265,7 +266,7 @@ class _BuildingState extends State<_Building>
               Container(
                 width: 16,
                 height: 1,
-                color: AppColors.taupeSoft.withValues(alpha: 0.6),
+                color: context.colors.taupeSoft.withValues(alpha: 0.6),
               ),
               const SizedBox(height: 40),
               AnimatedBuilder(
@@ -313,7 +314,7 @@ class _BuildingState extends State<_Building>
                     key: ValueKey(text),
                     style: body.copyWith(
                       fontSize: 14,
-                      color: AppColors.inkSoft,
+                      color: context.colors.inkSoft,
                     ),
                   ),
                 ),
@@ -333,8 +334,8 @@ class _BuildingState extends State<_Building>
                           height: 6,
                           decoration: BoxDecoration(
                             color: i <= stage
-                                ? AppColors.espressoDark
-                                : AppColors.taupeSoft,
+                                ? context.colors.espressoDark
+                                : context.colors.taupeSoft,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -348,8 +349,8 @@ class _BuildingState extends State<_Building>
                                 ? FontWeight.w500
                                 : FontWeight.w400,
                             color: i == stage
-                                ? AppColors.espressoDark
-                                : AppColors.taupe.withValues(
+                                ? context.colors.espressoDark
+                                : context.colors.taupe.withValues(
                                     alpha: i < stage ? 0.8 : 0.5,
                                   ),
                           ),
@@ -505,14 +506,14 @@ class _Result extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.ivoryHigh,
+                  decoration: BoxDecoration(
+                    color: context.colors.ivoryHigh,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome,
                     size: 20,
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                 ),
               ),
@@ -525,7 +526,7 @@ class _Result extends StatelessWidget {
                 style: BlueprintText.heading(context).copyWith(
                   fontSize: 32,
                   height: 1.18,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -539,7 +540,7 @@ class _Result extends StatelessWidget {
                     style: body.copyWith(
                       fontSize: 13,
                       height: 1.5,
-                      color: AppColors.inkSoft,
+                      color: context.colors.inkSoft,
                     ),
                   ),
                 ),
@@ -556,7 +557,7 @@ class _Result extends StatelessWidget {
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.5,
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                 ),
               ),
               const SizedBox(height: 2),
@@ -565,7 +566,7 @@ class _Result extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: body.copyWith(
                   fontSize: 11,
-                  color: AppColors.inkSoft.withValues(alpha: 0.8),
+                  color: context.colors.inkSoft.withValues(alpha: 0.8),
                 ),
               ),
               const SizedBox(height: 28),
@@ -583,20 +584,20 @@ class _Result extends StatelessWidget {
                 child: FilledButton(
                   onPressed: submitting ? null : onBuildWardrobe,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.espresso,
-                    disabledBackgroundColor: AppColors.taupeSoft,
-                    foregroundColor: AppColors.white,
+                    backgroundColor: context.colors.espresso,
+                    disabledBackgroundColor: context.colors.taupeSoft,
+                    foregroundColor: context.colors.onAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: submitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation(AppColors.white),
+                            valueColor: AlwaysStoppedAnimation(context.colors.onAccent),
                           ),
                         )
                       : Text(
@@ -605,7 +606,7 @@ class _Result extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
-                                color: AppColors.white,
+                                color: context.colors.onAccent,
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
@@ -643,9 +644,9 @@ class _Moodboard extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
-                    AppColors.white.withValues(alpha: 0.9),
-                    AppColors.white.withValues(alpha: 0.2),
-                    AppColors.white.withValues(alpha: 0),
+                    context.colors.white.withValues(alpha: 0.9),
+                    context.colors.white.withValues(alpha: 0.2),
+                    context.colors.white.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -661,7 +662,7 @@ class _Moodboard extends StatelessWidget {
                   fontStyle: FontStyle.italic,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
             ),
@@ -699,7 +700,7 @@ class _PaletteFan extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: c,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 2),
+                    border: Border.all(color: context.colors.white, width: 2),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x262A1810),
@@ -731,7 +732,7 @@ class _Snapshot extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(
@@ -746,7 +747,7 @@ class _Snapshot extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.tune, size: 14, color: AppColors.taupe),
+              Icon(Icons.tune, size: 14, color: context.colors.taupe),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -755,7 +756,7 @@ class _Snapshot extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                   ),
                 ),
               ),
@@ -774,14 +775,14 @@ class _Snapshot extends StatelessWidget {
                         style: body.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.edit_outlined,
                         size: 12,
-                        color: AppColors.espressoDark,
+                        color: context.colors.espressoDark,
                       ),
                     ],
                   ),
@@ -801,7 +802,7 @@ class _Snapshot extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.ivoryWarm,
+                    color: context.colors.ivoryWarm,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -809,7 +810,7 @@ class _Snapshot extends StatelessWidget {
                     style: body.copyWith(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                   ),
                 ),
@@ -857,7 +858,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
       children: [
-        const _Eyebrow(color: AppColors.taglineGrey, spacing: 1.5),
+        _Eyebrow(color: context.colors.taglineGrey, spacing: 1.5),
         const SizedBox(height: 32),
         SizedBox(
           height: 80,
@@ -872,7 +873,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryHigh.withValues(alpha: 0.6),
+                      color: context.colors.ivoryHigh.withValues(alpha: 0.6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -881,14 +882,14 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
               Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(
-                  color: AppColors.sand,
+                decoration: BoxDecoration(
+                  color: context.colors.sand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.cloud_off_outlined,
                   size: 24,
-                  color: AppColors.espresso,
+                  color: context.colors.espresso,
                 ),
               ),
             ],
@@ -916,7 +917,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
               style: body.copyWith(
                 fontSize: 13,
                 height: 1.6,
-                color: AppColors.inkSoft,
+                color: context.colors.inkSoft,
               ),
             ),
           ),
@@ -927,7 +928,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
             constraints: const BoxConstraints(maxWidth: 280),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               borderRadius: BorderRadius.circular(16),
               boxShadow: const [
                 BoxShadow(
@@ -943,13 +944,13 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.sand,
+                    color: context.colors.sand,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle_outline,
                     size: 18,
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -968,7 +969,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                               style: body.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.ink,
+                                color: context.colors.ink,
                               ),
                             ),
                           ),
@@ -978,7 +979,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                               fontSize: 10,
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0.3,
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                             ),
                           ),
                         ],
@@ -989,7 +990,7 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                         overflow: TextOverflow.ellipsis,
                         style: body.copyWith(
                           fontSize: 11,
-                          color: AppColors.inkSoft.withValues(alpha: 0.8),
+                          color: context.colors.inkSoft.withValues(alpha: 0.8),
                         ),
                       ),
                     ],
@@ -1014,12 +1015,12 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
-                    color: AppColors.white,
+                    color: context.colors.onAccent,
                   ),
                 ),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.espresso,
-                  foregroundColor: AppColors.white,
+                  backgroundColor: context.colors.espresso,
+                  foregroundColor: context.colors.onAccent,
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1037,9 +1038,9 @@ class _FailedState extends State<_Failed> with SingleTickerProviderStateMixin {
               'Resume from Step $kBlueprintSteps',
               style: body.copyWith(
                 fontSize: 12,
-                color: AppColors.inkSoft,
+                color: context.colors.inkSoft,
                 decoration: TextDecoration.underline,
-                decorationColor: AppColors.taupeSoft,
+                decorationColor: context.colors.taupeSoft,
               ),
             ),
           ),

@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/network_provider.dart';
 import '../../../shared/providers/session_epoch.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../profile_labels.dart';
 import '../widgets/hub_widgets.dart';
@@ -105,11 +105,11 @@ class InviteEarnScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(referralProgressProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       appBar: const SubPageAppBar(title: 'Invite and Earn'),
       body: async.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.espresso),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.colors.espresso),
         ),
         error: (e, _) => Center(
           child: Column(
@@ -179,7 +179,7 @@ class _Body extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -206,7 +206,7 @@ class _Body extends StatelessWidget {
                           : '${(shown * 100 / p.goal).round()}% complete',
                       style: HubText.title(
                         context,
-                      ).copyWith(fontSize: 12, color: AppColors.espressoDark),
+                      ).copyWith(fontSize: 12, color: context.colors.espressoDark),
                     ),
                 ],
               ),
@@ -220,8 +220,8 @@ class _Body extends StatelessWidget {
                         height: 6,
                         decoration: BoxDecoration(
                           color: i < shown
-                              ? AppColors.espresso
-                              : AppColors.sand,
+                              ? context.colors.espresso
+                              : context.colors.sand,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
@@ -268,7 +268,7 @@ class _Body extends StatelessWidget {
             onPressed: () =>
                 SharePlus.instance.share(ShareParams(text: _message)),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.espressoDark,
+              backgroundColor: context.colors.espressoDark,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -323,15 +323,15 @@ class _Body extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.group_add_outlined,
                   size: 32,
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -407,28 +407,28 @@ class _RewardBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [AppColors.espressoDark, AppColors.espresso],
+      gradient: LinearGradient(
+        colors: [context.colors.espressoDark, context.colors.espresso],
       ),
       borderRadius: BorderRadius.circular(20),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.workspace_premium, color: AppColors.gold, size: 28),
+        Icon(Icons.workspace_premium, color: context.colors.gold, size: 28),
         const SizedBox(height: 8),
         Text(
           'You earned 1 month of Pro!',
           style: Theme.of(
             context,
-          ).textTheme.headlineSmall?.copyWith(color: AppColors.white),
+          ).textTheme.headlineSmall?.copyWith(color: context.colors.onAccent),
         ),
         const SizedBox(height: 4),
         Text(
           until == null
               ? 'Added to your account.'
               : 'Pro active until ${until!.year}-${until!.month.toString().padLeft(2, '0')}-${until!.day.toString().padLeft(2, '0')} · added to your account',
-          style: const TextStyle(color: AppColors.brandText),
+          style: TextStyle(color: context.colors.brandText),
         ),
       ],
     ),
@@ -445,12 +445,12 @@ class _LinkBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
     decoration: BoxDecoration(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       children: [
-        const Icon(Icons.link, size: 18, color: AppColors.espressoDark),
+        Icon(Icons.link, size: 18, color: context.colors.espressoDark),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -489,11 +489,11 @@ class _ShareChannel extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
-                color: AppColors.sand,
+              decoration: BoxDecoration(
+                color: context.colors.sand,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.espressoDark, size: 20),
+              child: Icon(icon, color: context.colors.espressoDark, size: 20),
             ),
             const SizedBox(height: 4),
             Text(label, style: HubText.subtitle(context)),

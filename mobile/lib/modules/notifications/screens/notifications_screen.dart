@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/services/share_service.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../../profile/screens/invite_earn_screen.dart';
 import '../../profile/screens/notifications_preferences_screen.dart';
@@ -105,7 +105,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final now = DateTime.now();
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -117,9 +117,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               actions: [
                 IconButton(
                   tooltip: 'Notification settings',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.settings_outlined,
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                   ),
                   onPressed: () =>
                       context.goNamed(NotificationsPreferencesScreen.name),
@@ -131,11 +131,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 padding: const EdgeInsets.fromLTRB(_gutter, 8, _gutter, 48),
                 children: [
                   if (feed.isEmpty && !state.loaded)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 64),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                         ),
                       ),
                     )
@@ -188,7 +188,7 @@ class _GroupHeader extends StatelessWidget {
             child: Text(
               label.toUpperCase(),
               style: text.labelMedium?.copyWith(
-                color: AppColors.inkSoft,
+                color: context.colors.inkSoft,
                 letterSpacing: 1.7,
               ),
             ),
@@ -197,13 +197,13 @@ class _GroupHeader extends StatelessWidget {
             TextButton(
               onPressed: onMarkAllRead,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.espresso,
+                foregroundColor: context.colors.espresso,
                 padding: const EdgeInsets.only(left: 12),
                 minimumSize: const Size(48, 48),
               ),
               child: Text(
                 'Mark all read',
-                style: text.labelMedium?.copyWith(color: AppColors.espresso),
+                style: text.labelMedium?.copyWith(color: context.colors.espresso),
               ),
             ),
         ],
@@ -234,7 +234,7 @@ class _NotificationCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         decoration: BoxDecoration(
-          color: n.unread ? AppColors.white : AppColors.ivoryDim,
+          color: n.unread ? context.colors.white : context.colors.ivoryDim,
           borderRadius: BorderRadius.circular(20),
           boxShadow: n.unread
               ? const [
@@ -262,14 +262,14 @@ class _NotificationCard extends StatelessWidget {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: const BoxDecoration(
-                          color: AppColors.ivoryWarm,
+                        decoration: BoxDecoration(
+                          color: context.colors.ivoryWarm,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           n.kind.icon,
                           size: 20,
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -285,7 +285,7 @@ class _NotificationCard extends StatelessWidget {
                                     n.title,
                                     style: text.titleSmall?.copyWith(
                                       fontSize: 15,
-                                      color: AppColors.ink,
+                                      color: context.colors.ink,
                                       letterSpacing: -0.2,
                                       height: 1.35,
                                     ),
@@ -297,7 +297,7 @@ class _NotificationCard extends StatelessWidget {
                                   child: Text(
                                     time,
                                     style: text.bodySmall?.copyWith(
-                                      color: AppColors.taupe,
+                                      color: context.colors.taupe,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -350,7 +350,7 @@ class _Progress extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final small = text.bodySmall?.copyWith(
       fontSize: 11,
-      color: AppColors.taupe,
+      color: context.colors.taupe,
       fontWeight: FontWeight.w500,
     );
     return Column(
@@ -361,7 +361,7 @@ class _Progress extends StatelessWidget {
             Text(
               '${n.progress} / ${n.progressTotal} friends',
               style: small?.copyWith(
-                color: AppColors.espresso,
+                color: context.colors.espresso,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -373,8 +373,8 @@ class _Progress extends StatelessWidget {
           child: LinearProgressIndicator(
             value: n.progress! / n.progressTotal!,
             minHeight: 4,
-            backgroundColor: AppColors.sand,
-            valueColor: const AlwaysStoppedAnimation(AppColors.espresso),
+            backgroundColor: context.colors.sand,
+            valueColor: AlwaysStoppedAnimation(context.colors.espresso),
           ),
         ),
       ],
@@ -396,9 +396,9 @@ class _OutlinedAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filledBackground ? AppColors.ivoryDim : Colors.transparent,
-      shape: const StadiumBorder(
-        side: BorderSide(color: AppColors.espresso, width: 1.5),
+      color: filledBackground ? context.colors.ivoryDim : Colors.transparent,
+      shape: StadiumBorder(
+        side: BorderSide(color: context.colors.espresso, width: 1.5),
       ),
       child: InkWell(
         onTap: onTap,
@@ -410,7 +410,7 @@ class _OutlinedAction extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.espresso,
+              color: context.colors.espresso,
               letterSpacing: 0.3,
             ),
           ),
@@ -433,20 +433,20 @@ class _AllCaughtUp extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.notifications_none,
               size: 28,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             "You're all caught up",
-            style: text.titleMedium?.copyWith(color: AppColors.ink),
+            style: text.titleMedium?.copyWith(color: context.colors.ink),
           ),
           const SizedBox(height: 4),
           Text(

@@ -3,7 +3,7 @@ import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -183,9 +183,9 @@ class _SpecificsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final caption = BlueprintText.caption(context);
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       elevation: 0.5,
-      shadowColor: AppColors.black.withValues(alpha: 0.3),
+      shadowColor: context.colors.black.withValues(alpha: 0.3),
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: AnimatedSize(
@@ -214,7 +214,7 @@ class _SpecificsCard extends StatelessWidget {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.5,
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -223,7 +223,7 @@ class _SpecificsCard extends StatelessWidget {
                               style: BlueprintText.option(context).copyWith(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.ink,
+                                color: context.colors.ink,
                               ),
                             ),
                           ],
@@ -233,17 +233,17 @@ class _SpecificsCard extends StatelessWidget {
                       Container(
                         width: 32,
                         height: 32,
-                        decoration: const BoxDecoration(
-                          color: AppColors.ivoryWarm,
+                        decoration: BoxDecoration(
+                          color: context.colors.ivoryWarm,
                           shape: BoxShape.circle,
                         ),
                         child: AnimatedRotation(
                           turns: open ? 0.5 : 0,
                           duration: const Duration(milliseconds: 200),
-                          child: const Icon(
+                          child: Icon(
                             Icons.expand_more,
                             size: 20,
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                           ),
                         ),
                       ),
@@ -264,7 +264,7 @@ class _SpecificsCard extends StatelessWidget {
                       style: BlueprintText.optionSupport(context).copyWith(
                         fontSize: 12,
                         height: 1.5,
-                        color: AppColors.inkSoft,
+                        color: context.colors.inkSoft,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -309,11 +309,11 @@ class _StyleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFFFDF5EE) : AppColors.white,
+      color: selected ? const Color(0xFFFDF5EE) : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: selected ? AppColors.espresso : Colors.transparent,
+          color: selected ? context.colors.espresso : Colors.transparent,
           width: 2,
         ),
       ),
@@ -328,7 +328,7 @@ class _StyleCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 ColoredBox(
-                  color: AppColors.sand,
+                  color: context.colors.sand,
                   child: Image.asset(asset, fit: BoxFit.cover),
                 ),
                 // Scrim so the label stays legible over any part of the photo.
@@ -349,22 +349,22 @@ class _StyleCard extends StatelessWidget {
                   child: Text(
                     label,
                     style: BlueprintText.option(context).copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 if (selected)
-                  const Positioned(
+                  Positioned(
                     top: 8,
                     right: 8,
                     child: CircleAvatar(
                       radius: 12,
-                      backgroundColor: AppColors.espresso,
+                      backgroundColor: context.colors.espresso,
                       child: Icon(
                         Icons.check,
                         size: 15,
-                        color: AppColors.white,
+                        color: context.colors.onAccent,
                       ),
                     ),
                   ),

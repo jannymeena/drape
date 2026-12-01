@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 
 /// Header of every screen pushed from the Stylist tab: the shared
@@ -29,7 +29,7 @@ class StylistHeader extends StatelessWidget {
       if (actionIcon != null)
         IconButton(
           tooltip: actionTooltip,
-          icon: Icon(actionIcon, color: AppColors.espresso),
+          icon: Icon(actionIcon, color: context.colors.espresso),
           onPressed: onAction,
         ),
     ],
@@ -43,8 +43,8 @@ class StylistPill extends StatelessWidget {
     super.key,
     this.icon,
     this.dot,
-    this.color = AppColors.ivoryWarm,
-    this.ink = AppColors.espressoDark,
+    this.color,
+    this.ink,
   });
 
   final String label;
@@ -52,11 +52,14 @@ class StylistPill extends StatelessWidget {
 
   /// A small status dot before the label (e.g. sage = available).
   final Color? dot;
-  final Color color;
-  final Color ink;
+  final Color? color;
+  final Color? ink;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final ink = this.ink ?? context.colors.espressoDark;
+    final color = this.color ?? context.colors.ivoryWarm;
+    return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
       color: color,
@@ -91,6 +94,7 @@ class StylistPill extends StatelessWidget {
       ],
     ),
   );
+  }
 }
 
 /// "TRY ASKING", "STYLIST ATELIER TOOLS" — small caps section label with an
@@ -116,7 +120,7 @@ class StylistSectionLabel extends StatelessWidget {
           child: Text(
             label.toUpperCase(),
             style: text.labelMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 1.6,
             ),
           ),
@@ -125,7 +129,7 @@ class StylistSectionLabel extends StatelessWidget {
           Text(
             trailing!,
             style: text.labelSmall?.copyWith(
-              color: trailingColor ?? AppColors.taupe,
+              color: trailingColor ?? context.colors.taupe,
               fontStyle: trailingColor == null ? FontStyle.italic : null,
               letterSpacing: trailingColor == null ? 0 : 1.2,
             ),
@@ -168,11 +172,11 @@ class StylistComposer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.08),
+            color: context.colors.espressoDark.withValues(alpha: 0.08),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -203,14 +207,14 @@ class StylistComposer extends StatelessWidget {
                       child: Container(
                         width: 20,
                         height: 20,
-                        decoration: const BoxDecoration(
-                          color: AppColors.espressoDark,
+                        decoration: BoxDecoration(
+                          color: context.colors.espressoDark,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           size: 12,
-                          color: AppColors.white,
+                          color: context.colors.onAccent,
                         ),
                       ),
                     ),
@@ -222,9 +226,9 @@ class StylistComposer extends StatelessWidget {
             IconButton(
               tooltip: 'Add a photo',
               onPressed: enabled ? onCamera : null,
-              icon: const Icon(
+              icon: Icon(
                 Icons.photo_camera_outlined,
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
               ),
             ),
           Expanded(
@@ -265,12 +269,12 @@ class StylistComposer extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: ready ? AppColors.espressoDark : AppColors.sand,
+                      color: ready ? context.colors.espressoDark : context.colors.sand,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.arrow_upward,
-                      color: ready ? AppColors.white : AppColors.taupe,
+                      color: ready ? context.colors.onAccent : context.colors.taupe,
                     ),
                   ),
                 ),

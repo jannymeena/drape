@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../today/widgets/today_shop_section.dart';
 import '../models/browse.dart';
 import '../shop_image_cache.dart';
@@ -61,11 +61,11 @@ class ShopProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(
-                    color: AppColors.ivoryWarm,
+                    color: context.colors.ivoryWarm,
                     child: p.imageUrl.isEmpty
-                        ? const Icon(
+                        ? Icon(
                             Icons.checkroom_outlined,
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                           )
                         : LayoutBuilder(
                             // Decode at the size it's drawn, not the feed's
@@ -85,9 +85,9 @@ class ShopProductCard extends StatelessWidget {
                                   : null,
                               fadeInDuration: const Duration(milliseconds: 150),
                               placeholder: (_, _) => const SizedBox.shrink(),
-                              errorWidget: (_, _, _) => const Icon(
+                              errorWidget: (_, _, _) => Icon(
                                 Icons.checkroom_outlined,
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                               ),
                             ),
                           ),
@@ -105,7 +105,7 @@ class ShopProductCard extends StatelessWidget {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: AppColors.white.withValues(alpha: 0.92),
+                              color: context.colors.white.withValues(alpha: 0.92),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -114,8 +114,8 @@ class ShopProductCard extends StatelessWidget {
                                   : Icons.favorite_border,
                               size: 18,
                               color: p.wishlisted
-                                  ? AppColors.error
-                                  : AppColors.espressoDark,
+                                  ? context.colors.error
+                                  : context.colors.espressoDark,
                             ),
                           ),
                         ),
@@ -127,8 +127,8 @@ class ShopProductCard extends StatelessWidget {
                       left: 8,
                       child: _Pill(
                         '-${p.discountPercent}%',
-                        color: AppColors.error,
-                        ink: AppColors.white,
+                        color: context.colors.error,
+                        ink: context.colors.white,
                       ),
                     ),
                   if (badge != null)
@@ -143,7 +143,7 @@ class ShopProductCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: text.labelSmall?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 0.8,
             ),
           ),
@@ -152,7 +152,7 @@ class ShopProductCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: text.bodyMedium?.copyWith(
-              color: AppColors.ink,
+              color: context.colors.ink,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -162,7 +162,7 @@ class ShopProductCard extends StatelessWidget {
               Text(
                 price(p.priceCents, p.currency),
                 style: text.bodyMedium?.copyWith(
-                  color: p.onSale ? AppColors.error : AppColors.espressoDark,
+                  color: p.onSale ? context.colors.error : context.colors.espressoDark,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -171,7 +171,7 @@ class ShopProductCard extends StatelessWidget {
                 Text(
                   price(p.originalPriceCents!, p.currency),
                   style: text.bodySmall?.copyWith(
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -181,7 +181,7 @@ class ShopProductCard extends StatelessWidget {
           if (retailerLine && p.retailer.isNotEmpty)
             Text(
               'at ${p.retailer}',
-              style: text.bodySmall?.copyWith(color: AppColors.taupe),
+              style: text.bodySmall?.copyWith(color: context.colors.taupe),
             ),
         ],
       ),
@@ -201,13 +201,13 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: color ?? AppColors.ivory.withValues(alpha: 0.94),
+      color: color ?? context.colors.ivory.withValues(alpha: 0.94),
       borderRadius: BorderRadius.circular(999),
     ),
     child: Text(
       label,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: ink ?? AppColors.espressoDark,
+        color: ink ?? context.colors.espressoDark,
         fontWeight: FontWeight.w700,
       ),
     ),

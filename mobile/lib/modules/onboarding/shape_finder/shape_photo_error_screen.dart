@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'shape_finder_controller.dart';
 import 'shape_finder_ui.dart';
@@ -76,7 +76,7 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
         ShapeFinderHeading(headline, body: advice),
         const SizedBox(height: 20),
         ShapeFinderCard(
-          color: AppColors.ivoryDim,
+          color: context.colors.ivoryDim,
           shadow: false,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -91,8 +91,8 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
                     Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(
-                        color: AppColors.taupeSoft,
+                      decoration: BoxDecoration(
+                        color: context.colors.taupeSoft,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -100,20 +100,20 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
                     Container(
                       width: 20,
                       height: 20,
-                      color: AppColors.taupeSoft,
+                      color: context.colors.taupeSoft,
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward, color: AppColors.taupeSoft),
+              Icon(Icons.arrow_forward, color: context.colors.taupeSoft),
               _Example(
                 ok: true,
                 label: 'Full fit',
                 verdict: 'Ideal',
-                figure: const Icon(
+                figure: Icon(
                   Icons.accessibility_new,
                   size: 44,
-                  color: AppColors.sage,
+                  color: context.colors.sage,
                 ),
               ),
             ],
@@ -154,8 +154,8 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
                       ShapeFinderBadgeIcon(
                         icon,
                         size: 28,
-                        background: AppColors.ivoryWarm,
-                        color: AppColors.espressoDark,
+                        background: context.colors.ivoryWarm,
+                        color: context.colors.espressoDark,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -163,7 +163,7 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
                           text,
                           style: BlueprintText.optionSupport(
                             context,
-                          ).copyWith(fontSize: 13, color: AppColors.ink),
+                          ).copyWith(fontSize: 13, color: context.colors.ink),
                         ),
                       ),
                     ],
@@ -171,15 +171,15 @@ class ShapePhotoErrorScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: 12),
               // Part of the white card, so its rounded corners show.
-              const Divider(height: 1, color: AppColors.sand),
+              Divider(height: 1, color: context.colors.sand),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle,
                       size: 18,
-                      color: AppColors.sage,
+                      color: context.colors.sage,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -222,7 +222,7 @@ class _Example extends StatelessWidget {
           height: 80,
           padding: const EdgeInsets.only(top: 8),
           decoration: BoxDecoration(
-            color: ok ? AppColors.sageDim : AppColors.ivoryHigh,
+            color: ok ? context.colors.sageDim : context.colors.ivoryHigh,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
@@ -232,7 +232,7 @@ class _Example extends StatelessWidget {
                 margin: const EdgeInsets.all(4),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: context.colors.white,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -253,14 +253,14 @@ class _Example extends StatelessWidget {
             Icon(
               ok ? Icons.check : Icons.close,
               size: 14,
-              color: ok ? AppColors.sage : AppColors.error,
+              color: ok ? context.colors.sage : context.colors.error,
             ),
             const SizedBox(width: 4),
             Text(
               verdict,
               style: caption.copyWith(
                 fontSize: 12,
-                color: ok ? AppColors.sage : AppColors.error,
+                color: ok ? context.colors.sage : context.colors.error,
               ),
             ),
           ],

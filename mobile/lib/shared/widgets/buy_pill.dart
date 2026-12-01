@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Opens an AWIN tracking link in the browser (the click is what earns the
 /// affiliate commission). Snackbar when no app can open it.
@@ -23,7 +23,7 @@ class BuyPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.espresso,
+      color: context.colors.espresso,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -33,7 +33,7 @@ class BuyPill extends StatelessWidget {
           child: Text(
             'BUY',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.white,
+                  color: context.colors.onAccent,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),

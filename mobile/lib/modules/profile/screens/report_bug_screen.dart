@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../settings_service.dart';
 import 'bug_report_success_screen.dart';
@@ -66,7 +66,7 @@ class _ReportBugScreenState extends ConsumerState<ReportBugScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -90,17 +90,17 @@ class _ReportBugScreenState extends ConsumerState<ReportBugScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _category,
                         isExpanded: true,
-                        icon: const Icon(Icons.keyboard_arrow_down,
-                            color: AppColors.taupe),
+                        icon: Icon(Icons.keyboard_arrow_down,
+                            color: context.colors.taupe),
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: AppColors.ink,
+                              color: context.colors.ink,
                             ),
                         items: const [
                           DropdownMenuItem(
@@ -157,7 +157,7 @@ class _ReportBugScreenState extends ConsumerState<ReportBugScreen> {
                   DrapeButton(
                     label: _submitting ? 'Submitting…' : 'Submit Bug Report',
                     onPressed: _submitting ? null : _submit,
-                    leading: const Icon(Icons.send, color: AppColors.white, size: 16),
+                    leading: Icon(Icons.send, color: context.colors.onAccent, size: 16),
                   ),
                 ],
               ),
@@ -180,7 +180,7 @@ class _Label extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
               letterSpacing: 1.4,
               fontWeight: FontWeight.w700,
             ),
@@ -204,10 +204,10 @@ class _BoxField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
         filled: true,
-        fillColor: AppColors.ivoryWarm,
+        fillColor: context.colors.ivoryWarm,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
@@ -232,11 +232,11 @@ class _RadioTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: selected ? AppColors.espresso : AppColors.taupeSoft,
+          color: selected ? context.colors.espresso : context.colors.taupeSoft,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -257,7 +257,7 @@ class _RadioTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? AppColors.espresso : AppColors.taupeSoft,
+                    color: selected ? context.colors.espresso : context.colors.taupeSoft,
                     width: 1.5,
                   ),
                 ),
@@ -266,8 +266,8 @@ class _RadioTile extends StatelessWidget {
                         child: Container(
                           width: 9,
                           height: 9,
-                          decoration: const BoxDecoration(
-                            color: AppColors.espresso,
+                          decoration: BoxDecoration(
+                            color: context.colors.espresso,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -288,7 +288,7 @@ class _SystemInfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.tanFixed.withValues(alpha: 0.4),
+        color: context.colors.tanFixed.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -296,7 +296,7 @@ class _SystemInfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.info_outline, color: AppColors.espresso, size: 16),
+              Icon(Icons.info_outline, color: context.colors.espresso, size: 16),
               const SizedBox(width: 8),
               Text('Auto-Captured System Info',
                   style: Theme.of(context).textTheme.titleSmall),

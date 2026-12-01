@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../onboarding/wardrobe_seed/seed_ui.dart';
 
 /// "Complete your ZOURA profile" nudge on Today, set like its neighbour the
@@ -11,8 +11,6 @@ import '../../onboarding/wardrobe_seed/seed_ui.dart';
 /// ("5/8"). The whole card is tappable (the measurements editor). Once the
 /// required ones are in, a close button (top right) offers [onClose].
 class ResumeBanner extends StatelessWidget {
-  static const _background = Color(0xFFFFF8EC); // warm cream (usage soft)
-  static const _gold = Color(0xFFC8901C); // the wardrobe card's gold
 
   /// Measurements added, of [total].
   final int added;
@@ -36,14 +34,14 @@ class ResumeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = requiredMet ? AppColors.sage : _gold;
+    final tone = requiredMet ? context.colors.sage : context.colors.goldDeep;
     final caption = SeedText.caption(context);
     final radius = BorderRadius.circular(12);
     return Material(
-      color: _background,
+      color: context.colors.cream,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: const BorderSide(color: AppColors.goldSoft),
+        side: BorderSide(color: context.colors.goldSoft),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -70,12 +68,12 @@ class ResumeBanner extends StatelessWidget {
                       child: Semantics(
                         button: true,
                         label: 'Close',
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.all(2),
                           child: Icon(
                             Icons.close,
                             size: 18,
-                            color: AppColors.inkSoft,
+                            color: context.colors.inkSoft,
                           ),
                         ),
                       ),
@@ -92,14 +90,14 @@ class ResumeBanner extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.straighten, size: 14, color: AppColors.ink),
+                  Icon(Icons.straighten, size: 14, color: context.colors.ink),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Measurements',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: caption.copyWith(color: AppColors.ink),
+                      style: caption.copyWith(color: context.colors.ink),
                     ),
                   ),
                   Text(

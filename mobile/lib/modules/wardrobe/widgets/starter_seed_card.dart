@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../onboarding/onboarding_service.dart';
@@ -46,7 +46,7 @@ Future<void> enableWardrobeMode(BuildContext context, WidgetRef ref) async {
         context,
         e.message,
         icon: Icons.info_outline,
-        background: AppColors.ink,
+        background: context.colors.ink,
         duration: const Duration(seconds: 4),
       );
     }
@@ -109,8 +109,6 @@ class StarterSeedCard extends StatefulWidget {
   /// spins until it completes.
   final Future<void> Function()? onEnable;
 
-  static const _background = Color(0xFFFFF8EC);
-  static const _gold = Color(0xFFC8901C);
 
   @override
   State<StarterSeedCard> createState() => _StarterSeedCardState();
@@ -139,10 +137,10 @@ class _StarterSeedCardState extends State<StarterSeedCard> {
     final offerSwitch = ready && widget.onEnable != null;
     final radius = BorderRadius.circular(12);
     return Material(
-      color: StarterSeedCard._background,
+      color: context.colors.cream,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: const BorderSide(color: AppColors.goldSoft),
+        side: BorderSide(color: context.colors.goldSoft),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -173,13 +171,13 @@ class _StarterSeedCardState extends State<StarterSeedCard> {
                     value: progress.toward / progress.goal,
                     size: 64,
                     stroke: 4,
-                    color: ready ? AppColors.sage : StarterSeedCard._gold,
+                    color: ready ? context.colors.sage : context.colors.goldDeep,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           '${progress.toward}/${progress.goal}',
-                          style: seedSerif(16),
+                          style: seedSerif(context, 16),
                         ),
                         Text('ITEMS', style: seedLabel(context)),
                       ],
@@ -239,7 +237,7 @@ class _TargetCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = progress.countOf(target.category);
     final met = progress.rowMet(target);
-    final tone = met ? AppColors.sage : StarterSeedCard._gold;
+    final tone = met ? context.colors.sage : context.colors.goldDeep;
     final caption = SeedText.caption(context);
     return Column(
       children: [
@@ -252,7 +250,7 @@ class _TargetCell extends StatelessWidget {
                 target.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: caption.copyWith(color: AppColors.ink),
+                style: caption.copyWith(color: context.colors.ink),
               ),
             ),
             Text(

@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../profile/screens/free_vs_pro_screen.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/services/share_service.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/wardrobe_analytics.dart';
 import '../wardrobe_service.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
@@ -43,7 +43,7 @@ class IntelligenceReportScreen extends ConsumerWidget {
     final intelligence = ref.watch(intelligenceReportProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -117,9 +117,9 @@ class _UtilizationBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (score.label.toLowerCase()) {
-      'high' => AppColors.sage,
-      'moderate' => AppColors.gold,
-      _ => AppColors.taupe,
+      'high' => context.colors.sage,
+      'moderate' => context.colors.gold,
+      _ => context.colors.taupe,
     };
     return Column(
       children: [
@@ -138,7 +138,7 @@ class _UtilizationBlock extends StatelessWidget {
           '${score.itemsTotal} items worn in the last ${score.daysWindow} days',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.taupe,
+                color: context.colors.taupe,
                 letterSpacing: 1.0,
                 fontWeight: FontWeight.w700,
               ),
@@ -180,7 +180,7 @@ class _CategoryCard extends StatelessWidget {
     final cpw = category.averageCostPerWear;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.tanFixed.withValues(alpha: 0.5),
+        color: context.colors.tanFixed.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.all(14),
@@ -195,7 +195,7 @@ class _CategoryCard extends StatelessWidget {
                 Text(
                   '${category.itemCount} items · ${category.totalWears} wears',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.taupe,
+                        color: context.colors.taupe,
                         letterSpacing: 1.0,
                         fontWeight: FontWeight.w700,
                       ),
@@ -231,8 +231,8 @@ class _ProBlock extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.diamond_outlined,
-                  color: AppColors.espresso, size: 16),
+              Icon(Icons.diamond_outlined,
+                  color: context.colors.espresso, size: 16),
               const SizedBox(width: 6),
               _SectionTitle('Hidden Gems'),
             ],
@@ -281,10 +281,10 @@ class _StatGrid extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: AppColors.taupeSoft.withValues(alpha: 0.6)),
+                    color: context.colors.taupeSoft.withValues(alpha: 0.6)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +294,7 @@ class _StatGrid extends StatelessWidget {
                   Text(
                     s.$2,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w700,
                         ),
@@ -320,7 +320,7 @@ class _HiddenGemRow extends StatelessWidget {
         : 'Last worn $since ${since == 1 ? 'day' : 'days'} ago';
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.tanFixed.withValues(alpha: 0.4),
+        color: context.colors.tanFixed.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.all(12),
@@ -331,9 +331,9 @@ class _HiddenGemRow extends StatelessWidget {
             child: Container(
               width: 48,
               height: 48,
-              color: AppColors.ivory,
-              child: const Icon(Icons.checkroom_outlined,
-                  color: AppColors.taupeSoft),
+              color: context.colors.ivory,
+              child: Icon(Icons.checkroom_outlined,
+                  color: context.colors.taupeSoft),
             ),
           ),
           const SizedBox(width: 12),
@@ -402,7 +402,7 @@ class _Header extends StatelessWidget {
       onBack: onBack,
       actions: [
         IconButton(
-          icon: const Icon(Icons.share, color: AppColors.gold),
+          icon: Icon(Icons.share, color: context.colors.gold),
           onPressed: onShare,
         ),
       ],
@@ -414,7 +414,7 @@ class _Divider extends StatelessWidget {
   const _Divider();
   @override
   Widget build(BuildContext context) =>
-      Container(height: 1, color: AppColors.taupeSoft.withValues(alpha: 0.5));
+      Container(height: 1, color: context.colors.taupeSoft.withValues(alpha: 0.5));
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -434,14 +434,14 @@ class _SectionTitle extends StatelessWidget {
 class _SectionLoader extends StatelessWidget {
   const _SectionLoader();
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: SizedBox(
             width: 22,
             height: 22,
             child:
-                CircularProgressIndicator(strokeWidth: 2, color: AppColors.espresso),
+                CircularProgressIndicator(strokeWidth: 2, color: context.colors.espresso),
           ),
         ),
       );
@@ -498,7 +498,7 @@ Color _colorForName(String name) {
       return const Color(0xFF9C9A95);
     case 'brown':
     case 'camel':
-      return AppColors.espresso;
+      return const Color(0xFF6B4530);
     case 'green':
     case 'olive':
       return const Color(0xFF6C7833);
@@ -506,9 +506,9 @@ Color _colorForName(String name) {
       return const Color(0xFFB23A48);
     case 'beige':
     case 'tan':
-      return AppColors.tanFixed;
+      return const Color(0xFFFFDBCA);
     default:
-      return AppColors.taupeSoft;
+      return const Color(0xFFD5C3BB);
   }
 }
 
@@ -527,7 +527,7 @@ class _ColorStory extends StatelessWidget {
           child: Text(
             'PALETTE',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w700,
                 ),
@@ -591,7 +591,7 @@ class _PaletteLegend extends StatelessWidget {
                   Text(
                     '${slice.label.toUpperCase()} ${(slice.percentage * 100).round()}%',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppColors.inkSoft,
+                          color: context.colors.inkSoft,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
                         ),
@@ -610,7 +610,7 @@ class _ShareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.gold,
+      color: context.colors.gold,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onPressed,
@@ -622,7 +622,7 @@ class _ShareButton extends StatelessWidget {
             child: Text(
               'SHARE YOUR REPORT',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.6,
                   ),

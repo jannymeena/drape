@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// "Back to top" for a long tab (Wardrobe, Shop): a small floating button,
 /// put in the tab's `Scaffold.floatingActionButton`, that fades in once
@@ -75,8 +75,8 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
             heroTag: null,
             tooltip: 'Back to top',
             elevation: 2,
-            backgroundColor: AppColors.espresso,
-            foregroundColor: AppColors.white,
+            backgroundColor: context.colors.espresso,
+            foregroundColor: context.colors.onAccent,
             shape: const CircleBorder(),
             onPressed: _toTop,
             child: const Icon(Icons.arrow_upward, size: 20),

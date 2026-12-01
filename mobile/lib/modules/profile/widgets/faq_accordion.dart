@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 class FaqItem {
   final String question;
@@ -38,9 +38,9 @@ class _FaqAccordionState extends State<FaqAccordion> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
       ),
       child: Column(
         children: [
@@ -51,7 +51,7 @@ class _FaqAccordionState extends State<FaqAccordion> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(widget.group.icon, color: AppColors.espresso, size: 18),
+                  Icon(widget.group.icon, color: context.colors.espresso, size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -61,7 +61,7 @@ class _FaqAccordionState extends State<FaqAccordion> {
                   ),
                   Icon(
                     _expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                   ),
                 ],
               ),
@@ -74,7 +74,7 @@ class _FaqAccordionState extends State<FaqAccordion> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final item in widget.group.items) ...[
-                    const Divider(height: 1, color: AppColors.taupeSoft),
+                    Divider(height: 1, color: context.colors.taupeSoft),
                     const SizedBox(height: 12),
                     Text(
                       item.question,

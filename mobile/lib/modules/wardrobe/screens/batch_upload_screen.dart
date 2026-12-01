@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../image_pick.dart';
 import '../models/scan_detection.dart';
@@ -205,7 +205,7 @@ class _BatchUploadScreenState extends ConsumerState<BatchUploadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         child: Column(
           children: [
@@ -277,7 +277,7 @@ class _ProgressLabel extends StatelessWidget {
             child: Text(
               scanning ? 'SCANNING ASSETS' : 'REVIEW & ADD',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                     letterSpacing: 1.4,
                     fontWeight: FontWeight.w700,
                   ),
@@ -287,7 +287,7 @@ class _ProgressLabel extends StatelessWidget {
             Text(
               scanning ? '$scanned of $total scanned' : '$selected of $total selected',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                     fontWeight: FontWeight.w700,
                   ),
             ),
@@ -309,8 +309,8 @@ class _EmptyPrompt extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.add_a_photo_outlined,
-                color: AppColors.taupeSoft, size: 48),
+            Icon(Icons.add_a_photo_outlined,
+                color: context.colors.taupeSoft, size: 48),
             const SizedBox(height: 16),
             Text(
               'Pick up to 12 photos to add at once.',
@@ -346,7 +346,7 @@ class _ScanTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.ivoryWarm,
+          color: context.colors.ivoryWarm,
           borderRadius: BorderRadius.circular(12),
         ),
         // The selection border is painted over the photo: as part of the
@@ -354,7 +354,7 @@ class _ScanTile extends StatelessWidget {
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.espresso : Colors.transparent,
+            color: selected ? context.colors.espresso : Colors.transparent,
             width: 2,
           ),
         ),
@@ -364,7 +364,7 @@ class _ScanTile extends StatelessWidget {
           children: [
             Image.memory(bytes, fit: BoxFit.cover),
             if (slot.status != _ScanStatus.ok)
-              Container(color: AppColors.black.withValues(alpha: 0.35)),
+              Container(color: context.colors.black.withValues(alpha: 0.35)),
             Positioned(
               top: 6,
               right: 6,
@@ -378,7 +378,7 @@ class _ScanTile extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.espresso.withValues(alpha: 0.9),
+                  color: context.colors.espresso.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -386,7 +386,7 @@ class _ScanTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.white,
+                        color: context.colors.onAccent,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
                       ),
@@ -412,29 +412,29 @@ class _StatusBadge extends StatelessWidget {
       return Container(
         width: 22,
         height: 22,
-        decoration: const BoxDecoration(
-            color: AppColors.taupe, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+            color: context.colors.taupe, shape: BoxShape.circle),
         padding: const EdgeInsets.all(4),
         child: slot.status == _ScanStatus.scanning
-            ? const CircularProgressIndicator(
-                strokeWidth: 2, color: AppColors.white)
-            : const Icon(Icons.schedule, color: AppColors.white, size: 13),
+            ? CircularProgressIndicator(
+                strokeWidth: 2, color: context.colors.onAccent)
+            : Icon(Icons.schedule, color: context.colors.onAccent, size: 13),
       );
     }
 
     late final Color color;
     late final IconData icon;
     if (slot.isError) {
-      color = AppColors.error;
+      color = context.colors.error;
       icon = Icons.close;
     } else if (!selected) {
-      color = AppColors.taupe;
+      color = context.colors.taupe;
       icon = Icons.circle_outlined;
     } else if (slot.suggestManualEntry) {
-      color = const Color(0xFFC8901C);
+      color = context.colors.goldDeep;
       icon = Icons.priority_high;
     } else {
-      color = AppColors.sage;
+      color = context.colors.sage;
       icon = Icons.check;
     }
     return Container(
@@ -442,7 +442,7 @@ class _StatusBadge extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       alignment: Alignment.center,
-      child: Icon(icon, color: AppColors.white, size: 13),
+      child: Icon(icon, color: context.colors.onAccent, size: 13),
     );
   }
 }
@@ -472,23 +472,23 @@ class _BottomBar extends StatelessWidget {
         child: Row(
           children: [
             Material(
-              color: AppColors.tanFixed,
+              color: context.colors.tanFixed,
               shape: const CircleBorder(),
               child: InkWell(
                 onTap: busy ? null : onAddMore,
                 customBorder: const CircleBorder(),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 52,
                   height: 52,
                   child: Icon(Icons.add_a_photo_outlined,
-                      color: AppColors.espresso, size: 20),
+                      color: context.colors.espresso, size: 20),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Material(
-                color: onContinue == null ? AppColors.taupe : AppColors.espresso,
+                color: onContinue == null ? context.colors.taupe : context.colors.espresso,
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   onTap: creating ? null : onContinue,
@@ -505,7 +505,7 @@ class _BottomBar extends StatelessWidget {
                                     ? 'Select items to add'
                                     : 'Add $count ${count == 1 ? 'item' : 'items'}',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: AppColors.white,
+                              color: context.colors.onAccent,
                               fontWeight: FontWeight.w700,
                             ),
                       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../shared/theme/app_colors.dart';
+import '../shared/theme/app_palette.dart';
 import '../shared/theme/app_typography.dart';
 import '../shared/widgets/drape_app_bar.dart';
 import '../shared/widgets/drape_bottom_nav.dart';
@@ -50,14 +50,14 @@ class _ThemeGalleryScreenState extends State<ThemeGalleryScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 32),
               decoration: BoxDecoration(
-                color: AppColors.espressoDeep,
+                color: context.colors.espressoDeep,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
-                  Text('ZOURA', style: AppTypography.brandMark),
+                  Text('ZOURA', style: AppTypography.brandMark(context)),
                   const SizedBox(height: 8),
-                  Text('Your personal stylist.', style: AppTypography.tagline),
+                  Text('Your personal stylist.', style: AppTypography.tagline(context)),
                 ],
               ),
             ),
@@ -69,21 +69,21 @@ class _ThemeGalleryScreenState extends State<ThemeGalleryScreen> {
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _Swatch('primary', AppColors.espresso, AppColors.white),
-                _Swatch('primaryDark', AppColors.espressoDark, AppColors.white),
-                _Swatch('espressoDeep', AppColors.espressoDeep, AppColors.brandText),
-                _Swatch('tan', AppColors.tan, AppColors.ink),
-                _Swatch('sage', AppColors.sage, AppColors.white),
-                _Swatch('sageDim', AppColors.sageDim, AppColors.ink),
-                _Swatch('gold', AppColors.gold, AppColors.ink),
-                _Swatch('ivory', AppColors.ivory, AppColors.ink),
-                _Swatch('ivoryWarm', AppColors.ivoryWarm, AppColors.ink),
-                _Swatch('sand', AppColors.sand, AppColors.ink),
-                _Swatch('taupe', AppColors.taupe, AppColors.white),
-                _Swatch('ink', AppColors.ink, AppColors.white),
-                _Swatch('inkSoft', AppColors.inkSoft, AppColors.white),
-                _Swatch('error', AppColors.error, AppColors.white),
+              children: [
+                _Swatch('primary', context.colors.espresso, context.colors.white),
+                _Swatch('primaryDark', context.colors.espressoDark, context.colors.white),
+                _Swatch('espressoDeep', context.colors.espressoDeep, context.colors.brandText),
+                _Swatch('tan', context.colors.tan, context.colors.ink),
+                _Swatch('sage', context.colors.sage, context.colors.white),
+                _Swatch('sageDim', context.colors.sageDim, context.colors.ink),
+                _Swatch('gold', context.colors.gold, context.colors.ink),
+                _Swatch('ivory', context.colors.ivory, context.colors.ink),
+                _Swatch('ivoryWarm', context.colors.ivoryWarm, context.colors.ink),
+                _Swatch('sand', context.colors.sand, context.colors.ink),
+                _Swatch('taupe', context.colors.taupe, context.colors.white),
+                _Swatch('ink', context.colors.ink, context.colors.white),
+                _Swatch('inkSoft', context.colors.inkSoft, context.colors.white),
+                _Swatch('error', context.colors.error, context.colors.white),
               ],
             ),
           ),
@@ -161,22 +161,22 @@ class _ThemeGalleryScreenState extends State<ThemeGalleryScreen> {
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: const [
+              children: [
                 OccasionBadge(label: 'Work'),
                 OccasionBadge(
                   label: 'Casual',
-                  background: AppColors.sageDim,
-                  foreground: AppColors.sageContent,
+                  background: context.colors.sageDim,
+                  foreground: context.colors.sageContent,
                 ),
                 OccasionBadge(
                   label: 'Evening',
-                  background: AppColors.espresso,
-                  foreground: AppColors.white,
+                  background: context.colors.espresso,
+                  foreground: context.colors.white,
                 ),
                 OccasionBadge(
                   label: 'Recommended',
-                  background: AppColors.tanFixed,
-                  foreground: AppColors.espressoDark,
+                  background: context.colors.tanFixed,
+                  foreground: context.colors.espressoDark,
                 ),
               ],
             ),
@@ -248,7 +248,7 @@ class _Section extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.inkSoft,
+                  color: context.colors.inkSoft,
                   letterSpacing: 0.4,
                 ),
           ),
@@ -275,7 +275,7 @@ class _Swatch extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.5)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.5)),
       ),
       alignment: Alignment.bottomLeft,
       child: Text(

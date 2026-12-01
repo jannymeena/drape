@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/blueprint_options.dart';
 import '../models/body_shapes.dart';
 import '../onboarding_controller.dart';
@@ -293,13 +293,13 @@ class _ShapeCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.ivoryDim
+              ? context.colors.ivoryDim
               : tinted
-              ? AppColors.ivoryHigh
-              : AppColors.white,
+              ? context.colors.ivoryHigh
+              : context.colors.white,
           borderRadius: radius,
           border: Border.all(
-            color: selected ? AppColors.espresso : Colors.transparent,
+            color: selected ? context.colors.espresso : Colors.transparent,
             width: 2,
           ),
           boxShadow: const [_cardShadow],
@@ -320,7 +320,7 @@ class _ShapeCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: BlueprintText.option(context).copyWith(
                       fontWeight: FontWeight.w600,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -353,14 +353,14 @@ class _NotSureArt extends StatelessWidget {
     return Container(
       width: 64,
       height: 64,
-      decoration: const BoxDecoration(
-        color: AppColors.sand,
+      decoration: BoxDecoration(
+        color: context.colors.sand,
         shape: BoxShape.circle,
       ),
-      child: const Icon(
+      child: Icon(
         Icons.straighten,
         size: 30,
-        color: AppColors.espressoDark,
+        color: context.colors.espressoDark,
       ),
     );
   }
@@ -385,7 +385,7 @@ class _SegmentedFit extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [_cardShadow],
       ),
@@ -397,7 +397,7 @@ class _SegmentedFit extends StatelessWidget {
               heading,
               style: BlueprintText.caption(context).copyWith(
                 fontWeight: FontWeight.w600,
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
               ),
             ),
           ),
@@ -452,7 +452,7 @@ class _SlidingSegments extends StatelessWidget {
             height: 40,
             padding: const EdgeInsets.all(_inset),
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Stack(
@@ -466,7 +466,7 @@ class _SlidingSegments extends StatelessWidget {
                   width: segment,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.colors.white,
                       borderRadius: BorderRadius.circular(999),
                       boxShadow: const [
                         BoxShadow(
@@ -493,8 +493,8 @@ class _SlidingSegments extends StatelessWidget {
                               duration: const Duration(milliseconds: 200),
                               style: BlueprintText.caption(context).copyWith(
                                 color: i == index
-                                    ? AppColors.espressoDark
-                                    : AppColors.inkSoft,
+                                    ? context.colors.espressoDark
+                                    : context.colors.inkSoft,
                                 fontWeight: i == index
                                     ? FontWeight.w600
                                     : FontWeight.w500,

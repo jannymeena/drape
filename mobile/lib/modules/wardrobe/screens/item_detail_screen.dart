@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
@@ -42,16 +42,16 @@ class ItemDetailScreen extends ConsumerWidget {
     return AnalyticsScreenView(
       event: AnalyticsEvents.itemDetailViewed,
       child: Scaffold(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         body: SafeArea(
           bottom: false,
           child: item.when(
             loading: () => Column(
               children: [
                 _TopBar(onBack: () => context.pop()),
-                const Expanded(
+                Expanded(
                   child: Center(
-                    child: CircularProgressIndicator(color: AppColors.espresso),
+                    child: CircularProgressIndicator(color: context.colors.espresso),
                   ),
                 ),
               ],
@@ -316,13 +316,13 @@ class _HeroImage extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     item.categoryLabel.toUpperCase(),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
                     ),
@@ -339,13 +339,13 @@ class _HeroImage extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.tanFixed,
+                      color: context.colors.tanFixed,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'STARTER',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.espressoDark,
+                        color: context.colors.espressoDark,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w700,
                       ),
@@ -405,12 +405,12 @@ class _RoundButton extends StatelessWidget {
         child: Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: context.colors.white,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: Icon(icon, color: AppColors.espresso, size: 18),
+          child: Icon(icon, color: context.colors.espresso, size: 18),
         ),
       ),
     ),
@@ -428,7 +428,7 @@ class _CostPerWearCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.espresso,
+        color: context.colors.espresso,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -437,7 +437,7 @@ class _CostPerWearCard extends StatelessWidget {
           Text(
             'COST PER WEAR',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.brandText.withValues(alpha: 0.7),
+              color: context.colors.brandText.withValues(alpha: 0.7),
               letterSpacing: 1.4,
               fontWeight: FontWeight.w700,
             ),
@@ -446,7 +446,7 @@ class _CostPerWearCard extends StatelessWidget {
           Text(
             hasData ? '\$${cpw.toStringAsFixed(2)}' : '—',
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
-              color: AppColors.brandText,
+              color: context.colors.brandText,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -457,7 +457,7 @@ class _CostPerWearCard extends StatelessWidget {
                       '${item.purchasePrice != null ? ' · \$${item.purchasePrice!.toStringAsFixed(2)} purchase price' : ''}'
                 : 'Add a purchase price and log wears to track cost per wear.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.brandText.withValues(alpha: 0.7),
+              color: context.colors.brandText.withValues(alpha: 0.7),
             ),
           ),
         ],
@@ -495,9 +495,9 @@ class _AttributesCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.taupeSoft),
+        border: Border.all(color: context.colors.taupeSoft),
       ),
       child: Column(
         children: [
@@ -527,7 +527,7 @@ class _AttributeRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           bottom: showDivider
-              ? BorderSide(color: AppColors.taupeSoft.withValues(alpha: 0.6))
+              ? BorderSide(color: context.colors.taupeSoft.withValues(alpha: 0.6))
               : BorderSide.none,
         ),
       ),
@@ -539,13 +539,13 @@ class _AttributeRow extends StatelessWidget {
               attribute.label,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.taupe),
+              ).textTheme.bodyMedium?.copyWith(color: context.colors.taupe),
             ),
           ),
           Text(
             attribute.value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.ink,
+              color: context.colors.ink,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -568,7 +568,7 @@ class _Actions extends StatelessWidget {
       children: [
         if (onLogWorn != null) ...[
           Material(
-            color: AppColors.espresso,
+            color: context.colors.espresso,
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               onTap: onLogWorn,
@@ -580,7 +580,7 @@ class _Actions extends StatelessWidget {
                   child: Text(
                     'Log as Worn Today',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -591,10 +591,10 @@ class _Actions extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         Material(
-          color: AppColors.ivory,
+          color: context.colors.ivory,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.error, width: 1.2),
+            side: BorderSide(color: context.colors.error, width: 1.2),
           ),
           child: InkWell(
             onTap: onRemove,
@@ -606,7 +606,7 @@ class _Actions extends StatelessWidget {
                 child: Text(
                   'Remove from Wardrobe',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.error,
+                    color: context.colors.error,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

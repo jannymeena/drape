@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../models/outfit.dart';
@@ -146,7 +146,7 @@ class _ChangeOutfitSheetState extends State<ChangeOutfitSheet> {
                   'What feels off',
                   style: text.titleSmall?.copyWith(
                     fontSize: 15,
-                    color: AppColors.espressoDeep,
+                    color: context.colors.espressoDeep,
                   ),
                 ),
               ),
@@ -154,7 +154,7 @@ class _ChangeOutfitSheetState extends State<ChangeOutfitSheet> {
                 _reasons.isEmpty
                     ? 'Pick up to ${ChangeOutfitSheet.maxReasons}'
                     : '${_reasons.length} of ${ChangeOutfitSheet.maxReasons}',
-                style: text.bodySmall?.copyWith(color: AppColors.taupe),
+                style: text.bodySmall?.copyWith(color: context.colors.taupe),
               ),
             ],
           ),
@@ -183,7 +183,7 @@ class _ChangeOutfitSheetState extends State<ChangeOutfitSheet> {
             'Keep these pieces',
             style: text.titleSmall?.copyWith(
               fontSize: 15,
-              color: AppColors.espressoDeep,
+              color: context.colors.espressoDeep,
             ),
           ),
           const SizedBox(height: 2),
@@ -227,14 +227,14 @@ class _ReasonChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected
-        ? AppColors.white
-        : (enabled ? AppColors.espressoDeep : AppColors.taupeSoft);
+        ? context.colors.white
+        : (enabled ? context.colors.espressoDeep : context.colors.taupeSoft);
     return Semantics(
       button: true,
       selected: selected,
       enabled: enabled,
       child: Material(
-        color: selected ? AppColors.espresso : AppColors.ivoryWarm,
+        color: selected ? context.colors.espresso : context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: enabled ? onTap : null,
@@ -282,28 +282,28 @@ class _OtherField extends StatelessWidget {
           minLines: 3,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          style: text.bodyMedium?.copyWith(color: AppColors.espressoDeep),
+          style: text.bodyMedium?.copyWith(color: context.colors.espressoDeep),
           decoration: InputDecoration(
             hintText: 'Tell us what you need',
-            hintStyle: text.bodyMedium?.copyWith(color: AppColors.taupe),
+            hintStyle: text.bodyMedium?.copyWith(color: context.colors.taupe),
             counterText: '', // shown below instead
             filled: true,
-            fillColor: AppColors.ivory,
+            fillColor: context.colors.ivory,
             contentPadding: const EdgeInsets.all(12),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.sand),
+              borderSide: BorderSide(color: context.colors.sand),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.espresso),
+              borderSide: BorderSide(color: context.colors.espresso),
             ),
           ),
         ),
         const SizedBox(height: 6),
         Text(
           '${controller.text.length} / ${ChangeOutfitSheet.otherMax}',
-          style: text.bodySmall?.copyWith(color: AppColors.taupe),
+          style: text.bodySmall?.copyWith(color: context.colors.taupe),
         ),
       ],
     );
@@ -388,10 +388,10 @@ class _PieceTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 150),
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  color: AppColors.ivoryDim,
+                  color: context.colors.ivoryDim,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: kept ? AppColors.espresso : AppColors.sand,
+                    color: kept ? context.colors.espresso : context.colors.sand,
                     width: kept ? 2 : 1,
                   ),
                 ),
@@ -427,7 +427,7 @@ class _PieceTile extends StatelessWidget {
               style: text.bodySmall?.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: kept ? AppColors.espressoDeep : AppColors.inkSoft,
+                color: kept ? context.colors.espressoDeep : context.colors.inkSoft,
               ),
             ),
           ],
@@ -445,20 +445,20 @@ class _KeepPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.espresso,
+        color: context.colors.espresso,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.lock, size: 11, color: AppColors.white),
+          Icon(Icons.lock, size: 11, color: context.colors.onAccent),
           const SizedBox(width: 2),
           Text(
             'Keep',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 9,
               letterSpacing: 0,
-              color: AppColors.white,
+              color: context.colors.onAccent,
             ),
           ),
         ],
@@ -476,10 +476,10 @@ class _OpenLock extends StatelessWidget {
       width: 20,
       height: 20,
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.85),
+        color: context.colors.white.withValues(alpha: 0.85),
         shape: BoxShape.circle,
       ),
-      child: const Icon(Icons.lock_open, size: 13, color: AppColors.taupe),
+      child: Icon(Icons.lock_open, size: 13, color: context.colors.taupe),
     );
   }
 }
@@ -498,11 +498,11 @@ class _NotForMeCard extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? AppColors.espresso : AppColors.sand,
+            color: selected ? context.colors.espresso : context.colors.sand,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -517,14 +517,14 @@ class _NotForMeCard extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
+                  decoration: BoxDecoration(
+                    color: context.colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.thumb_down_outlined,
                     size: 20,
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -535,7 +535,7 @@ class _NotForMeCard extends StatelessWidget {
                       Text(
                         'Not for me, do not show this again',
                         style: text.titleSmall?.copyWith(
-                          color: AppColors.espressoDeep,
+                          color: context.colors.espressoDeep,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -555,9 +555,9 @@ class _NotForMeCard extends StatelessWidget {
                     height: 20,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: selected ? AppColors.espresso : Colors.transparent,
+                      color: selected ? context.colors.espresso : Colors.transparent,
                       border: Border.all(
-                        color: selected ? AppColors.espresso : AppColors.taupe,
+                        color: selected ? context.colors.espresso : context.colors.taupe,
                       ),
                     ),
                     child: selected
@@ -565,8 +565,8 @@ class _NotForMeCard extends StatelessWidget {
                             child: Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppColors.white,
+                              decoration: BoxDecoration(
+                                color: context.colors.white,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -609,8 +609,8 @@ class _Footer extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: canUpdate
-                  ? const [Color(0xFF7B5238), AppColors.espresso]
-                  : const [AppColors.taupeSoft, AppColors.taupeSoft],
+                  ? [Color(0xFF7B5238), context.colors.espresso]
+                  : [context.colors.taupeSoft, context.colors.taupeSoft],
             ),
             boxShadow: canUpdate
                 ? const [
@@ -632,7 +632,7 @@ class _Footer extends StatelessWidget {
                 child: Center(
                   child: Text(
                     'Update this outfit',
-                    style: text.titleMedium?.copyWith(color: AppColors.white),
+                    style: text.titleMedium?.copyWith(color: context.colors.onAccent),
                   ),
                 ),
               ),
@@ -643,19 +643,19 @@ class _Footer extends StatelessWidget {
         TextButton.icon(
           onPressed: onRegenerate,
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.espresso,
+            foregroundColor: context.colors.espresso,
             minimumSize: const Size.fromHeight(48),
           ),
           icon: const Icon(Icons.cached, size: 18),
           label: Text(
             'Regenerate: show me something new',
-            style: text.labelLarge?.copyWith(color: AppColors.espresso),
+            style: text.labelLarge?.copyWith(color: context.colors.espresso),
           ),
         ),
         Text(
           'Uses 1 of your 10 ideas this week.',
           textAlign: TextAlign.center,
-          style: text.bodySmall?.copyWith(color: AppColors.taupe),
+          style: text.bodySmall?.copyWith(color: context.colors.taupe),
         ),
       ],
     );

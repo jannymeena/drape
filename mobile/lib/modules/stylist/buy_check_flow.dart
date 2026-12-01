@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../shared/models/api_error.dart';
 import '../../shared/providers/analytics_provider.dart';
 import '../../shared/services/analytics/analytics_events.dart';
-import '../../shared/theme/app_colors.dart';
+import '../../shared/theme/app_palette.dart';
 import '../profile/screens/pro_upgrade_sheet.dart';
 import 'models/stylist.dart';
 import 'screens/buy_check_verdict_screen.dart';
@@ -25,7 +25,7 @@ Future<ApiException?> runBuyCheck(
     context: context,
     barrierDismissible: false,
     useRootNavigator: true,
-    barrierColor: AppColors.espressoDeep.withValues(alpha: 0.35),
+    barrierColor: context.colors.espressoDeep.withValues(alpha: 0.35),
     builder: (_) => PopScope(canPop: false, child: _Checking(label: label)),
   );
   try {
@@ -58,14 +58,14 @@ class _Checking extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(24),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: AppColors.espresso),
+            CircularProgressIndicator(color: context.colors.espresso),
             const SizedBox(height: 16),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 220),

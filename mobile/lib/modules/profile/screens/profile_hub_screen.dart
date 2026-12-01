@@ -7,7 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/network_provider.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/providers/theme_mode_provider.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
@@ -163,6 +164,10 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
     });
   }
 
+  /// The currencies offered (code, label). With one, the Currency row just
+  /// shows it; add another to bring the picker back.
+  static const _currencies = [('CAD', 'Canadian dollar (CAD \$)')];
+
   Future<void> _currency(ProfileHub hub) async {
     final picked = await AppBottomSheet.show<String>(
       context,
@@ -170,10 +175,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         title: 'Currency',
         child: Column(
           children: [
-            for (final (code, label) in const [
-              ('CAD', 'Canadian dollar (CAD \$)'),
-              ('USD', 'US dollar (USD \$)'),
-            ])
+            for (final (code, label) in _currencies)
               OptionCard(
                 label: label,
                 selected: hub.settings.currency == code,
@@ -235,12 +237,12 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
     // Fetched alongside, so the Measurements sheet opens filled in.
     ref.watch(profileMeasurementsProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: async.when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.espresso),
+          loading: () => Center(
+            child: CircularProgressIndicator(color: context.colors.espresso),
           ),
           error: (e, _) => _LoadError(
             message: e is ApiException
@@ -249,7 +251,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
             onRetry: () => ref.invalidate(profileHubProvider),
           ),
           data: (hub) => RefreshIndicator(
-            color: AppColors.espresso,
+            color: context.colors.espresso,
             onRefresh: () => ref.refresh(profileHubProvider.future),
             child: _body(hub),
           ),
@@ -434,7 +436,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         icon: Icons.attach_money,
         title: 'Currency',
         subtitle: '${hub.settings.currency} (\$)',
-        onTap: () => _currency(hub),
+        onTap: _currencies.length > 1 ? () => _currency(hub) : null,
       ),
     ]);
     final showTheme =
@@ -577,7 +579,14 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
                 ('dark', 'Dark'),
               ],
               selected: hub.settings.theme,
-              onSelected: (v) => _setting({'theme': v}),
+              onSelected: (v) async {
+                // Switch the app at once; put it back if the save fails.
+                final theme = ref.read(themeModeProvider.notifier);
+                theme.apply(v);
+                final saved = await _setting({'theme': v});
+                if (!saved) theme.apply(hub.settings.theme);
+                return saved;
+              },
             ),
           ...preferenceRows,
         ],
@@ -600,7 +609,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
           textAlign: TextAlign.center,
           style: HubText.subtitle(
             context,
-          ).copyWith(color: AppColors.inkSoft.withValues(alpha: 0.7)),
+          ).copyWith(color: context.colors.inkSoft.withValues(alpha: 0.7)),
         ),
       ],
     ];
@@ -695,12 +704,12 @@ class _SearchField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.tune, size: 20, color: AppColors.espressoDark),
+          Icon(Icons.tune, size: 20, color: context.colors.espressoDark),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -756,7 +765,7 @@ class _HeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -787,17 +796,17 @@ class _HeaderCard extends StatelessWidget {
                       child: Container(
                         width: 32,
                         height: 32,
-                        decoration: const BoxDecoration(
-                          color: AppColors.espresso,
+                        decoration: BoxDecoration(
+                          color: context.colors.espresso,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(color: Color(0x33000000), blurRadius: 4),
                           ],
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.photo_camera,
                           size: 16,
-                          color: AppColors.white,
+                          color: context.colors.onAccent,
                         ),
                       ),
                     ),
@@ -826,10 +835,10 @@ class _HeaderCard extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                           tooltip: 'Edit name',
                           onPressed: onName,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.edit,
                             size: 15,
-                            color: AppColors.inkSoft,
+                            color: context.colors.inkSoft,
                           ),
                         ),
                       ],
@@ -854,7 +863,7 @@ class _HeaderCard extends StatelessWidget {
                               'Unlock Pro',
                               style: HubText.title(context).copyWith(
                                 fontSize: 12,
-                                color: AppColors.espressoDark,
+                                color: context.colors.espressoDark,
                               ),
                             ),
                           ),
@@ -867,7 +876,7 @@ class _HeaderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Container(height: 1, color: AppColors.sand.withValues(alpha: 0.8)),
+          Container(height: 1, color: context.colors.sand.withValues(alpha: 0.8)),
           const SizedBox(height: 12),
           InkWell(
             onTap: hub.percentComplete >= 100 ? null : onComplete,
@@ -883,10 +892,10 @@ class _HeaderCard extends StatelessWidget {
                       ),
                     ),
                     if (hub.percentComplete < 100)
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
                         size: 16,
-                        color: AppColors.inkSoft,
+                        color: context.colors.inkSoft,
                       ),
                   ],
                 ),
@@ -896,9 +905,9 @@ class _HeaderCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: hub.percentComplete / 100,
                     minHeight: 4,
-                    backgroundColor: AppColors.sand,
-                    valueColor: const AlwaysStoppedAnimation(
-                      AppColors.espresso,
+                    backgroundColor: context.colors.sand,
+                    valueColor: AlwaysStoppedAnimation(
+                      context.colors.espresso,
                     ),
                   ),
                 ),
@@ -934,15 +943,15 @@ class ProfileAvatar extends StatelessWidget {
       ProfileLabels.initials(name),
       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
         fontStyle: FontStyle.italic,
-        color: AppColors.espressoDark,
+        color: context.colors.espressoDark,
         fontSize: size * 0.28,
       ),
     );
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: AppColors.sand,
+      decoration: BoxDecoration(
+        color: context.colors.sand,
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,
@@ -976,7 +985,7 @@ class _InviteCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -987,11 +996,11 @@ class _InviteCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                  color: AppColors.sand,
+                decoration: BoxDecoration(
+                  color: context.colors.sand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.redeem, color: AppColors.espressoDark),
+                child: Icon(Icons.redeem, color: context.colors.espressoDark),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1021,8 +1030,8 @@ class _InviteCard extends StatelessWidget {
                     height: 6,
                     decoration: BoxDecoration(
                       color: i < activated
-                          ? AppColors.espresso
-                          : AppColors.sand,
+                          ? context.colors.espresso
+                          : context.colors.sand,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -1036,8 +1045,8 @@ class _InviteCard extends StatelessWidget {
             child: FilledButton(
               onPressed: onTap,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.sand,
-                foregroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.sand,
+                foregroundColor: context.colors.espressoDark,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1062,11 +1071,11 @@ class _SignOutButton extends StatelessWidget {
     child: FilledButton.icon(
       onPressed: onTap,
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.sand,
-        foregroundColor: AppColors.ink,
+        backgroundColor: context.colors.sand,
+        foregroundColor: context.colors.ink,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      icon: const Icon(Icons.logout, size: 20, color: AppColors.espressoDark),
+      icon: Icon(Icons.logout, size: 20, color: context.colors.espressoDark),
       label: const Text('Sign Out'),
     ),
   );
@@ -1085,7 +1094,7 @@ class _LoadError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off, size: 36, color: AppColors.taupe),
+          Icon(Icons.cloud_off, size: 36, color: context.colors.taupe),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 12),

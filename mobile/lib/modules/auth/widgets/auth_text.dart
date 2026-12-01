@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// The one type scale for the auth screens (login, sign-up).
 ///
@@ -21,7 +21,7 @@ class AuthText {
   static TextStyle subheading(BuildContext context) =>
       Theme.of(context).textTheme.bodyLarge!.copyWith(
             height: 1.5,
-            color: AppColors.inkSoft,
+            color: context.colors.inkSoft,
           );
 
   /// The label inside a primary or SSO button. 16sp semibold.
@@ -30,7 +30,7 @@ class AuthText {
 
   /// The "or" between the SSO block and the email form. 12sp.
   static TextStyle divider(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall!.copyWith(color: AppColors.taupe);
+      Theme.of(context).textTheme.bodySmall!.copyWith(color: context.colors.taupe);
 
   /// Fine print: the PIPEDA line, the terms sentence, "Forgot password?". 12sp.
   static TextStyle legal(BuildContext context) =>
@@ -41,8 +41,8 @@ class AuthText {
       Theme.of(context).textTheme.bodyMedium!;
 
   /// The tappable half of a [footer] line or a legal sentence.
-  static const TextStyle link = TextStyle(
-    color: AppColors.ink,
+  static TextStyle link(BuildContext context) => TextStyle(
+    color: context.colors.ink,
     fontWeight: FontWeight.w600,
     decoration: TextDecoration.underline,
   );

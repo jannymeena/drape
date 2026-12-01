@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Dual-card guide for a body measurement: left = a line-drawn figure with the
 /// region being measured highlighted in gold; right = a short how-to-measure
@@ -12,11 +12,16 @@ class MeasurementGuide extends StatelessWidget {
   const MeasurementGuide({super.key, required this.bodyPart});
 
   static const _tips = <String, String>{
-    'height': 'Stand tall against a wall and measure from the floor to the top of your head.',
-    'weight': 'Step on a scale on a hard, flat surface — optional, it sharpens fit accuracy.',
-    'shoulders': 'Measure across your back from the edge of one shoulder to the other.',
-    'chest': 'Measure around the fullest part of your chest, keeping the tape level.',
-    'waist': 'Measure around your natural waistline, just above the belly button.',
+    'height':
+        'Stand tall against a wall and measure from the floor to the top of your head.',
+    'weight':
+        'Step on a scale on a hard, flat surface — optional, it sharpens fit accuracy.',
+    'shoulders':
+        'Measure across your back from the edge of one shoulder to the other.',
+    'chest':
+        'Measure around the fullest part of your chest, keeping the tape level.',
+    'waist':
+        'Measure around your natural waistline, just above the belly button.',
     'hips': 'Measure around the fullest part of your hips and seat.',
     'thigh': 'Measure around the fullest part of one thigh.',
     'inseam': 'Measure from the crotch straight down to the ankle.',
@@ -24,7 +29,8 @@ class MeasurementGuide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tip = _tips[bodyPart] ?? 'Keep the tape snug and level as you measure.';
+    final tip =
+        _tips[bodyPart] ?? 'Keep the tape snug and level as you measure.';
     return SizedBox(
       height: 200,
       child: Row(
@@ -32,13 +38,13 @@ class MeasurementGuide extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.white,
-                border: Border.all(color: AppColors.taupeSoft),
+                color: context.colors.white,
+                border: Border.all(color: context.colors.taupeSoft),
                 borderRadius: BorderRadius.circular(14),
               ),
               padding: const EdgeInsets.all(12),
               child: CustomPaint(
-                painter: _BodyMeasurePainter(bodyPart),
+                painter: _BodyMeasurePainter(bodyPart, context.colors),
                 size: Size.infinite,
               ),
             ),
@@ -47,7 +53,7 @@ class MeasurementGuide extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.tanFixed,
+                color: context.colors.tanFixed,
                 borderRadius: BorderRadius.circular(14),
               ),
               padding: const EdgeInsets.all(16),
@@ -58,26 +64,26 @@ class MeasurementGuide extends StatelessWidget {
                   Text(
                     'HOW TO MEASURE',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.espressoDark,
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: context.colors.espressoDark,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     bodyPart[0].toUpperCase() + bodyPart.substring(1),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.espresso,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: context.colors.espresso,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     tip,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.espressoDark,
-                          height: 1.35,
-                        ),
+                      color: context.colors.espressoDark,
+                      height: 1.35,
+                    ),
                   ),
                 ],
               ),
@@ -94,7 +100,8 @@ class MeasurementGuide extends StatelessWidget {
 /// line for the inseam length.
 class _BodyMeasurePainter extends CustomPainter {
   final String bodyPart;
-  const _BodyMeasurePainter(this.bodyPart);
+  final AppPalette p;
+  const _BodyMeasurePainter(this.bodyPart, this.p);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -107,7 +114,7 @@ class _BodyMeasurePainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.taupe;
+      ..color = p.taupe;
 
     // Vertical anchors as fractions of height.
     final headR = h * 0.07;
@@ -123,7 +130,11 @@ class _BodyMeasurePainter extends CustomPainter {
     // Head.
     canvas.drawCircle(headC, headR, figure);
     // Neck.
-    canvas.drawLine(Offset(cx, headC.dy + headR), Offset(cx, shoulderY), figure);
+    canvas.drawLine(
+      Offset(cx, headC.dy + headR),
+      Offset(cx, shoulderY),
+      figure,
+    );
     // Torso (shoulders → hips).
     final torso = Path()
       ..moveTo(cx - halfShoulder, shoulderY)
@@ -133,25 +144,43 @@ class _BodyMeasurePainter extends CustomPainter {
       ..close();
     canvas.drawPath(torso, figure);
     // Arms.
-    canvas.drawLine(Offset(cx - halfShoulder, shoulderY),
-        Offset(cx - halfShoulder - w * 0.04, hipY - h * 0.02), figure);
-    canvas.drawLine(Offset(cx + halfShoulder, shoulderY),
-        Offset(cx + halfShoulder + w * 0.04, hipY - h * 0.02), figure);
+    canvas.drawLine(
+      Offset(cx - halfShoulder, shoulderY),
+      Offset(cx - halfShoulder - w * 0.04, hipY - h * 0.02),
+      figure,
+    );
+    canvas.drawLine(
+      Offset(cx + halfShoulder, shoulderY),
+      Offset(cx + halfShoulder + w * 0.04, hipY - h * 0.02),
+      figure,
+    );
     // Legs.
-    canvas.drawLine(Offset(cx - legHalfGap - legHalfW, hipY),
-        Offset(cx - legHalfGap - legHalfW, footY), figure);
-    canvas.drawLine(Offset(cx - legHalfGap, hipY), Offset(cx - legHalfGap, footY),
-        figure);
-    canvas.drawLine(Offset(cx + legHalfGap + legHalfW, hipY),
-        Offset(cx + legHalfGap + legHalfW, footY), figure);
-    canvas.drawLine(Offset(cx + legHalfGap, hipY), Offset(cx + legHalfGap, footY),
-        figure);
+    canvas.drawLine(
+      Offset(cx - legHalfGap - legHalfW, hipY),
+      Offset(cx - legHalfGap - legHalfW, footY),
+      figure,
+    );
+    canvas.drawLine(
+      Offset(cx - legHalfGap, hipY),
+      Offset(cx - legHalfGap, footY),
+      figure,
+    );
+    canvas.drawLine(
+      Offset(cx + legHalfGap + legHalfW, hipY),
+      Offset(cx + legHalfGap + legHalfW, footY),
+      figure,
+    );
+    canvas.drawLine(
+      Offset(cx + legHalfGap, hipY),
+      Offset(cx + legHalfGap, footY),
+      figure,
+    );
 
     final highlight = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.gold;
+      ..color = p.gold;
 
     double lerp(double a, double b, double t) => a + (b - a) * t;
 
@@ -166,16 +195,27 @@ class _BodyMeasurePainter extends CustomPainter {
       final x = cx + halfShoulder + w * 0.10;
       final topY = headC.dy - headR;
       canvas.drawLine(Offset(x, topY), Offset(x, footY), highlight);
-      canvas.drawLine(Offset(x - w * 0.04, topY), Offset(x + w * 0.04, topY), highlight);
-      canvas.drawLine(Offset(x - w * 0.04, footY), Offset(x + w * 0.04, footY), highlight);
+      canvas.drawLine(
+        Offset(x - w * 0.04, topY),
+        Offset(x + w * 0.04, topY),
+        highlight,
+      );
+      canvas.drawLine(
+        Offset(x - w * 0.04, footY),
+        Offset(x + w * 0.04, footY),
+        highlight,
+      );
       return;
     }
 
     if (bodyPart == 'shoulders') {
       // Band straight across the shoulder line.
       final halfBand = halfShoulder + w * 0.03;
-      canvas.drawLine(Offset(cx - halfBand, shoulderY),
-          Offset(cx + halfBand, shoulderY), highlight);
+      canvas.drawLine(
+        Offset(cx - halfBand, shoulderY),
+        Offset(cx + halfBand, shoulderY),
+        highlight,
+      );
       return;
     }
 
@@ -189,8 +229,11 @@ class _BodyMeasurePainter extends CustomPainter {
     if (bodyPart == 'thigh') {
       // Band across the upper leg, below the hips.
       final y = lerp(hipY, footY, 0.22);
-      canvas.drawLine(Offset(cx - legHalfGap - legHalfW * 1.4, y),
-          Offset(cx - legHalfGap + legHalfW * 0.4, y), highlight);
+      canvas.drawLine(
+        Offset(cx - legHalfGap - legHalfW * 1.4, y),
+        Offset(cx - legHalfGap + legHalfW * 0.4, y),
+        highlight,
+      );
       return;
     }
 
@@ -210,9 +253,14 @@ class _BodyMeasurePainter extends CustomPainter {
     }
     final y = lerp(shoulderY, hipY, t);
     final halfBand = lerp(halfShoulder, halfTorso, t) + w * 0.03;
-    canvas.drawLine(Offset(cx - halfBand, y), Offset(cx + halfBand, y), highlight);
+    canvas.drawLine(
+      Offset(cx - halfBand, y),
+      Offset(cx + halfBand, y),
+      highlight,
+    );
   }
 
   @override
-  bool shouldRepaint(_BodyMeasurePainter old) => old.bodyPart != bodyPart;
+  bool shouldRepaint(_BodyMeasurePainter old) =>
+      old.bodyPart != bodyPart || old.p != p;
 }

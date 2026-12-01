@@ -2,7 +2,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Whether a stroke is part of the figure or a faint guide line around it.
 enum GlyphTone { body, guide }
@@ -76,29 +76,43 @@ class LineGlyph extends StatelessWidget {
     super.key,
     required this.size,
     this.highlight = false,
-    this.color = AppColors.espresso,
+    this.color,
   });
 
   final LineGlyphData data;
   final Size size;
   final bool highlight;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.colors.espresso;
     return CustomPaint(
       size: size,
-      painter: _GlyphPainter(data, highlight: highlight, color: color),
+      painter: _GlyphPainter(
+        data,
+        highlight: highlight,
+        color: color,
+        muted: context.colors.taupeSoft,
+      ),
     );
   }
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.data, {required this.highlight, required this.color});
+  _GlyphPainter(
+    this.data, {
+    required this.highlight,
+    required this.color,
+    required this.muted,
+  });
 
   final LineGlyphData data;
   final bool highlight;
   final Color color;
+
+  /// The non-body strokes.
+  final Color muted;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -115,7 +129,7 @@ class _GlyphPainter extends CustomPainter {
     for (final s in data.strokes) {
       final tone = s.tone == GlyphTone.body || highlight
           ? color
-          : AppColors.taupeSoft;
+          : muted;
       final path = s.build();
       final fill = s.fill;
       if (fill != null) {
@@ -136,7 +150,10 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlyphPainter old) =>
-      old.data != data || old.highlight != highlight || old.color != color;
+      old.data != data ||
+      old.highlight != highlight ||
+      old.color != color ||
+      old.muted != muted;
 }
 
 Path _dashed(Path source, List<double> pattern) {

@@ -4,11 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'modules/auth/auth_controller.dart';
 import 'modules/profile/pro/pro_store.dart';
 import 'shared/providers/router_provider.dart';
+import 'shared/providers/theme_mode_provider.dart';
 import 'shared/theme/app_theme.dart';
 import 'shared/widgets/keyboard_dismiss_on_tap_outside.dart';
 
 class DrapeApp extends ConsumerWidget {
   const DrapeApp({super.key});
+
+  static final _light = AppTheme.light;
+  static final _dark = AppTheme.dark;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +26,9 @@ class DrapeApp extends ConsumerWidget {
     }
     return MaterialApp.router(
       title: 'Zoura',
-      theme: AppTheme.light,
+      theme: _light,
+      darkTheme: _dark,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => KeyboardDismissOnTapOutside(child: child!),

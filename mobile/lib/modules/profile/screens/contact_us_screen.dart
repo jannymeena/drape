@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../settings_service.dart';
@@ -96,7 +96,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -139,7 +139,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                       _FieldLabel('MESSAGE'),
                       Text('0 / 1000',
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                               )),
                     ],
                   ),
@@ -185,11 +185,11 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                   const SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.close, color: AppColors.ink, size: 18),
+                    children: [
+                      Icon(Icons.close, color: context.colors.ink, size: 18),
                       SizedBox(width: 20),
                       Icon(Icons.camera_alt_outlined,
-                          color: AppColors.ink, size: 18),
+                          color: context.colors.ink, size: 18),
                     ],
                   ),
                 ],
@@ -208,7 +208,7 @@ class _EmailSupportCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -217,13 +217,13 @@ class _EmailSupportCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
-              color: AppColors.white,
+            decoration: BoxDecoration(
+              color: context.colors.white,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.mail_outline,
-                color: AppColors.espresso, size: 20),
+            child: Icon(Icons.mail_outline,
+                color: context.colors.espresso, size: 20),
           ),
           const SizedBox(height: 10),
           Text('Email Support', style: Theme.of(context).textTheme.titleMedium),
@@ -231,7 +231,7 @@ class _EmailSupportCard extends StatelessWidget {
           Text(
             'RESPONSE TIMES',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -273,7 +273,7 @@ class _LiveChatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -285,25 +285,25 @@ class _LiveChatCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.sageDim,
+                  color: context.colors.sageDim,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.chat_bubble_outline,
-                    color: AppColors.sage, size: 18),
+                child: Icon(Icons.chat_bubble_outline,
+                    color: context.colors.sage, size: 18),
               ),
               const Spacer(),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.gold,
+                  color: context.colors.gold,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   'PRO ONLY',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.white,
+                        color: context.colors.onAccent,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
                       ),
@@ -316,11 +316,11 @@ class _LiveChatCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.circle, color: AppColors.sage, size: 8),
+              Icon(Icons.circle, color: context.colors.sage, size: 8),
               const SizedBox(width: 6),
               Text('Stylists Online Now',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                         fontWeight: FontWeight.w600,
                       )),
             ],
@@ -335,26 +335,26 @@ class _LiveChatCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.sand,
+              color: context.colors.sand,
               borderRadius: BorderRadius.circular(8),
             ),
             alignment: Alignment.center,
             child: Text('Start Live Chat',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                     )),
           ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.tanFixed.withValues(alpha: 0.5),
+              color: context.colors.tanFixed.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline,
-                    color: AppColors.espresso, size: 14),
+                Icon(Icons.info_outline,
+                    color: context.colors.espresso, size: 14),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -382,7 +382,7 @@ class _FieldLabel extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
               letterSpacing: 1.4,
               fontWeight: FontWeight.w700,
             ),
@@ -406,10 +406,10 @@ class _Field extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
         filled: true,
-        fillColor: AppColors.ivoryWarm,
+        fillColor: context.colors.ivoryWarm,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
@@ -431,16 +431,16 @@ class _DropdownField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(8),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.taupe),
+          icon: Icon(Icons.keyboard_arrow_down, color: context.colors.taupe),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.ink,
+                color: context.colors.ink,
               ),
           items: [
             for (final s in ContactUsScreen.subjects)

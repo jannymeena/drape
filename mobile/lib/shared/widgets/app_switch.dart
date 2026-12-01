@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// The app's on/off switch (the Profile tab's look): a 48×24 pill, dark
 /// espresso when on and sand when off, with an ivory knob that slides
@@ -27,7 +27,13 @@ class AppSwitch extends StatelessWidget {
           height: 24,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: value ? AppColors.espressoDark : AppColors.sand,
+            // On: deep espresso in light; the mid espresso in dark (its
+            // espressoDark is a light heading tone there).
+            color: value
+                ? (context.colors.isDark
+                      ? context.colors.espresso
+                      : context.colors.espressoDark)
+                : context.colors.sand,
             borderRadius: BorderRadius.circular(999),
           ),
           child: AnimatedAlign(
@@ -36,8 +42,11 @@ class AppSwitch extends StatelessWidget {
             child: Container(
               width: 20,
               height: 20,
-              decoration: const BoxDecoration(
-                color: AppColors.ivory,
+              decoration: BoxDecoration(
+                // The knob: ivory in light, white on the dark track.
+                color: context.colors.isDark
+                    ? context.colors.onAccent
+                    : context.colors.ivory,
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 2)],
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 
 /// Designed empty state for a truly empty wardrobe (All Pieces, 0 items) —
@@ -29,7 +29,7 @@ class WardrobeEmptyState extends StatelessWidget {
             'Add at least 10 items to unlock personalized AI outfit '
             'suggestions based on what you actually own.',
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            style: textTheme.bodyMedium?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 24),
           const _Benefit('AI outfits from your real wardrobe'),
@@ -73,7 +73,7 @@ class FavoritesEmptyState extends StatelessWidget {
           Text(
             'Tap the star on any item to save it here for quick access.',
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            style: textTheme.bodyMedium?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 44),
           _StyleInspirationCard(onTap: onExplore),
@@ -97,7 +97,7 @@ class _StyleInspirationCard extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Material(
-          color: AppColors.ivoryWarm,
+          color: context.colors.ivoryWarm,
           borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -121,7 +121,7 @@ class _StyleInspirationCard extends StatelessWidget {
                         style: textTheme.headlineSmall?.copyWith(
                           fontSize: 20,
                           fontStyle: FontStyle.italic,
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -130,7 +130,7 @@ class _StyleInspirationCard extends StatelessWidget {
                         style: textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           letterSpacing: 2,
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                         ),
                       ),
                     ],
@@ -146,14 +146,14 @@ class _StyleInspirationCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.sage,
+              color: context.colors.sage,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               'STYLE INSPIRATION',
               style: textTheme.labelSmall?.copyWith(
                 fontSize: 10,
-                color: AppColors.white,
+                color: context.colors.onAccent,
               ),
             ),
           ),
@@ -172,12 +172,12 @@ class _IconCircle extends StatelessWidget {
     return Container(
       width: 112,
       height: 112,
-      decoration: const BoxDecoration(
-        color: AppColors.ivoryDim,
+      decoration: BoxDecoration(
+        color: context.colors.ivoryDim,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 48, color: AppColors.taupeSoft),
+      child: Icon(icon, size: 48, color: context.colors.taupeSoft),
     );
   }
 }
@@ -192,8 +192,8 @@ class _Benefit extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_outline,
-              size: 20, color: AppColors.sage),
+          Icon(Icons.check_circle_outline,
+              size: 20, color: context.colors.sage),
           const SizedBox(width: 12),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodyMedium),

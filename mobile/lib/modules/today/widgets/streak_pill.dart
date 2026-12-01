@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Streak banner used on outfit history and (optionally) Today header.
 /// Renders a flame icon, headline, sub-line, and a SHARE action.
@@ -20,9 +20,9 @@ class StreakPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.gold.withValues(alpha: 0.4)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x12000000),
@@ -36,13 +36,13 @@ class StreakPill extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: AppColors.tanFixed.withValues(alpha: 0.6),
+              color: context.colors.tanFixed.withValues(alpha: 0.6),
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(8),
-            child: const Icon(
+            child: Icon(
               Icons.local_fire_department,
-              color: AppColors.gold,
+              color: context.colors.gold,
               size: 22,
             ),
           ),
@@ -74,7 +74,7 @@ class StreakPill extends StatelessWidget {
               child: Text(
                 'SHARE',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.gold,
+                      color: context.colors.gold,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),

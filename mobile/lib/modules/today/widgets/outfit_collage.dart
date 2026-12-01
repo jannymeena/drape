@@ -2,7 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'flat_lay/flat_lay_compose.dart';
@@ -79,7 +79,7 @@ class OutfitCollage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: ColoredBox(
-          color: AppColors.ivoryWarm,
+          color: context.colors.ivoryWarm,
           child: cells.isEmpty
               ? const SizedBox.expand()
               : LayoutBuilder(builder: (context, box) => _scene(box.biggest)),
@@ -182,7 +182,7 @@ class _CutoutPiece extends StatelessWidget {
         imageFilter: _blur(side * blur),
         child: ColorFiltered(
           colorFilter: ColorFilter.mode(
-            AppColors.espressoDeep.withValues(alpha: alpha),
+            context.colors.espressoDeep.withValues(alpha: alpha),
             BlendMode.srcIn,
           ),
           child: ThumbnailImage(

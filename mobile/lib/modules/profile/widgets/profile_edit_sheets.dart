@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../onboarding/models/blueprint_options.dart';
 import '../../onboarding/models/body_shapes.dart';
@@ -551,7 +551,7 @@ class _ChoiceSheetState extends ConsumerState<_ChoiceSheet> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -624,7 +624,7 @@ class _Dots extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors[i],
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 1.5),
+                border: Border.all(color: context.colors.white, width: 1.5),
               ),
             ),
           ),
@@ -646,7 +646,7 @@ class _HelpLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.ivoryDim,
+    color: context.colors.ivoryDim,
     borderRadius: BorderRadius.circular(16),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -660,7 +660,7 @@ class _HelpLink extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.help_outline, color: AppColors.espressoDark),
+            Icon(Icons.help_outline, color: context.colors.espressoDark),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -671,7 +671,7 @@ class _HelpLink extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.inkSoft),
+            Icon(Icons.chevron_right, color: context.colors.inkSoft),
           ],
         ),
       ),
@@ -732,8 +732,8 @@ class _SkinToneSheetState extends ConsumerState<_SkinToneSheet> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _shade == s.number
-                                ? AppColors.espresso
-                                : AppColors.taupeSoft,
+                                ? context.colors.espresso
+                                : context.colors.taupeSoft,
                             width: _shade == s.number ? 3 : 1,
                           ),
                         ),

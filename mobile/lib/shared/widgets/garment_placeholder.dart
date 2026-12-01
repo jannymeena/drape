@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Stand-in tile for a wardrobe item that has no photo (notably the seeded
 /// starter wardrobe). Drawn boutique-style: hanging pieces (tops, outerwear,
@@ -28,11 +28,11 @@ class GarmentPlaceholder extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColors.ivoryWarm,
-            Color.lerp(AppColors.ivoryWarm, const Color(0xFFE4D9C8), 0.5)!,
+            context.colors.ivoryWarm,
+            Color.lerp(context.colors.ivoryWarm, const Color(0xFFE4D9C8), 0.5)!,
           ],
         ),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.35)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.35)),
       ),
       child: Center(
         child: FractionallySizedBox(
@@ -525,14 +525,14 @@ class BrokenImageTile extends StatelessWidget {
     return Semantics(
       label: "Photo didn't load",
       child: ColoredBox(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         child: LayoutBuilder(
           builder: (context, box) {
             final roomy = box.maxHeight >= 96 && box.maxWidth >= 96;
             final icon = Icon(
               Icons.broken_image_outlined,
               size: roomy ? 32 : 22,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             );
             return Center(
               child: !roomy
@@ -546,7 +546,7 @@ class BrokenImageTile extends StatelessWidget {
                           "Photo didn't load",
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: AppColors.taupe),
+                              ?.copyWith(color: context.colors.taupe),
                         ),
                       ],
                     ),

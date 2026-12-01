@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'seed_ui.dart';
 
@@ -40,16 +40,16 @@ class _PhotoTipsSheet extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop(PhotoTipsChoice.scan),
-            icon: const Icon(
+            icon: Icon(
               Icons.center_focus_weak,
               size: 18,
-              color: AppColors.espressoDark,
+              color: context.colors.espressoDark,
             ),
             label: Text(
               'Scan instead',
               style: SeedText.option(
                 context,
-              ).copyWith(color: AppColors.espressoDark),
+              ).copyWith(color: context.colors.espressoDark),
             ),
           ),
         ],
@@ -109,11 +109,11 @@ class _PhotoTipsSheet extends StatelessWidget {
           const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.all(15),
-            decoration: seedCard(color: AppColors.ivoryDim),
+            decoration: seedCard(context, color: context.colors.ivoryDim),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Icon(Icons.lock_outline, size: 16, color: AppColors.sage),
+                Icon(Icons.lock_outline, size: 16, color: context.colors.sage),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -130,15 +130,15 @@ class _PhotoTipsSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
               decoration: BoxDecoration(
-                color: AppColors.errorContainer,
+                color: context.colors.errorContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.no_photography_outlined,
                     size: 18,
-                    color: AppColors.onErrorContainer,
+                    color: context.colors.onErrorContainer,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -146,7 +146,7 @@ class _PhotoTipsSheet extends StatelessWidget {
                       'Photos are off. Turn them on in Settings.',
                       style: SeedText.detail(
                         context,
-                      ).copyWith(color: AppColors.onErrorContainer),
+                      ).copyWith(color: context.colors.onErrorContainer),
                     ),
                   ),
                   TextButton(
@@ -190,16 +190,16 @@ class _Example extends StatelessWidget {
                   child: SeedGarmentIcon(
                     category,
                     size: 44,
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   top: 6,
                   right: 6,
                   child: Icon(
                     Icons.check_circle,
                     size: 16,
-                    color: AppColors.sage,
+                    color: context.colors.sage,
                   ),
                 ),
               ],
@@ -212,7 +212,7 @@ class _Example extends StatelessWidget {
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: SeedText.caption(context).copyWith(color: AppColors.ink),
+          style: SeedText.caption(context).copyWith(color: context.colors.ink),
         ),
       ],
     );
@@ -237,10 +237,10 @@ class _Tip extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 18, color: AppColors.espresso),
+            child: Icon(icon, size: 18, color: context.colors.espresso),
           ),
           const SizedBox(width: 12),
           Expanded(

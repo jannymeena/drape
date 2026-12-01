@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../buy_check_flow.dart';
 import '../pick_photo.dart';
@@ -123,7 +123,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
     final left = home == null || home.isPro ? null : home.buyChecks.remaining;
     final ready = validProductLink(_url.text) != null;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         child: Column(
           children: [
@@ -134,11 +134,11 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                 children: [
                   Row(
                     children: [
-                      const StylistPill(
+                      StylistPill(
                         'Stylist Smart Check',
                         icon: Icons.eco_outlined,
-                        color: AppColors.sageDim,
-                        ink: AppColors.sage,
+                        color: context.colors.sageDim,
+                        ink: context.colors.sage,
                       ),
                       const Spacer(),
                       if (left != null) StylistPill('$left free checks left'),
@@ -147,14 +147,14 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                   const SizedBox(height: 14),
                   Text(
                     'Check an online find',
-                    style: AppTypography.greeting.copyWith(fontSize: 28),
+                    style: AppTypography.greeting(context).copyWith(fontSize: 28),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Paste any product link. Zoura checks how it pairs with '
                     '${home == null ? 'your wardrobe' : 'your ${home.wardrobeCount} wardrobe pieces'} '
                     'before you buy.',
-                    style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
+                    style: t.bodyLarge?.copyWith(color: context.colors.inkSoft),
                   ),
                   const SizedBox(height: 20),
                   Row(
@@ -162,20 +162,20 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                       Text(
                         'PRODUCT LINK',
                         style: t.labelMedium?.copyWith(
-                          color: AppColors.inkSoft,
+                          color: context.colors.inkSoft,
                           letterSpacing: 1.6,
                         ),
                       ),
                       const Spacer(),
-                      const Icon(
+                      Icon(
                         Icons.lock_outline,
                         size: 14,
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'Private check',
-                        style: t.labelMedium?.copyWith(color: AppColors.sage),
+                        style: t.labelMedium?.copyWith(color: context.colors.sage),
                       ),
                     ],
                   ),
@@ -188,22 +188,22 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                     onSubmitted: (_) => _check(),
                     decoration: InputDecoration(
                       hintText: 'https://shop.example.com/…',
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.link,
-                        color: AppColors.espressoDark,
+                        color: context.colors.espressoDark,
                       ),
                       suffixIcon: _url.text.isEmpty
                           ? null
                           : IconButton(
                               tooltip: 'Clear',
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.cancel_outlined,
-                                color: AppColors.inkSoft,
+                                color: context.colors.inkSoft,
                               ),
                               onPressed: _url.clear,
                             ),
                       filled: true,
-                      fillColor: AppColors.white,
+                      fillColor: context.colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
                         borderSide: BorderSide.none,
@@ -213,7 +213,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                   if (_copied != null && _url.text != _copied) ...[
                     const SizedBox(height: 10),
                     Material(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
@@ -222,10 +222,10 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                           padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.content_paste,
                                 size: 18,
-                                color: AppColors.espresso,
+                                color: context.colors.espresso,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -244,14 +244,14 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: t.bodySmall?.copyWith(
-                                    color: AppColors.espressoDark,
+                                    color: context.colors.espressoDark,
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.arrow_forward,
                                 size: 18,
-                                color: AppColors.espressoDark,
+                                color: context.colors.espressoDark,
                               ),
                             ],
                           ),
@@ -263,16 +263,16 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryDim,
+                      color: context.colors.ivoryDim,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle_outline,
                           size: 18,
-                          color: AppColors.sage,
+                          color: context.colors.sage,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -280,7 +280,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                             'Works with most online shops. We read the product’s '
                             'name, photo and price from the page.',
                             style: t.bodySmall?.copyWith(
-                              color: AppColors.inkSoft,
+                              color: context.colors.inkSoft,
                             ),
                           ),
                         ),
@@ -292,15 +292,15 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                     padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                     decoration: BoxDecoration(
                       color: _unreadable != null
-                          ? AppColors.tanFixed.withValues(alpha: 0.5)
-                          : AppColors.ivoryWarm,
+                          ? context.colors.tanFixed.withValues(alpha: 0.5)
+                          : context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.screenshot_outlined,
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -318,7 +318,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                                     ? 'Upload a screenshot instead.'
                                     : '$_unreadable No check used — try a screenshot.',
                                 style: t.bodySmall?.copyWith(
-                                  color: AppColors.inkSoft,
+                                  color: context.colors.inkSoft,
                                 ),
                               ),
                             ],
@@ -326,8 +326,8 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                         ),
                         FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.white,
-                            foregroundColor: AppColors.espressoDark,
+                            backgroundColor: context.colors.white,
+                            foregroundColor: context.colors.espressoDark,
                             shape: const StadiumBorder(),
                           ),
                           onPressed: _screenshot,
@@ -348,8 +348,8 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                     height: 56,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.espressoDark,
-                        disabledBackgroundColor: AppColors.sand,
+                        backgroundColor: context.colors.espressoDark,
+                        disabledBackgroundColor: context.colors.sand,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -362,7 +362,7 @@ class _BuyCheckLinkScreenState extends ConsumerState<BuyCheckLinkScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Takes a few seconds. Checked against your own wardrobe.',
-                    style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                    style: t.bodySmall?.copyWith(color: context.colors.taupe),
                   ),
                 ],
               ),

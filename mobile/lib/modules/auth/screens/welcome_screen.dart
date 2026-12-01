@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import 'login_screen.dart';
 import 'sign_up_screen.dart';
@@ -115,7 +115,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w400,
                       letterSpacing: 3,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                   ),
                   // Always laid out (hidden on the last slide) so the top bar
@@ -128,7 +128,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     child: TextButton(
                       onPressed: _onSkip,
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.taupe,
+                        foregroundColor: context.colors.taupe,
                       ),
                       child: Text(
                         'SKIP',
@@ -185,8 +185,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           height: i == _index ? 10 : 8,
                           decoration: BoxDecoration(
                             color: i == _index
-                                ? AppColors.espresso
-                                : AppColors.taupeSoft,
+                                ? context.colors.espresso
+                                : context.colors.taupeSoft,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -261,14 +261,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                         style: Theme.of(
                                           context,
                                         ).textTheme.bodyMedium,
-                                        children: const [
+                                        children: [
                                           TextSpan(
                                             text: 'Already have an account? ',
                                           ),
                                           TextSpan(
                                             text: 'Sign In',
                                             style: TextStyle(
-                                              color: AppColors.ink,
+                                              color: context.colors.ink,
                                               decoration:
                                                   TextDecoration.underline,
                                               fontWeight: FontWeight.w600,
@@ -311,13 +311,13 @@ TextStyle _titleStyle(BuildContext context) =>
       fontWeight: FontWeight.w700,
       height: 1.2,
       letterSpacing: -0.5,
-      color: AppColors.ink,
+      color: context.colors.ink,
     );
 
 TextStyle _subtitleStyle(BuildContext context) => Theme.of(context)
     .textTheme
     .bodyLarge!
-    .copyWith(fontSize: 16, height: 1.5, color: AppColors.inkSoft);
+    .copyWith(fontSize: 16, height: 1.5, color: context.colors.inkSoft);
 
 enum _HeroKind { flatLay, scanning, outfitCard }
 
@@ -327,7 +327,7 @@ class _Slide {
   /// Real hero artwork; falls back to the [heroKind] placeholder mock when null.
   final String? image;
 
-  /// Hero card background; defaults to [AppColors.ivoryWarm] when null.
+  /// Hero card background; defaults to [context.colors.ivoryWarm] when null.
   final Color? backdrop;
   final String title;
   final String subtitle;
@@ -357,7 +357,7 @@ class _Hero extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          color: slide.backdrop ?? AppColors.ivoryWarm,
+          color: slide.backdrop ?? context.colors.ivoryWarm,
           alignment: Alignment.center,
           child: hasImage
               ? Image.asset(slide.image!, fit: BoxFit.contain)
@@ -386,7 +386,7 @@ class _FlatLayMock extends StatelessWidget {
         9,
         (i) => Container(
           decoration: BoxDecoration(
-            color: i % 2 == 0 ? AppColors.tan : AppColors.sand,
+            color: i % 2 == 0 ? context.colors.tan : context.colors.sand,
             borderRadius: BorderRadius.circular(8),
           ),
         ),
@@ -412,7 +412,7 @@ class _ScanningMock extends StatelessWidget {
           height: 360,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.espressoDeep,
+            color: context.colors.espressoDeep,
             borderRadius: BorderRadius.circular(40),
             border: Border.all(color: _bezel, width: 6),
             boxShadow: const [
@@ -429,8 +429,8 @@ class _ScanningMock extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 // Viewfinder: the scanned shirt over an ivory ground.
-                const Positioned.fill(
-                  child: ColoredBox(color: AppColors.ivory),
+                Positioned.fill(
+                  child: ColoredBox(color: context.colors.ivory),
                 ),
                 Positioned.fill(
                   child: Opacity(
@@ -450,7 +450,7 @@ class _ScanningMock extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: context.colors.white,
                     borderRadius: BorderRadius.circular(999),
                     boxShadow: const [
                       BoxShadow(
@@ -463,9 +463,9 @@ class _ScanningMock extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle,
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                         size: 13,
                       ),
                       const SizedBox(width: 5),
@@ -478,7 +478,7 @@ class _ScanningMock extends StatelessWidget {
                               ?.copyWith(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.espressoDark,
+                                color: context.colors.espressoDark,
                               ),
                         ),
                       ),
@@ -500,7 +500,8 @@ class _ScanReticle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bracket = BorderSide(color: AppColors.white, width: 2);
+    // Over the camera image: white in both themes.
+    const bracket = BorderSide(color: Colors.white, width: 2);
     Widget corner(Border border) => Container(
       width: 16,
       height: 16,
@@ -523,22 +524,22 @@ class _ScanReticle extends StatelessWidget {
           Positioned(
             top: -1,
             left: -1,
-            child: corner(const Border(top: bracket, left: bracket)),
+            child: corner(Border(top: bracket, left: bracket)),
           ),
           Positioned(
             top: -1,
             right: -1,
-            child: corner(const Border(top: bracket, right: bracket)),
+            child: corner(Border(top: bracket, right: bracket)),
           ),
           Positioned(
             bottom: -1,
             left: -1,
-            child: corner(const Border(bottom: bracket, left: bracket)),
+            child: corner(Border(bottom: bracket, left: bracket)),
           ),
           Positioned(
             bottom: -1,
             right: -1,
-            child: corner(const Border(bottom: bracket, right: bracket)),
+            child: corner(Border(bottom: bracket, right: bracket)),
           ),
         ],
       ),
@@ -564,7 +565,7 @@ class _OutfitCardMock extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: context.colors.white,
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
                 BoxShadow(
@@ -579,10 +580,10 @@ class _OutfitCardMock extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  children: const [
-                    _Pill(label: '☀ 14°C', bg: _pillBg, fg: AppColors.espresso),
+                  children: [
+                    _Pill(label: '☀ 14°C', bg: _pillBg, fg: context.colors.espresso),
                     SizedBox(width: 8),
-                    _Pill(label: 'Casual', bg: _pillBg, fg: AppColors.espresso),
+                    _Pill(label: 'Casual', bg: _pillBg, fg: context.colors.espresso),
                   ],
                 ),
                 const SizedBox(height: 16),

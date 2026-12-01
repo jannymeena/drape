@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import 'blueprint_scaffold.dart';
@@ -88,10 +88,10 @@ class MeasurementStepScaffold extends ConsumerWidget {
               child: Text(
                 'STEP $step OF $totalSteps — $stepLabel',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.espresso,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: context.colors.espresso,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             Expanded(
@@ -114,8 +114,11 @@ class MeasurementStepScaffold extends ConsumerWidget {
                 label: buttonLabel,
                 loading: loading,
                 onPressed: canContinue ? onPressed : null,
-                leading: const Icon(Icons.arrow_forward,
-                    color: AppColors.white, size: 18),
+                leading: Icon(
+                  Icons.arrow_forward,
+                  color: context.colors.onAccent,
+                  size: 18,
+                ),
               ),
             ),
           ],

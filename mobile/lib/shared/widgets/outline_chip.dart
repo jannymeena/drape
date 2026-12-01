@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 class OutlineChip extends StatelessWidget {
   final String label;
@@ -18,9 +18,9 @@ class OutlineChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? AppColors.espresso : AppColors.white;
-    final fg = selected ? AppColors.white : AppColors.ink;
-    final border = selected ? AppColors.espresso : AppColors.taupeSoft;
+    final bg = selected ? context.colors.espresso : context.colors.white;
+    final fg = selected ? context.colors.white : context.colors.ink;
+    final border = selected ? context.colors.espresso : context.colors.taupeSoft;
 
     return Material(
       color: bg,

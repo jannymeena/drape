@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'blueprint_scaffold.dart';
 
 /// Pick-any (no control: the card's fill and border show the pick) or
@@ -42,15 +42,20 @@ class BlueprintChoiceCard extends StatelessWidget {
   /// Under the title row, lined up with the title.
   final Widget? footer;
 
-  // The step 7 mockup's tones.
-  static const ink = Color(0xFF2A1810);
-  static const soft = Color(0xFF6B5848);
-  static const line = Color(0xFFE8D8C8);
+  // The step 7 mockup's tones (light); the palette's matching roles in dark.
+  static Color ink(BuildContext context) =>
+      context.colors.isDark ? context.colors.ink : const Color(0xFF2A1810);
+  static Color soft(BuildContext context) =>
+      context.colors.isDark ? context.colors.inkSoft : const Color(0xFF6B5848);
+  static Color line(BuildContext context) =>
+      context.colors.isDark ? context.colors.taupeSoft : const Color(0xFFE8D8C8);
 
   /// Picked fill: a deeper sand for pick-any cards, a lighter cream behind
   /// radios.
-  static const checkedFill = Color(0xFFF5E8D8);
-  static const radioFill = Color(0xFFFDF5EE);
+  static Color checkedFill(BuildContext context) =>
+      context.colors.isDark ? context.colors.ivoryHigh : const Color(0xFFF5E8D8);
+  static Color radioFill(BuildContext context) =>
+      context.colors.isDark ? context.colors.ivoryWarm : const Color(0xFFFDF5EE);
 
   static const _controlGap = 14.0;
 
@@ -65,8 +70,8 @@ class BlueprintChoiceCard extends StatelessWidget {
     final body = BlueprintText.optionSupport(context);
     final isCheckbox = control == ChoiceControl.checkbox;
     final titleColor = selected && !isCheckbox
-        ? AppColors.espresso
-        : (selected ? ink : AppColors.ink);
+        ? context.colors.espresso
+        : (selected ? ink(context) : context.colors.ink);
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -81,7 +86,7 @@ class BlueprintChoiceCard extends StatelessWidget {
         ),
         if (detail case final d?) ...[
           const SizedBox(height: 2),
-          Text(d, style: body.copyWith(fontSize: 12, height: 1.6, color: soft)),
+          Text(d, style: body.copyWith(fontSize: 12, height: 1.6, color: soft(context))),
         ],
       ],
     );
@@ -90,12 +95,12 @@ class BlueprintChoiceCard extends StatelessWidget {
       inMutuallyExclusiveGroup: !isCheckbox,
       child: Material(
         color: selected
-            ? (isCheckbox ? checkedFill : radioFill)
-            : AppColors.white,
+            ? (isCheckbox ? checkedFill(context) : radioFill(context))
+            : context.colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? AppColors.espresso : line,
+            color: selected ? context.colors.espresso : line(context),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -125,11 +130,11 @@ class BlueprintChoiceCard extends StatelessWidget {
                         height: 32,
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.white
-                              : AppColors.ivoryWarm,
+                              ? context.colors.white
+                              : context.colors.ivoryWarm,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(i, size: 19, color: AppColors.espresso),
+                        child: Icon(i, size: 19, color: context.colors.espresso),
                       ),
                       const SizedBox(width: 12),
                     ],
@@ -167,17 +172,17 @@ class _Radio extends StatelessWidget {
       width: 20,
       height: 20,
       decoration: BoxDecoration(
-        color: selected ? AppColors.espresso : Colors.transparent,
+        color: selected ? context.colors.espresso : Colors.transparent,
         shape: BoxShape.circle,
-        border: selected ? null : Border.all(color: AppColors.taupeSoft),
+        border: selected ? null : Border.all(color: context.colors.taupeSoft),
       ),
       alignment: Alignment.center,
       child: selected
           ? Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.white,
+              decoration: BoxDecoration(
+                color: context.colors.white,
                 shape: BoxShape.circle,
               ),
             )

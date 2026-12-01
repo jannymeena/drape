@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
 import 'outfit_card.dart';
 
-const _cardDecoration = BoxDecoration(
-  color: AppColors.white,
+BoxDecoration _cardDecoration(BuildContext context) => BoxDecoration(
+  color: context.colors.white,
   borderRadius: BorderRadius.all(Radius.circular(20)),
   boxShadow: todayCardShadow,
 );
@@ -25,7 +25,7 @@ class OutfitCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: _cardDecoration,
+      decoration: _cardDecoration(context),
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,13 +44,13 @@ class OutfitCardSkeleton extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.ivory.withValues(alpha: 0.9),
+                      color: context.colors.ivory.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'STYLING ${occasionLabel!.toUpperCase()}…',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.ink,
+                            color: context.colors.ink,
                             fontSize: 11,
                             letterSpacing: 1.1,
                           ),
@@ -110,18 +110,18 @@ class OutfitOccasionRetryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: _cardDecoration,
+      decoration: _cardDecoration(context),
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.refresh_rounded, color: AppColors.taupe, size: 36),
+          Icon(Icons.refresh_rounded, color: context.colors.taupe, size: 36),
           const SizedBox(height: 12),
           Text(
             "Couldn't style your $occasionLabel look",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.espressoDeep,
+                  color: context.colors.espressoDeep,
                   fontWeight: FontWeight.w700,
                 ),
           ),

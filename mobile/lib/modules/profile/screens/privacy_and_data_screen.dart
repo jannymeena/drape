@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../profile_hub_service.dart';
@@ -31,7 +31,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(profileHubProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       appBar: const SubPageAppBar(title: 'Privacy and Data'),
       body: async.when(
         loading: () => const _Skeleton(),
@@ -120,15 +120,15 @@ class PrivacyAndDataScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.sageDim.withValues(alpha: 0.5),
+                color: context.colors.sageDim.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.verified_user_outlined,
-                    color: AppColors.sage,
+                    color: context.colors.sage,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -136,7 +136,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
                       'Body-shape photos are analysed on your phone and never uploaded. Zoura never keeps them.',
                       style: HubText.title(context).copyWith(
                         fontWeight: FontWeight.w500,
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                       ),
                     ),
                   ),
@@ -208,7 +208,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
               child: FilledButton(
                 onPressed: () => Navigator.of(c).pop(true),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.error,
+                  backgroundColor: context.colors.error,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -253,7 +253,7 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(20),
     ),
     child: child,
@@ -272,7 +272,7 @@ class _Kept extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Row(
@@ -316,7 +316,7 @@ class _Skeleton extends StatelessWidget {
           height: h,
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: AppColors.ivoryWarm,
+            color: context.colors.ivoryWarm,
             borderRadius: BorderRadius.circular(16),
           ),
         ),
@@ -336,7 +336,7 @@ class _LoadError extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off, size: 36, color: AppColors.taupe),
+          Icon(Icons.cloud_off, size: 36, color: context.colors.taupe),
           const SizedBox(height: 12),
           Text(
             "Couldn't load your settings",

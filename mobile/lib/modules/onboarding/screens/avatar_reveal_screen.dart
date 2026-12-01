@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../auth/auth_controller.dart';
@@ -34,13 +34,15 @@ class _AvatarRevealScreenState extends ConsumerState<AvatarRevealScreen> {
     if (picked == null || !mounted) return;
     setState(() => _uploading = true);
     try {
-      final updated =
-          await ref.read(profileServiceProvider).uploadAvatar(picked);
+      final updated = await ref
+          .read(profileServiceProvider)
+          .uploadAvatar(picked);
       ref.read(authControllerProvider.notifier).applyCurrentUser(updated);
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -97,10 +99,11 @@ class _AvatarRevealScreenState extends ConsumerState<AvatarRevealScreen> {
                           const _AvatarEmpty(),
                         if (_uploading)
                           Container(
-                            color: AppColors.black.withValues(alpha: 0.4),
+                            color: context.colors.black.withValues(alpha: 0.4),
                             alignment: Alignment.center,
-                            child: const CircularProgressIndicator(
-                                color: AppColors.gold),
+                            child: CircularProgressIndicator(
+                              color: context.colors.gold,
+                            ),
                           ),
                       ],
                     ),
@@ -119,9 +122,9 @@ class _AvatarRevealScreenState extends ConsumerState<AvatarRevealScreen> {
                 onPressed: _uploading ? null : _onContinue,
                 child: Text(
                   hasAvatar ? 'Continue' : 'Skip for now',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.taupe,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: context.colors.taupe),
                 ),
               ),
             ],
@@ -138,19 +141,22 @@ class _AvatarEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.ivoryWarm,
+      color: context.colors.ivoryWarm,
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.add_a_photo_outlined,
-              color: AppColors.taupe, size: 72),
+          Icon(
+            Icons.add_a_photo_outlined,
+            color: context.colors.taupe,
+            size: 72,
+          ),
           const SizedBox(height: 12),
           Text(
             'Tap to add your photo',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.taupe,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.colors.taupe),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/segmented_tabs.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../../favourites/widgets/favourites_view.dart';
@@ -39,7 +39,7 @@ class _MyOutfitsScreenState extends State<MyOutfitsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(

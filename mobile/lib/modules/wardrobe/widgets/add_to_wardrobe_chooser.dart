@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 enum AddToWardrobeChoice { upload, scan, manual }
 
@@ -41,15 +41,17 @@ class AddToWardrobeChooser extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF8EC),
+              color: context.colors.cream,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0x4DC8901C)),
+              border: Border.all(
+                color: context.colors.goldDeep.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline,
-                    color: Color(0xFFC8901C), size: 18),
+                Icon(Icons.info_outline,
+                    color: context.colors.goldDeep, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -69,7 +71,7 @@ class AddToWardrobeChooser extends StatelessWidget {
                           'Upgrade for unlimited storage',
                           style:
                               Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: AppColors.espresso,
+                                    color: context.colors.espresso,
                                     decoration: TextDecoration.underline,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -131,11 +133,11 @@ class _ChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: highlighted ? AppColors.espresso : AppColors.taupeSoft,
+          color: highlighted ? context.colors.espresso : context.colors.taupeSoft,
           width: highlighted ? 1.5 : 1,
         ),
       ),
@@ -150,12 +152,12 @@ class _ChoiceCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
-                  color: AppColors.ivoryDim,
+                decoration: BoxDecoration(
+                  color: context.colors.ivoryDim,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, color: AppColors.espresso, size: 22),
+                child: Icon(icon, color: context.colors.espresso, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -174,7 +176,7 @@ class _ChoiceCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.taupe),
+              Icon(Icons.chevron_right, color: context.colors.taupe),
             ],
           ),
         ),
@@ -191,13 +193,13 @@ class _BestForBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.sage,
+        color: context.colors.sage,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         'BEST FOR 10+ ITEMS',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.white,
+              color: context.colors.onAccent,
               letterSpacing: 1.2,
               fontWeight: FontWeight.w700,
             ),

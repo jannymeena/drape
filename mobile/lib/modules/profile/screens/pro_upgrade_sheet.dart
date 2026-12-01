@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../pro/pro_store.dart';
@@ -78,19 +78,19 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
                   ? () => notifier.buy(chosen)
                   : null,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
-                disabledBackgroundColor: AppColors.taupeSoft,
+                backgroundColor: context.colors.espressoDark,
+                disabledBackgroundColor: context.colors.taupeSoft,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
               child: store.status == ProStoreStatus.purchasing
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.white,
+                        color: context.colors.onAccent,
                       ),
                     )
                   : Text(failed ? 'Retry Connection' : 'Continue'),
@@ -100,7 +100,7 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
               'Maybe Later',
-              style: HubText.title(context).copyWith(color: AppColors.inkSoft),
+              style: HubText.title(context).copyWith(color: context.colors.inkSoft),
             ),
           ),
           Row(
@@ -143,7 +143,7 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
             textAlign: TextAlign.center,
             style: HubText.sectionLabel(
               context,
-            ).copyWith(color: AppColors.goldDark, letterSpacing: 2),
+            ).copyWith(color: context.colors.goldDark, letterSpacing: 2),
           ),
           const SizedBox(height: 6),
           Text(
@@ -161,7 +161,7 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
@@ -171,10 +171,10 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle,
                           size: 18,
-                          color: AppColors.sage,
+                          color: context.colors.sage,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -265,11 +265,11 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final price = product?.price;
     return Material(
-      color: selected ? const Color(0xFFFFF4EE) : AppColors.white,
+      color: selected ? const Color(0xFFFFF4EE) : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: selected ? AppColors.espresso : AppColors.taupeSoft,
+          color: selected ? context.colors.espresso : context.colors.taupeSoft,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -302,7 +302,7 @@ class _PlanCard extends StatelessWidget {
                         width: 120,
                         height: 18,
                         decoration: BoxDecoration(
-                          color: AppColors.ivoryWarm,
+                          color: context.colors.ivoryWarm,
                           borderRadius: BorderRadius.circular(6),
                         ),
                       )
@@ -316,14 +316,14 @@ class _PlanCard extends StatelessWidget {
                         note!,
                         style: HubText.subtitle(
                           context,
-                        ).copyWith(color: AppColors.sage),
+                        ).copyWith(color: context.colors.sage),
                       ),
                   ],
                 ),
               ),
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? AppColors.espresso : AppColors.taupe,
+                color: selected ? context.colors.espresso : context.colors.taupe,
               ),
             ],
           ),
@@ -342,19 +342,19 @@ class _PricesError extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.errorContainer,
+      color: context.colors.errorContainer,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
       children: [
-        const Icon(Icons.cloud_off, color: AppColors.onErrorContainer),
+        Icon(Icons.cloud_off, color: context.colors.onErrorContainer),
         const SizedBox(height: 6),
         Text(
           message,
           textAlign: TextAlign.center,
           style: HubText.title(
             context,
-          ).copyWith(color: AppColors.onErrorContainer),
+          ).copyWith(color: context.colors.onErrorContainer),
         ),
         const SizedBox(height: 4),
         Text(
@@ -362,7 +362,7 @@ class _PricesError extends StatelessWidget {
           textAlign: TextAlign.center,
           style: HubText.subtitle(
             context,
-          ).copyWith(color: AppColors.onErrorContainer),
+          ).copyWith(color: context.colors.onErrorContainer),
         ),
       ],
     ),

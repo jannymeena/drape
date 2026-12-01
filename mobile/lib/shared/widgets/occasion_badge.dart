@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Small uppercase label used above outfit cards (e.g. "WORK", "CASUAL", "EVENING").
 class OccasionBadge extends StatelessWidget {
@@ -20,13 +20,13 @@ class OccasionBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: background ?? AppColors.ivoryWarm,
+        color: background ?? context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground ?? AppColors.inkSoft,
+              color: foreground ?? context.colors.inkSoft,
               letterSpacing: 1.4,
               fontWeight: FontWeight.w700,
             ),

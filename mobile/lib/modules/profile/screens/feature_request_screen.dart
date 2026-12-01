@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../settings_service.dart';
 import 'feature_request_success_screen.dart';
@@ -82,7 +82,7 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -105,13 +105,13 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.tanFixed.withValues(alpha: 0.5),
+                      color: context.colors.tanFixed.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.star_outline,
-                            color: AppColors.gold, size: 18),
+                        Icon(Icons.star_outline,
+                            color: context.colors.gold, size: 18),
                         const SizedBox(width: 10),
                         Text("Pro members' requests are prioritized",
                             style: Theme.of(context).textTheme.titleSmall),
@@ -129,7 +129,7 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
                       Text('COMMUNITY\nFAVORITES',
                           textAlign: TextAlign.right,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                                 letterSpacing: 1.2,
                                 fontWeight: FontWeight.w700,
                               )),
@@ -142,8 +142,8 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
                       feature: _Feature(
                         status: f.status.toUpperCase(),
                         statusColor: f.status == 'open'
-                            ? AppColors.espresso
-                            : AppColors.sage,
+                            ? context.colors.espresso
+                            : context.colors.sage,
                         name: f.title,
                         votes: f.score,
                         quote: f.message,
@@ -172,7 +172,7 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
                       _Label('DESCRIPTION'),
                       Text('0 / 500',
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.taupe,
+                                color: context.colors.taupe,
                               )),
                     ],
                   ),
@@ -198,7 +198,7 @@ class _FeatureRequestScreenState extends ConsumerState<FeatureRequestScreen> {
                   DrapeButton(
                     label: _submitting ? 'Submitting…' : 'Submit Feature Request',
                     onPressed: _submitting ? null : _submit,
-                    leading: const Icon(Icons.send, color: AppColors.white, size: 16),
+                    leading: Icon(Icons.send, color: context.colors.onAccent, size: 16),
                   ),
                 ],
               ),
@@ -240,7 +240,7 @@ class _FeatureCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -273,7 +273,7 @@ class _FeatureCard extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge),
                   Text('VOTES',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w700,
                           )),
@@ -286,7 +286,7 @@ class _FeatureCard extends StatelessWidget {
             '"${feature.quote}"',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontStyle: FontStyle.italic,
-                  color: AppColors.inkSoft,
+                  color: context.colors.inkSoft,
                 ),
           ),
           const SizedBox(height: 8),
@@ -298,11 +298,11 @@ class _FeatureCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(voted ? Icons.thumb_up : Icons.thumb_up_outlined,
-                      color: AppColors.espresso, size: 14),
+                      color: context.colors.espresso, size: 14),
                   const SizedBox(width: 4),
                   Text(voted ? 'Upvoted' : 'Upvote',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.espresso,
+                            color: context.colors.espresso,
                             fontWeight: FontWeight.w700,
                           )),
                 ],
@@ -326,7 +326,7 @@ class _Label extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
               letterSpacing: 1.4,
               fontWeight: FontWeight.w700,
             ),
@@ -350,10 +350,10 @@ class _BoxField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
         filled: true,
-        fillColor: AppColors.ivoryWarm,
+        fillColor: context.colors.ivoryWarm,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
@@ -371,16 +371,16 @@ class _Dropdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(8),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: 'Visual Interface',
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.taupe),
+          icon: Icon(Icons.keyboard_arrow_down, color: context.colors.taupe),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.ink,
+                color: context.colors.ink,
               ),
           items: const [
             DropdownMenuItem(value: 'Visual Interface', child: Text('Visual Interface')),
@@ -414,16 +414,16 @@ class _PriorityPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.sageDim : AppColors.ivoryWarm,
+            color: selected ? context.colors.sageDim : context.colors.ivoryWarm,
             borderRadius: BorderRadius.circular(8),
             border: selected
-                ? Border.all(color: AppColors.sage)
+                ? Border.all(color: context.colors.sage)
                 : null,
           ),
           child: Text(
             label.toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: selected ? AppColors.sageContent : AppColors.inkSoft,
+                  color: selected ? context.colors.sageContent : context.colors.inkSoft,
                   letterSpacing: 1.0,
                   fontWeight: FontWeight.w700,
                 ),

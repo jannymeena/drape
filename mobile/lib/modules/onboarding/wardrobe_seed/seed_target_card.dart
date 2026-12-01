@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../widgets/blueprint_choice_card.dart';
 import 'seed_progress.dart';
 import 'seed_ui.dart';
@@ -31,12 +31,12 @@ class SeedTargetCard extends StatelessWidget {
       // The border is painted over the content: as a background it sat under
       // the footer strip, so the bottom corners vanished.
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: BlueprintChoiceCard.line),
+        border: Border.all(color: BlueprintChoiceCard.line(context)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -55,7 +55,7 @@ class SeedTargetCard extends StatelessWidget {
                   width: 112,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.ivoryDim,
+                    color: context.colors.ivoryDim,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -64,13 +64,13 @@ class SeedTargetCard extends StatelessWidget {
                         value: progress.toward / progress.goal,
                         size: 76,
                         stroke: 5,
-                        color: ready ? AppColors.sage : AppColors.espresso,
+                        color: ready ? context.colors.sage : context.colors.espresso,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               '${progress.toward}/${progress.goal}',
-                              style: seedSerif(20),
+                              style: seedSerif(context, 20),
                             ),
                             Text('ITEMS', style: seedLabel(context)),
                           ],
@@ -80,10 +80,10 @@ class SeedTargetCard extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.eco,
                             size: 12,
-                            color: AppColors.sage,
+                            color: context.colors.sage,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -93,7 +93,7 @@ class SeedTargetCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: SeedText.caption(
                                 context,
-                              ).copyWith(color: AppColors.sage),
+                              ).copyWith(color: context.colors.sage),
                             ),
                           ),
                         ],
@@ -152,13 +152,13 @@ class _TargetRow extends StatelessWidget {
             Expanded(
               child: Text(
                 target.label,
-                style: SeedText.body(context).copyWith(color: AppColors.ink),
+                style: SeedText.body(context).copyWith(color: context.colors.ink),
               ),
             ),
             Text(
               '$count/${target.target}',
               style: SeedText.caption(context).copyWith(
-                color: met ? AppColors.sage : AppColors.espressoDark,
+                color: met ? context.colors.sage : context.colors.espressoDark,
                 fontWeight: FontWeight.w600,
               ),
             ),

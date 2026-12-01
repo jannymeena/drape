@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/units.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 enum MeasurementUnit { metric, imperial }
 
@@ -87,8 +87,8 @@ class _MeasurementInputState extends State<MeasurementInput> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           decoration: BoxDecoration(
-            color: AppColors.white,
-            border: Border.all(color: AppColors.taupeSoft),
+            color: context.colors.white,
+            border: Border.all(color: context.colors.taupeSoft),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -96,16 +96,18 @@ class _MeasurementInputState extends State<MeasurementInput> {
               Expanded(
                 child: TextField(
                   controller: _controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        color: AppColors.ink,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    color: context.colors.ink,
+                    fontWeight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     hintText: '0.0',
-                    hintStyle: Theme.of(context).textTheme.displaySmall?.copyWith(
-                          color: AppColors.taupe,
-                        ),
+                    hintStyle: Theme.of(
+                      context,
+                    ).textTheme.displaySmall?.copyWith(color: context.colors.taupe),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
@@ -120,9 +122,9 @@ class _MeasurementInputState extends State<MeasurementInput> {
                 _unit == MeasurementUnit.metric
                     ? widget.metricLabel
                     : widget.imperialLabel,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.taupe,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: context.colors.taupe),
               ),
             ],
           ),
@@ -132,9 +134,9 @@ class _MeasurementInputState extends State<MeasurementInput> {
           Text(
             widget.hint!,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.taupe,
-                  fontStyle: FontStyle.italic,
-                ),
+              color: context.colors.taupe,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
       ],
@@ -159,7 +161,7 @@ class _UnitToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.tanFixed,
+        color: context.colors.tanFixed,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -200,16 +202,16 @@ class _UnitPill extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.espresso : Colors.transparent,
+          color: selected ? context.colors.espresso : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: selected ? AppColors.white : AppColors.inkSoft,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.4,
-              ),
+            color: selected ? context.colors.onAccent : context.colors.inkSoft,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.4,
+          ),
         ),
       ),
     );

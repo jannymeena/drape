@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_choice_card.dart';
@@ -38,12 +38,12 @@ class SeedText {
   /// A card's or row's label: 14sp semibold (`BlueprintChoiceCard`).
   static TextStyle option(BuildContext context) => BlueprintText.optionSupport(
     context,
-  ).copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink);
+  ).copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.ink);
 
   /// The detail line under an option. 12sp.
   static TextStyle detail(BuildContext context) => BlueprintText.optionSupport(
     context,
-  ).copyWith(fontSize: 12, height: 1.5, color: BlueprintChoiceCard.soft);
+  ).copyWith(fontSize: 12, height: 1.5, color: BlueprintChoiceCard.soft(context));
 
   /// Running copy. 13sp.
   static TextStyle body(BuildContext context) =>
@@ -56,6 +56,7 @@ class SeedText {
 
 /// Newsreader at [size] — numbers in rings and lists.
 TextStyle seedSerif(
+  BuildContext context,
   double size, {
   FontWeight weight = FontWeight.w600,
   Color? color,
@@ -64,7 +65,7 @@ TextStyle seedSerif(
   fontWeight: weight,
   height: 1.15,
   letterSpacing: -0.02 * size,
-  color: color ?? AppColors.ink,
+  color: color ?? context.colors.ink,
 );
 
 /// The upper-case eyebrow ("CATEGORY", "IMPORTED WARDROBE (9)"), as the
@@ -74,7 +75,7 @@ TextStyle seedLabel(BuildContext context, {Color? color}) =>
       fontSize: 10,
       fontWeight: FontWeight.w600,
       letterSpacing: 1.5,
-      color: color ?? AppColors.taupe,
+      color: color ?? context.colors.taupe,
     );
 
 /// The reveal snapshot card's soft lift, for photos.
@@ -83,10 +84,10 @@ const seedShadow = [
 ];
 
 /// A blueprint card: white, 12dp corners, fine warm border.
-BoxDecoration seedCard({Color color = AppColors.white}) => BoxDecoration(
-  color: color,
+BoxDecoration seedCard(BuildContext context, {Color? color}) => BoxDecoration(
+  color: color ?? context.colors.white,
   borderRadius: BorderRadius.circular(12),
-  border: Border.all(color: BlueprintChoiceCard.line),
+  border: Border.all(color: BlueprintChoiceCard.line(context)),
 );
 
 /// A titled header: the app's pushed-screen header ([SubPageAppBar]), with
@@ -151,7 +152,7 @@ class SeedHeader extends StatelessWidget {
                 IconButton(
                   onPressed: onBack ?? () => Navigator.maybePop(context),
                   icon: const Icon(Icons.chevron_left, size: 28),
-                  color: AppColors.ink,
+                  color: context.colors.ink,
                   tooltip: 'Go back',
                 )
               else
@@ -163,7 +164,7 @@ class SeedHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.ivoryHigh,
+                  color: context.colors.ivoryHigh,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -171,7 +172,7 @@ class SeedHeader extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.ink,
+                    color: context.colors.ink,
                   ),
                 ),
               ),
@@ -202,9 +203,9 @@ class SeedBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.ivory,
-        border: Border(top: BorderSide(color: AppColors.sand)),
+      decoration: BoxDecoration(
+        color: context.colors.ivory,
+        border: Border(top: BorderSide(color: context.colors.sand)),
       ),
       child: SafeArea(
         top: false,
@@ -237,7 +238,7 @@ class SeedSkipLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.inkSoft.withValues(alpha: 0.75);
+    final color = context.colors.inkSoft.withValues(alpha: 0.75);
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(foregroundColor: color),
@@ -276,7 +277,7 @@ class SeedPrimaryButton extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: AppColors.white,
+        color: context.colors.onAccent,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -286,36 +287,36 @@ class SeedPrimaryButton extends StatelessWidget {
       child: FilledButton(
         onPressed: busy ? null : onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.espresso,
+          backgroundColor: context.colors.espresso,
           disabledBackgroundColor: busy
-              ? AppColors.espresso
-              : AppColors.taupeSoft,
-          foregroundColor: AppColors.white,
-          disabledForegroundColor: AppColors.white,
+              ? context.colors.espresso
+              : context.colors.taupeSoft,
+          foregroundColor: context.colors.onAccent,
+          disabledForegroundColor: context.colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: busy
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(AppColors.white),
+                  valueColor: AlwaysStoppedAnimation(context.colors.onAccent),
                 ),
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (leadingIcon != null) ...[
-                    Icon(leadingIcon, size: 20, color: AppColors.white),
+                    Icon(leadingIcon, size: 20, color: context.colors.onAccent),
                     const SizedBox(width: 8),
                   ],
                   Flexible(child: text),
                   if (icon != null) ...[
                     const SizedBox(width: 8),
-                    Icon(icon, size: 20, color: AppColors.white),
+                    Icon(icon, size: 20, color: context.colors.onAccent),
                   ],
                 ],
               ),
@@ -332,14 +333,16 @@ class SeedRing extends StatelessWidget {
     required this.size,
     required this.child,
     this.stroke = 6,
-    this.color = AppColors.espresso,
+    this.color,
   });
 
   /// 0..1.
   final double value;
   final double size;
   final double stroke;
-  final Color color;
+
+  /// The arc; espresso when null.
+  final Color? color;
   final Widget child;
 
   @override
@@ -347,7 +350,12 @@ class SeedRing extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _RingPainter(value.clamp(0, 1).toDouble(), stroke, color),
+        painter: _RingPainter(
+          value.clamp(0, 1).toDouble(),
+          stroke,
+          color ?? context.colors.espresso,
+          context.colors.sand,
+        ),
         child: Center(child: child),
       ),
     );
@@ -355,17 +363,18 @@ class SeedRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.value, this.stroke, this.color);
+  _RingPainter(this.value, this.stroke, this.color, this.trackColor);
 
   final double value;
   final double stroke;
   final Color color;
+  final Color trackColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke / 2);
     final track = Paint()
-      ..color = AppColors.sand
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
@@ -380,7 +389,10 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.stroke != stroke || old.color != color;
+      old.value != value ||
+      old.stroke != stroke ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
 
 /// Category chips for the add/verify forms — `BlueprintChip`s. A category
@@ -452,7 +464,7 @@ class SeedSwatch extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: selected
-                    ? Border.all(color: AppColors.espresso, width: 2)
+                    ? Border.all(color: context.colors.espresso, width: 2)
                     : null,
               ),
               padding: EdgeInsets.all(selected ? 3 : 0),
@@ -462,7 +474,7 @@ class SeedSwatch extends StatelessWidget {
                   shape: BoxShape.circle,
                   // A ghost ring so white reads on ivory.
                   border: Border.all(
-                    color: AppColors.taupeSoft.withValues(
+                    color: context.colors.taupeSoft.withValues(
                       alpha: light ? 0.8 : 0,
                     ),
                   ),
@@ -471,7 +483,7 @@ class SeedSwatch extends StatelessWidget {
                     ? Icon(
                         Icons.check,
                         size: 18,
-                        color: light ? AppColors.espresso : AppColors.white,
+                        color: light ? context.colors.espresso : context.colors.onAccent,
                       )
                     : null,
               ),
@@ -510,7 +522,7 @@ class SeedGarmentIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = _paths[category] ?? _paths['accessories']!;
-    final c = color ?? AppColors.espresso;
+    final c = color ?? context.colors.espresso;
     final hex = (c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
     final svg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
@@ -526,12 +538,14 @@ class SeedBar extends StatelessWidget {
     super.key,
     required this.value,
     this.done = false,
-    this.color = AppColors.espresso,
+    this.color,
   });
 
   final double value;
   final bool done;
-  final Color color;
+
+  /// The fill before [done]; espresso when null.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -539,8 +553,10 @@ class SeedBar extends StatelessWidget {
     child: LinearProgressIndicator(
       value: value.clamp(0, 1).toDouble(),
       minHeight: 4,
-      backgroundColor: AppColors.sand,
-      valueColor: AlwaysStoppedAnimation(done ? AppColors.sage : color),
+      backgroundColor: context.colors.sand,
+      valueColor: AlwaysStoppedAnimation(
+        done ? context.colors.sage : color ?? context.colors.espresso,
+      ),
     ),
   );
 }
@@ -563,18 +579,18 @@ InputDecoration seedInput(
     hintText: hint,
     hintStyle: body.copyWith(
       fontWeight: FontWeight.w400,
-      color: AppColors.taupe.withValues(alpha: 0.8),
+      color: context.colors.taupe.withValues(alpha: 0.8),
     ),
     prefixText: prefix,
-    prefixStyle: body.copyWith(color: AppColors.inkSoft),
+    prefixStyle: body.copyWith(color: context.colors.inkSoft),
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: error
-        ? AppColors.errorContainer.withValues(alpha: 0.35)
-        : AppColors.white,
+        ? context.colors.errorContainer.withValues(alpha: 0.35)
+        : context.colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-    border: border(error ? AppColors.error : BlueprintChoiceCard.line),
-    enabledBorder: border(error ? AppColors.error : BlueprintChoiceCard.line),
-    focusedBorder: border(error ? AppColors.error : AppColors.espresso, 1.5),
+    border: border(error ? context.colors.error : BlueprintChoiceCard.line(context)),
+    enabledBorder: border(error ? context.colors.error : BlueprintChoiceCard.line(context)),
+    focusedBorder: border(error ? context.colors.error : context.colors.espresso, 1.5),
   );
 }

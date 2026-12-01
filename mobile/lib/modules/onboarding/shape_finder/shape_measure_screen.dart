@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../models/measurements_draft.dart';
 import '../onboarding_controller.dart';
@@ -267,7 +267,7 @@ class _ShapeMeasureScreenState extends ConsumerState<ShapeMeasureScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.ivoryDim,
+            color: context.colors.ivoryDim,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -311,7 +311,7 @@ class _ShapeMeasureScreenState extends ConsumerState<ShapeMeasureScreen> {
               Checkbox(
                 value: _saveToProfile,
                 onChanged: (v) => setState(() => _saveToProfile = v ?? false),
-                activeColor: AppColors.espressoDark,
+                activeColor: context.colors.espressoDark,
               ),
               Expanded(
                 child: Text(
@@ -346,14 +346,14 @@ class _UnitToggle extends StatelessWidget {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? AppColors.espressoDark : Colors.transparent,
+              color: selected ? context.colors.espressoDark : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               label,
               style: BlueprintText.caption(context).copyWith(
                 fontWeight: FontWeight.w600,
-                color: selected ? AppColors.white : AppColors.inkSoft,
+                color: selected ? context.colors.onAccent : context.colors.inkSoft,
               ),
             ),
           ),
@@ -364,7 +364,7 @@ class _UnitToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -409,7 +409,7 @@ class _MeasureCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Stack(
@@ -449,7 +449,7 @@ class _MeasureCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.ivoryHigh,
+                        color: context.colors.ivoryHigh,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -481,13 +481,13 @@ class _MeasureCard extends StatelessWidget {
                   decoration: InputDecoration(
                     isDense: true,
                     filled: true,
-                    fillColor: AppColors.ivoryWarm,
+                    fillColor: context.colors.ivoryWarm,
                     // A placeholder, not a value: light and regular weight.
                     hintText: range,
                     hintStyle: BlueprintText.option(context).copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                     ),
                     // The unit stays put whether or not the field has text.
                     suffixIcon: Padding(
@@ -500,14 +500,14 @@ class _MeasureCard extends StatelessWidget {
                             style: caption.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                             ),
                           ),
                           if (valid) ...[
                             const SizedBox(width: 8),
-                            const Icon(
+                            Icon(
                               Icons.check_circle,
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                               size: 20,
                             ),
                           ],
@@ -525,8 +525,8 @@ class _MeasureCard extends StatelessWidget {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.espresso,
+                      borderSide: BorderSide(
+                        color: context.colors.espresso,
                         width: 1.5,
                       ),
                     ),
@@ -542,16 +542,16 @@ class _MeasureCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.help_outline,
                           size: 16,
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'How to measure',
                           style: caption.copyWith(
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -570,7 +570,7 @@ class _MeasureCard extends StatelessWidget {
   void _showGuide(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

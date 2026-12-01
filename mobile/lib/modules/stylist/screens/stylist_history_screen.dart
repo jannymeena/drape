@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../stylist_service.dart';
 import '../widgets/chat_cards.dart' show StylistMark;
 import '../widgets/stylist_widgets.dart';
@@ -29,7 +29,7 @@ class StylistHistoryScreen extends ConsumerWidget {
     final async = ref.watch(chatHistoryProvider);
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -37,8 +37,8 @@ class StylistHistoryScreen extends ConsumerWidget {
             const StylistHeader(title: 'Chat history'),
             Expanded(
               child: async.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: AppColors.espresso),
+                loading: () => Center(
+                  child: CircularProgressIndicator(color: context.colors.espresso),
                 ),
                 error: (e, _) => Center(
                   child: Text(
@@ -65,7 +65,7 @@ class StylistHistoryScreen extends ConsumerWidget {
                               ? ''
                               : c.messages.last.content;
                           return Material(
-                            color: AppColors.white,
+                            color: context.colors.white,
                             borderRadius: BorderRadius.circular(18),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(18),
@@ -96,7 +96,7 @@ class StylistHistoryScreen extends ConsumerWidget {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: t.bodySmall?.copyWith(
-                                              color: AppColors.inkSoft,
+                                              color: context.colors.inkSoft,
                                             ),
                                           ),
                                         ],
@@ -110,7 +110,7 @@ class StylistHistoryScreen extends ConsumerWidget {
                                         Text(
                                           ago(c.updatedAt),
                                           style: t.labelSmall?.copyWith(
-                                            color: AppColors.taupe,
+                                            color: context.colors.taupe,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
@@ -120,7 +120,7 @@ class StylistHistoryScreen extends ConsumerWidget {
                                               ? '1 chat'
                                               : '${c.chatsUsed} chats',
                                           style: t.labelSmall?.copyWith(
-                                            color: AppColors.espresso,
+                                            color: context.colors.espresso,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),

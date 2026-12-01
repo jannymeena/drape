@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../wardrobe_seed/photo_tips_sheet.dart';
 import '../wardrobe_seed/seed_add_item_screen.dart';
 import '../wardrobe_seed/seed_batch_screen.dart';
@@ -107,7 +107,7 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -157,10 +157,10 @@ class _WardrobeSetupScreenState extends ConsumerState<WardrobeSetupScreen> {
                             Center(
                               child: TextButton.icon(
                                 onPressed: busy ? null : _manual,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.add_circle_outline,
                                   size: 20,
-                                  color: AppColors.ink,
+                                  color: context.colors.ink,
                                 ),
                                 label: Text(
                                   'Add one manually',
@@ -239,10 +239,10 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: BlueprintChoiceCard.line),
+        side: BorderSide(color: BlueprintChoiceCard.line(context)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -255,13 +255,13 @@ class _ActionCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: recommended ? AppColors.espresso : AppColors.ivoryWarm,
+                  color: recommended ? context.colors.espresso : context.colors.ivoryWarm,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   size: 22,
-                  color: recommended ? AppColors.white : AppColors.espresso,
+                  color: recommended ? context.colors.onAccent : context.colors.espresso,
                 ),
               ),
               const SizedBox(width: 14),
@@ -297,7 +297,7 @@ class _ActionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: AppColors.taupe),
+              Icon(Icons.chevron_right, color: context.colors.taupe),
             ],
           ),
         ),
@@ -314,14 +314,14 @@ class _RecommendedPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
     decoration: BoxDecoration(
-      color: AppColors.espresso,
+      color: context.colors.espresso,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Text(
       'RECOMMENDED',
       style: seedLabel(
         context,
-        color: AppColors.white,
+        color: context.colors.white,
       ).copyWith(fontSize: 9, letterSpacing: 0.8),
     ),
   );
@@ -334,17 +334,17 @@ class _WhyStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.ivoryDim,
+      color: context.colors.ivoryDim,
       child: InkWell(
         onTap: () => showWhyFifteenSheet(context),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(15, 12, 15, 12),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.info_outline,
                 size: 16,
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -352,7 +352,7 @@ class _WhyStrip extends StatelessWidget {
                   'Why this target mix?',
                   style: SeedText.option(
                     context,
-                  ).copyWith(fontSize: 13, color: AppColors.espressoDark),
+                  ).copyWith(fontSize: 13, color: context.colors.espressoDark),
                 ),
               ),
               const SizedBox(width: 8),

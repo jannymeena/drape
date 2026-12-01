@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../profile/screens/pro_upgrade_sheet.dart';
@@ -167,9 +167,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.add_comment_outlined,
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
               ),
               title: const Text('New chat'),
               onTap: () {
@@ -178,7 +178,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.history, color: AppColors.espressoDark),
+              leading: Icon(Icons.history, color: context.colors.espressoDark),
               title: const Text('Chat history'),
               onTap: () {
                 Navigator.of(sheet).pop();
@@ -207,7 +207,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     final lastUser = s.messages.lastIndexWhere((m) => m.isUser);
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -224,9 +224,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 children: [
                   Positioned.fill(
                     child: s.loading
-                        ? const Center(
+                        ? Center(
                             child: CircularProgressIndicator(
-                              color: AppColors.espresso,
+                              color: context.colors.espresso,
                             ),
                           )
                         : ListView(
@@ -294,8 +294,8 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                   s.error != null)
                                 Text(
                                   s.error!,
-                                  style: const TextStyle(
-                                    color: AppColors.error,
+                                  style: TextStyle(
+                                    color: context.colors.error,
                                   ),
                                 ),
                               if (s.limitReached)
@@ -361,7 +361,7 @@ class _StatusLine extends StatelessWidget {
             width: 7,
             height: 7,
             decoration: BoxDecoration(
-              color: state.offline ? AppColors.error : AppColors.sage,
+              color: state.offline ? context.colors.error : context.colors.sage,
               shape: BoxShape.circle,
             ),
           ),
@@ -369,7 +369,7 @@ class _StatusLine extends StatelessWidget {
           Text(
             state.offline ? 'Offline' : 'Stylist online',
             style: t.labelMedium?.copyWith(
-              color: state.offline ? AppColors.error : AppColors.sage,
+              color: state.offline ? context.colors.error : context.colors.sage,
             ),
           ),
         ],
@@ -412,7 +412,7 @@ class _Answer extends StatelessWidget {
         StylistBubble(
           child: Text(
             m.content,
-            style: t.bodyLarge?.copyWith(color: AppColors.ink),
+            style: t.bodyLarge?.copyWith(color: context.colors.ink),
           ),
         ),
         if (m.weather != null) ...[
@@ -421,16 +421,16 @@ class _Answer extends StatelessWidget {
             padding: const EdgeInsets.only(left: 46),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.cloud_outlined,
                   size: 16,
-                  color: AppColors.sage,
+                  color: context.colors.sage,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   weatherCaption(m.weather!),
                   style: t.labelMedium?.copyWith(
-                    color: AppColors.sage,
+                    color: context.colors.sage,
                     letterSpacing: 1,
                   ),
                 ),
@@ -512,7 +512,7 @@ class _Answer extends StatelessWidget {
           Text(
             'REFINE SELECTION',
             style: t.labelMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 1.6,
             ),
           ),
@@ -523,18 +523,18 @@ class _Answer extends StatelessWidget {
             children: [
               for (final f in m.followUps)
                 ActionChip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.auto_awesome_outlined,
                     size: 16,
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                   label: Text(f),
                   onPressed: () => onFollowUp!(f),
-                  backgroundColor: AppColors.sand,
+                  backgroundColor: context.colors.sand,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
                   labelStyle: t.labelLarge?.copyWith(
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                 ),
             ],
@@ -561,13 +561,13 @@ class _SaveButton extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.94),
+          color: context.colors.white.withValues(alpha: 0.94),
           shape: BoxShape.circle,
         ),
         child: Icon(
           saved ? Icons.bookmark : Icons.bookmark_add_outlined,
           size: 18,
-          color: AppColors.espressoDark,
+          color: context.colors.espressoDark,
         ),
       ),
     ),
@@ -596,18 +596,18 @@ class _RoundAction extends StatelessWidget {
       height: 40,
       padding: EdgeInsets.symmetric(horizontal: label == null ? 10 : 14),
       decoration: BoxDecoration(
-        color: selected ? AppColors.sand : AppColors.ivoryWarm,
+        color: selected ? context.colors.sand : context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: AppColors.espressoDark),
+          Icon(icon, size: 18, color: context.colors.espressoDark),
           if (label != null) ...[
             const SizedBox(width: 6),
             Text(
               label!,
-              style: t.labelLarge?.copyWith(color: AppColors.espressoDark),
+              style: t.labelLarge?.copyWith(color: context.colors.espressoDark),
             ),
           ],
         ],
@@ -637,7 +637,7 @@ class _LimitCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.tanFixed.withValues(alpha: 0.6),
+        color: context.colors.tanFixed.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -654,7 +654,7 @@ class _LimitCard extends StatelessWidget {
             width: double.infinity,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.espressoDark,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: onSeePro,

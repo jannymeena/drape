@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/services/share_service.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../models/wardrobe_analytics.dart';
@@ -46,7 +46,7 @@ class WeeklyRecapScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final report = ref.watch(weeklyReportProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -57,8 +57,8 @@ class WeeklyRecapScreen extends ConsumerWidget {
             ),
             Expanded(
               child: report.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: AppColors.espresso),
+                loading: () => Center(
+                  child: CircularProgressIndicator(color: context.colors.espresso),
                 ),
                 error: (e, _) => _ErrorState(
                   message: e is ApiException
@@ -112,8 +112,8 @@ class _Body extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.local_fire_department,
-                      color: AppColors.gold, size: 18),
+                  Icon(Icons.local_fire_department,
+                      color: context.colors.gold, size: 18),
                   const SizedBox(width: 6),
                   Text(
                     '${report.streakDays}-day streak',
@@ -164,7 +164,7 @@ class _Header extends StatelessWidget {
       onBack: onBack,
       actions: [
         IconButton(
-          icon: const Icon(Icons.share, color: AppColors.gold),
+          icon: Icon(Icons.share, color: context.colors.gold),
           onPressed: onShare,
         ),
       ],
@@ -182,9 +182,9 @@ class _Card extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.6)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.6)),
         boxShadow: const [
           BoxShadow(color: Color(0x0A000000), blurRadius: 4, offset: Offset(0, 1)),
         ],
@@ -195,7 +195,7 @@ class _Card extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.taupe,
+                  color: context.colors.taupe,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w700,
                 ),
@@ -240,13 +240,13 @@ class _MostWornTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.gold,
+                    color: context.colors.gold,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     '${entry.wornCount}x',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.espressoDark,
+                          color: context.colors.espressoDark,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -262,7 +262,7 @@ class _MostWornTile extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .labelLarge
-                ?.copyWith(color: AppColors.ink, fontWeight: FontWeight.w600),
+                ?.copyWith(color: context.colors.ink, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -310,7 +310,7 @@ class _ShareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.gold,
+      color: context.colors.gold,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -322,7 +322,7 @@ class _ShareButton extends StatelessWidget {
             child: Text(
               'SHARE YOUR WEEK',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.8,
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// The top bar of every tab (`handoff/Shop_Tab`): the tab's name in large
 /// serif on the left and its [actions] as plain icons on the right. The
@@ -80,7 +80,7 @@ class TabTopBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0.8,
                             ),
@@ -120,7 +120,7 @@ class TabTopBarAction extends StatelessWidget {
     icon: Badge(
       isLabelVisible: dot,
       smallSize: 8,
-      backgroundColor: AppColors.error,
+      backgroundColor: context.colors.error,
       // Swapping icons (search ↔ close) turns and fades instead of snapping.
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
@@ -128,7 +128,7 @@ class TabTopBarAction extends StatelessWidget {
           turns: Tween(begin: 0.75, end: 1.0).animate(a),
           child: FadeTransition(opacity: a, child: child),
         ),
-        child: Icon(icon, key: ValueKey(icon), color: AppColors.inkSoft),
+        child: Icon(icon, key: ValueKey(icon), color: context.colors.inkSoft),
       ),
     ),
   );
@@ -147,7 +147,7 @@ class _SliverBar extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      ColoredBox(color: AppColors.ivory, child: bar);
+      ColoredBox(color: context.colors.ivory, child: bar);
 
   @override
   bool shouldRebuild(_SliverBar old) => true;

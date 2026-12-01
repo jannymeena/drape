@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Building blocks of the profile hub (`handoff/Profile_Settings/
 /// profile_settings_hub_zoura`): uppercase section titles, white grouped
@@ -13,19 +13,19 @@ class HubText {
       Theme.of(c).textTheme.bodyMedium!.copyWith(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: AppColors.ink,
+        color: c.colors.ink,
         height: 1.3,
       );
 
   static TextStyle subtitle(BuildContext c) => Theme.of(c).textTheme.bodySmall!
-      .copyWith(fontSize: 11, color: AppColors.inkSoft, height: 1.35);
+      .copyWith(fontSize: 11, color: c.colors.inkSoft, height: 1.35);
 
   static TextStyle sectionLabel(BuildContext c) =>
       Theme.of(c).textTheme.labelSmall!.copyWith(
         fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.9,
-        color: AppColors.inkSoft,
+        color: c.colors.inkSoft,
       );
 }
 
@@ -72,7 +72,7 @@ class HubSection extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.ivoryDim,
+                    color: context.colors.ivoryDim,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -87,7 +87,7 @@ class HubSection extends StatelessWidget {
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(12),
             boxShadow: _cardShadow,
           ),
@@ -100,7 +100,7 @@ class HubSection extends StatelessWidget {
                     Container(
                       height: 1,
                       margin: const EdgeInsets.only(left: 68),
-                      color: AppColors.sand.withValues(alpha: 0.6),
+                      color: context.colors.sand.withValues(alpha: 0.6),
                     ),
                   children[i],
                 ],
@@ -126,14 +126,14 @@ class HubIconTile extends StatelessWidget {
     width: 36,
     height: 36,
     decoration: BoxDecoration(
-      color: danger ? AppColors.errorContainer : AppColors.sand,
+      color: danger ? context.colors.errorContainer : context.colors.sand,
       borderRadius: BorderRadius.circular(10),
     ),
     alignment: Alignment.center,
     child: Icon(
       icon,
       size: 20,
-      color: danger ? AppColors.error : AppColors.espressoDark,
+      color: danger ? context.colors.error : context.colors.espressoDark,
     ),
   );
 }
@@ -185,7 +185,7 @@ class HubRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: HubText.title(context).copyWith(
-                          color: danger ? AppColors.error : AppColors.ink,
+                          color: danger ? context.colors.error : context.colors.ink,
                         ),
                       ),
                       if (subtitle != null) ...[
@@ -203,10 +203,10 @@ class HubRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 trailing ??
                     (onTap != null
-                        ? const Icon(
+                        ? Icon(
                             Icons.chevron_right,
                             size: 18,
-                            color: AppColors.inkSoft,
+                            color: context.colors.inkSoft,
                           )
                         : const SizedBox.shrink()),
               ],
@@ -231,14 +231,14 @@ class HubPill extends StatelessWidget {
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: positive ? AppColors.sageDim : AppColors.sand,
+        color: positive ? context.colors.sageDim : context.colors.sand,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: HubText.subtitle(context).copyWith(
           fontWeight: FontWeight.w600,
-          color: positive ? AppColors.sage : AppColors.espressoDark,
+          color: positive ? context.colors.sage : context.colors.espressoDark,
         ),
       ),
     );
@@ -246,7 +246,8 @@ class HubPill extends StatelessWidget {
   }
 }
 
-/// A row with a full-width segmented picker under its title (Theme).
+/// A one-line row with a compact segmented picker at its end (Theme:
+/// System / Light / Dark), the same height as the other rows.
 class HubSegmentedRow extends StatelessWidget {
   const HubSegmentedRow({
     super.key,
@@ -266,32 +267,19 @@ class HubSegmentedRow extends StatelessWidget {
   final Future<bool> Function(String value) onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              HubIconTile(icon),
-              const SizedBox(width: 12),
-              Text(title, style: HubText.title(context)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          HubSlidingSegments(
-            options: options,
-            selected: selected,
-            onSelected: onSelected,
-            height: 40,
-            inset: 4,
-            radius: 12,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HubRow(
+    icon: icon,
+    title: title,
+    trailing: HubSlidingSegments(
+      options: options,
+      selected: selected,
+      onSelected: onSelected,
+      segmentWidth: 58,
+      height: 32,
+      inset: 3,
+      radius: 10,
+    ),
+  );
 }
 
 /// A compact two-way picker at the end of a row (Units: in / cm).
@@ -385,7 +373,7 @@ class _HubSlidingSegmentsState extends State<HubSlidingSegments> {
       height: widget.height,
       padding: EdgeInsets.all(widget.inset),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(widget.radius),
       ),
       child: Stack(
@@ -400,7 +388,11 @@ class _HubSlidingSegmentsState extends State<HubSlidingSegments> {
               width: segment,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  // Raised above the track: white in light, a lifted
+                  // espresso in dark (the card colour would vanish there).
+                  color: context.colors.isDark
+                      ? context.colors.sand
+                      : context.colors.white,
                   borderRadius: BorderRadius.circular(inner),
                   boxShadow: const [
                     BoxShadow(color: Color(0x14512F1B), blurRadius: 4),
@@ -423,8 +415,8 @@ class _HubSlidingSegmentsState extends State<HubSlidingSegments> {
                         style: HubText.title(context).copyWith(
                           fontSize: 12,
                           color: value == _value
-                              ? AppColors.ink
-                              : AppColors.inkSoft,
+                              ? context.colors.ink
+                              : context.colors.inkSoft,
                         ),
                         child: Text(label),
                       ),

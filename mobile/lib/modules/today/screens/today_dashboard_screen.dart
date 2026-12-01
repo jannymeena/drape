@@ -12,7 +12,7 @@ import '../../../shared/providers/push_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
 import '../../../shared/services/session_store.dart';
 import '../../../shared/services/share_service.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
@@ -187,7 +187,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     showDrapeToast(
       context,
       toast.message,
-      background: _hexColor(toast.background) ?? AppColors.espresso,
+      background: _hexColor(toast.background) ?? context.colors.espresso,
       duration: Duration(milliseconds: toast.durationMs),
     );
   }
@@ -198,7 +198,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -214,7 +214,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         title: const Text('Weekly limit reached'),
         content: Text(e.message),
         actions: [
@@ -259,7 +259,7 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
     });
 
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(bottom: false, child: _body(state)),
     );
   }
@@ -849,9 +849,9 @@ class _DashboardError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_outlined,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
               size: 48,
             ),
             const SizedBox(height: 16),
@@ -906,15 +906,15 @@ class _AddItemsEmptyState extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: todayCardShadow,
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.checkroom_outlined,
-            color: AppColors.taupe,
+            color: context.colors.taupe,
             size: 44,
           ),
           const SizedBox(height: 12),
@@ -932,7 +932,7 @@ class _AddItemsEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.taupe),
+            ).textTheme.bodySmall?.copyWith(color: context.colors.taupe),
           ),
         ],
       ),
@@ -966,7 +966,7 @@ class _Greeting extends StatelessWidget {
     final now = DateTime.now();
     final text = Theme.of(context).textTheme;
     final label = text.labelMedium?.copyWith(
-      color: AppColors.taupe,
+      color: context.colors.taupe,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.8,
     );
@@ -1023,7 +1023,7 @@ class _Greeting extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.greeting,
+                  style: AppTypography.greeting(context),
                 ),
               ),
               if (plan case final plan?) ...[

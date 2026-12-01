@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../models/outfit.dart';
 import '../../../shared/widgets/thumbnail_image.dart';
@@ -15,7 +15,7 @@ class ShopTheLookSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true, // over the tab bar, like AppBottomSheet
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -42,7 +42,7 @@ class ShopTheLookSheet extends StatelessWidget {
               owned > 0
                   ? 'Pair ${owned == 1 ? 'your piece' : 'your $owned pieces'} with:'
                   : 'Everything in this look:',
-              style: text.bodyMedium?.copyWith(color: AppColors.taupe),
+              style: text.bodyMedium?.copyWith(color: context.colors.taupe),
             ),
             const SizedBox(height: 16),
             for (final p in pieces)
@@ -56,7 +56,7 @@ class ShopTheLookSheet extends StatelessWidget {
                         width: 56,
                         height: 56,
                         child: p.primaryImageUrl == null
-                            ? const ColoredBox(color: AppColors.ivoryWarm)
+                            ? ColoredBox(color: context.colors.ivoryWarm)
                             : ThumbnailImage(imageUrl: p.primaryImageUrl!, fit: BoxFit.cover),
                       ),
                     ),
@@ -68,7 +68,7 @@ class ShopTheLookSheet extends StatelessWidget {
                           Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleSmall),
                           Text(
                             [p.retailer, p.priceLabel].whereType<String>().join(' · '),
-                            style: text.bodySmall?.copyWith(color: AppColors.taupe),
+                            style: text.bodySmall?.copyWith(color: context.colors.taupe),
                           ),
                         ],
                       ),
@@ -80,7 +80,7 @@ class ShopTheLookSheet extends StatelessWidget {
               ),
             Text(
               'ZOURA earns a small commission on purchases. Your price is never affected.',
-              style: text.bodySmall?.copyWith(color: AppColors.taupe),
+              style: text.bodySmall?.copyWith(color: context.colors.taupe),
             ),
           ],
         ),

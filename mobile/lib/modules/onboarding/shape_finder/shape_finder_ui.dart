@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../onboarding_controller.dart';
 import '../screens/blueprint_aesthetics_screen.dart';
 import '../screens/blueprint_fit_screen.dart';
@@ -78,7 +78,7 @@ class ShapeFinderScaffold extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: AppColors.ivory,
+        backgroundColor: context.colors.ivory,
         // Swipe right to go back, like the back button; left to go on, like
         // the main button.
         body: StepSwipe(
@@ -112,7 +112,7 @@ class ShapeFinderScaffold extends StatelessWidget {
                                     Icons.chevron_left,
                                     size: 28,
                                   ),
-                                  color: AppColors.ink,
+                                  color: context.colors.ink,
                                   tooltip: 'Go back',
                                 ),
                               ),
@@ -174,9 +174,9 @@ class ShapeFinderScaffold extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  decoration: const BoxDecoration(
-                    color: AppColors.ivory,
-                    border: Border(top: BorderSide(color: AppColors.sand)),
+                  decoration: BoxDecoration(
+                    color: context.colors.ivory,
+                    border: Border(top: BorderSide(color: context.colors.sand)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -208,7 +208,7 @@ Widget _pinnedHeaderFlight(
   BuildContext toHeroContext,
 ) {
   return Material(
-    color: AppColors.ivory,
+    color: toHeroContext.colors.ivory,
     child: ClipRect(
       child: OverflowBox(
         alignment: Alignment.topCenter,
@@ -245,7 +245,7 @@ class ShapeFinderHeading extends StatelessWidget {
           textAlign: align,
           style: BlueprintText.heading(
             context,
-          ).copyWith(color: AppColors.espressoDark),
+          ).copyWith(color: context.colors.espressoDark),
         ),
         if (body != null) ...[
           const SizedBox(height: 8),
@@ -286,11 +286,11 @@ class ShapeFinderPrimaryButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           gradient: enabled
-              ? const LinearGradient(
-                  colors: [AppColors.espressoDark, AppColors.espresso],
+              ? LinearGradient(
+                  colors: [context.colors.espressoDark, context.colors.espresso],
                 )
               : null,
-          color: enabled ? null : AppColors.taupeSoft,
+          color: enabled ? null : context.colors.taupeSoft,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -301,7 +301,7 @@ class ShapeFinderPrimaryButton extends StatelessWidget {
               label: label,
               leading: leading,
               trailing: trailing,
-              color: AppColors.white,
+              color: context.colors.white,
             ),
           ),
         ),
@@ -328,7 +328,7 @@ class ShapeFinderSecondaryButton extends StatelessWidget {
     return SizedBox(
       height: 56,
       child: Material(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onPressed,
@@ -336,7 +336,7 @@ class ShapeFinderSecondaryButton extends StatelessWidget {
           child: _ButtonLabel(
             label: label,
             leading: leading,
-            color: onPressed == null ? AppColors.taupe : AppColors.espressoDark,
+            color: onPressed == null ? context.colors.taupe : context.colors.espressoDark,
           ),
         ),
       ),
@@ -408,7 +408,7 @@ class ShapeFinderLink extends StatelessWidget {
     return Center(
       child: TextButton(
         onPressed: onPressed,
-        style: TextButton.styleFrom(foregroundColor: AppColors.espressoDark),
+        style: TextButton.styleFrom(foregroundColor: context.colors.espressoDark),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -422,9 +422,9 @@ class ShapeFinderLink extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: BlueprintText.option(context).copyWith(
                   fontSize: 14,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   decoration: underline ? TextDecoration.underline : null,
-                  decorationColor: AppColors.espressoDark,
+                  decorationColor: context.colors.espressoDark,
                 ),
               ),
             ),
@@ -445,19 +445,20 @@ class ShapeFinderCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = AppColors.white,
+    this.color,
     this.shadow = true,
     this.radius = 20,
   });
 
   final Widget child;
   final EdgeInsets padding;
-  final Color color;
+  final Color? color;
   final bool shadow;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.colors.white;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -485,17 +486,19 @@ class ShapeFinderBadgeIcon extends StatelessWidget {
     this.icon, {
     super.key,
     this.size = 36,
-    this.background = AppColors.sageDim,
-    this.color = AppColors.sage,
+    this.background,
+    this.color,
   });
 
   final IconData icon;
   final double size;
-  final Color background;
-  final Color color;
+  final Color? background;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.colors.sage;
+    final background = this.background ?? context.colors.sageDim;
     return Container(
       width: size,
       height: size,

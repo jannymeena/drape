@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../../wardrobe/models/wardrobe_item.dart';
@@ -196,7 +196,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: AppColors.espressoDeep,
+          backgroundColor: context.colors.espressoDeep,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -219,9 +219,9 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Saved to favourites'),
-        backgroundColor: AppColors.espressoDeep,
+        backgroundColor: context.colors.espressoDeep,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -240,7 +240,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(result.toast.message),
-          backgroundColor: AppColors.espresso,
+          backgroundColor: context.colors.espresso,
           behavior: SnackBarBehavior.floating,
           duration: Duration(milliseconds: result.toast.durationMs),
         ),
@@ -273,7 +273,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
         children: [
           _topContent(),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.sand),
+          Divider(height: 1, color: context.colors.sand),
           _grid(wardrobe),
         ],
       ),
@@ -435,7 +435,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
                       ? () => setState(() => _picks = {..._original})
                       : null,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.inkSoft,
+                    foregroundColor: context.colors.inkSoft,
                     minimumSize: const Size(48, 40),
                     padding: const EdgeInsets.only(left: 12),
                   ),
@@ -443,7 +443,7 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
                     'Reset',
                     style: text.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: _changed ? AppColors.inkSoft : AppColors.taupeSoft,
+                      color: _changed ? context.colors.inkSoft : context.colors.taupeSoft,
                     ),
                   ),
                 ),
@@ -477,10 +477,10 @@ class _MixMatchSheetState extends ConsumerState<MixMatchSheet> {
           ],
         );
       }(),
-      _ => const Padding(
+      _ => Padding(
         padding: EdgeInsets.all(32),
         child: Center(
-          child: CircularProgressIndicator(color: AppColors.espresso),
+          child: CircularProgressIndicator(color: context.colors.espresso),
         ),
       ),
     };
@@ -500,15 +500,15 @@ class _ContextChip extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.calendar_today_outlined,
             size: 16,
-            color: AppColors.espresso,
+            color: context.colors.espresso,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -517,17 +517,17 @@ class _ContextChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           IconButton(
             tooltip: "Edit today's plan",
-            icon: const Icon(
+            icon: Icon(
               Icons.edit_outlined,
               size: 16,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
             onPressed: onEdit,
           ),
@@ -551,7 +551,7 @@ class _Preview extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget cell(_Piece p, {double radius = 12}) => DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: const [
           BoxShadow(
@@ -591,7 +591,7 @@ class _Preview extends StatelessWidget {
       height: 180,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -628,7 +628,7 @@ class _FitLine extends StatelessWidget {
         Icon(
           fit.ok ? Icons.check_circle_outline : Icons.warning_amber_rounded,
           size: 16,
-          color: fit.ok ? AppColors.sage : _warn,
+          color: fit.ok ? context.colors.sage : _warn,
         ),
         const SizedBox(width: 6),
         Flexible(
@@ -637,7 +637,7 @@ class _FitLine extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: fit.ok ? AppColors.ink : _warn,
+              color: fit.ok ? context.colors.ink : _warn,
               fontWeight: fit.ok ? FontWeight.w500 : FontWeight.w600,
             ),
           ),
@@ -672,10 +672,10 @@ class _SlotTab extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           height: 72,
           decoration: BoxDecoration(
-            color: selected ? AppColors.ivoryDim : AppColors.white,
+            color: selected ? context.colors.ivoryDim : context.colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.espresso : AppColors.sand,
+              color: selected ? context.colors.espresso : context.colors.sand,
               width: selected ? 2 : 1,
             ),
           ),
@@ -687,12 +687,12 @@ class _SlotTab extends StatelessWidget {
                   width: 32,
                   height: 32,
                   child: piece == null
-                      ? const ColoredBox(
-                          color: AppColors.ivoryWarm,
+                      ? ColoredBox(
+                          color: context.colors.ivoryWarm,
                           child: Icon(
                             Icons.remove,
                             size: 16,
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                           ),
                         )
                       : _PieceImage(piece: piece!),
@@ -703,7 +703,7 @@ class _SlotTab extends StatelessWidget {
                 slot.label,
                 maxLines: 1,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: selected ? AppColors.espressoDeep : AppColors.inkSoft,
+                  color: selected ? context.colors.espressoDeep : context.colors.inkSoft,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -759,10 +759,10 @@ class _PieceTile extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? AppColors.espresso : AppColors.sand,
+              color: selected ? context.colors.espresso : context.colors.sand,
               width: selected ? 2 : 1,
             ),
             boxShadow: const [
@@ -782,7 +782,7 @@ class _PieceTile extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: ColoredBox(
-                        color: AppColors.ivoryDim,
+                        color: context.colors.ivoryDim,
                         child: _PieceImage(piece: piece),
                       ),
                     ),
@@ -795,8 +795,8 @@ class _PieceTile extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: text.bodySmall?.copyWith(
                       color: selected
-                          ? AppColors.espressoDeep
-                          : AppColors.inkSoft,
+                          ? context.colors.espressoDeep
+                          : context.colors.inkSoft,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
@@ -812,7 +812,7 @@ class _PieceTile extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.colors.white,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -821,7 +821,7 @@ class _PieceTile extends StatelessWidget {
                         fontSize: 10,
                         letterSpacing: 0,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.espresso,
+                        color: context.colors.espresso,
                       ),
                     ),
                   ),
@@ -833,14 +833,14 @@ class _PieceTile extends StatelessWidget {
                   child: Container(
                     width: 20,
                     height: 20,
-                    decoration: const BoxDecoration(
-                      color: AppColors.espresso,
+                    decoration: BoxDecoration(
+                      color: context.colors.espresso,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check,
                       size: 13,
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                     ),
                   ),
                 ),
@@ -868,8 +868,8 @@ class _NoneTile extends StatelessWidget {
         onTap: onTap,
         child: DashedOutline(
           radius: 16,
-          color: selected ? AppColors.espresso : AppColors.taupe,
-          fill: AppColors.ivoryDim.withValues(alpha: 0.4),
+          color: selected ? context.colors.espresso : context.colors.taupe,
+          fill: context.colors.ivoryDim.withValues(alpha: 0.4),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -878,14 +878,14 @@ class _NoneTile extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: context.colors.white,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.sand),
+                    border: Border.all(color: context.colors.sand),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.remove,
                     size: 18,
-                    color: AppColors.inkSoft,
+                    color: context.colors.inkSoft,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -918,8 +918,8 @@ class _AddMoreTile extends StatelessWidget {
         onTap: onTap,
         child: DashedOutline(
           radius: 16,
-          color: AppColors.taupe,
-          fill: AppColors.ivoryDim.withValues(alpha: 0.6),
+          color: context.colors.taupe,
+          fill: context.colors.ivoryDim.withValues(alpha: 0.6),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(6),
@@ -930,14 +930,14 @@ class _AddMoreTile extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.sand),
+                      border: Border.all(color: context.colors.sand),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add,
                       size: 16,
-                      color: AppColors.espresso,
+                      color: context.colors.espresso,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -976,10 +976,10 @@ class _BottomBar extends StatelessWidget {
         Expanded(
           flex: 2,
           child: Material(
-            color: AppColors.white,
+            color: context.colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: AppColors.espresso, width: 1.5),
+              side: BorderSide(color: context.colors.espresso, width: 1.5),
             ),
             child: InkWell(
               onTap: onSave,
@@ -989,17 +989,17 @@ class _BottomBar extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.favorite_border,
                       size: 18,
-                      color: AppColors.espresso,
+                      color: context.colors.espresso,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'Save',
                       style: text.titleSmall?.copyWith(
                         fontSize: 15,
-                        color: AppColors.espresso,
+                        color: context.colors.espresso,
                       ),
                     ),
                   ],
@@ -1014,8 +1014,8 @@ class _BottomBar extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7B5238), AppColors.espresso],
+              gradient: LinearGradient(
+                colors: [Color(0xFF7B5238), context.colors.espresso],
               ),
               boxShadow: const [
                 BoxShadow(
@@ -1034,28 +1034,28 @@ class _BottomBar extends StatelessWidget {
                   height: 56,
                   child: Center(
                     child: busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: AppColors.white,
+                              color: context.colors.onAccent,
                             ),
                           )
                         : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.checkroom,
                                 size: 20,
-                                color: AppColors.white,
+                                color: context.colors.onAccent,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 'Wear this',
                                 style: text.titleSmall?.copyWith(
                                   fontSize: 15,
-                                  color: AppColors.white,
+                                  color: context.colors.onAccent,
                                 ),
                               ),
                             ],

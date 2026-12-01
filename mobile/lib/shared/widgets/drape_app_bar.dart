@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 class DrapeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -26,14 +26,14 @@ class DrapeAppBar extends StatelessWidget implements PreferredSizeWidget {
     // resumed directly via `go`). A custom [onBack] always shows.
     final canGoBack = onBack != null || Navigator.of(context).canPop();
     return AppBar(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
       leading: showBack && canGoBack
           ? IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.ink),
+              icon: Icon(Icons.arrow_back, color: context.colors.ink),
               onPressed: onBack ?? () => Navigator.maybePop(context),
             )
           : null,
@@ -43,7 +43,7 @@ class DrapeAppBar extends StatelessWidget implements PreferredSizeWidget {
               title!,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+                    color: context.colors.ink,
                   ),
             ),
       actions: actions,

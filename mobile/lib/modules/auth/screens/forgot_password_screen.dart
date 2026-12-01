@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_text_field.dart';
@@ -137,7 +137,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   'DEV — paste the reset token from the server console '
                   '(no email is sent in dev).',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.taupe,
+                        color: context.colors.taupe,
                       ),
                 ),
                 const SizedBox(height: 12),
@@ -158,7 +158,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               child: Text(
                 'Need help?  ',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                     ),
               ),
             ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../widgets/blueprint_scaffold.dart';
 import 'shape_analyzing_screen.dart';
 import 'shape_finder_controller.dart';
@@ -90,12 +90,12 @@ class _ShapePhotoReviewScreenState
                 left: 12,
                 top: 12,
                 child: finder.detecting
-                    ? const ShapePhotoChip(
+                    ? ShapePhotoChip(
                         leading: SizedBox.square(
                           dimension: 10,
                           child: CircularProgressIndicator(
                             strokeWidth: 1.5,
-                            color: AppColors.espressoDark,
+                            color: context.colors.espressoDark,
                           ),
                         ),
                         label: 'FINDING YOU…',
@@ -106,14 +106,14 @@ class _ShapePhotoReviewScreenState
                       ),
               ),
               if (finder.blurFace)
-                const Positioned(
+                Positioned(
                   right: 12,
                   top: 12,
                   child: ShapePhotoChip(
                     leading: Icon(
                       Icons.lock,
                       size: 12,
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                     label: 'Face blurred',
                   ),
@@ -137,11 +137,11 @@ class _ShapePhotoReviewScreenState
           radius: 16,
           child: Row(
             children: [
-              const ShapeFinderBadgeIcon(
+              ShapeFinderBadgeIcon(
                 Icons.visibility_off_outlined,
                 size: 40,
-                background: AppColors.ivoryWarm,
-                color: AppColors.espressoDark,
+                background: context.colors.ivoryWarm,
+                color: context.colors.espressoDark,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -183,8 +183,8 @@ class _Dot extends StatelessWidget {
     return Container(
       width: 6,
       height: 6,
-      decoration: const BoxDecoration(
-        color: AppColors.sage,
+      decoration: BoxDecoration(
+        color: context.colors.sage,
         shape: BoxShape.circle,
       ),
     );
@@ -204,7 +204,7 @@ class _Hint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.espresso),
+          Icon(icon, size: 16, color: context.colors.espresso),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

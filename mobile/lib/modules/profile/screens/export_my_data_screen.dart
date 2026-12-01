@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../settings_service.dart';
 import '../../../shared/widgets/sub_page_app_bar.dart';
 
@@ -82,7 +82,7 @@ class _ExportMyDataScreenState extends ConsumerState<ExportMyDataScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -108,7 +108,7 @@ class _ExportMyDataScreenState extends ConsumerState<ExportMyDataScreen> {
                     Text(
                       'DELIVERY METHODS',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                             letterSpacing: 1.4,
                             fontWeight: FontWeight.w700,
                           ),
@@ -130,7 +130,7 @@ class _ExportMyDataScreenState extends ConsumerState<ExportMyDataScreen> {
                   Text(
                     "WHAT'S INCLUDED IN YOUR EXPORT",
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w700,
                         ),
@@ -156,13 +156,13 @@ class _ExportMyDataScreenState extends ConsumerState<ExportMyDataScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.ivoryWarm,
+                      color: context.colors.ivoryWarm,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.table_chart_outlined,
-                            color: AppColors.taupe, size: 16),
+                        Icon(Icons.table_chart_outlined,
+                            color: context.colors.taupe, size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -193,22 +193,22 @@ class _RequestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
       ),
       child: Column(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.file_download_outlined,
-                color: AppColors.espresso, size: 22),
+            child: Icon(Icons.file_download_outlined,
+                color: context.colors.espresso, size: 22),
           ),
           const SizedBox(height: 12),
           Text(
@@ -229,7 +229,7 @@ class _RequestCard extends StatelessWidget {
               Text(
                 'ESTIMATED SIZE: 45 MB',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.taupe,
+                      color: context.colors.taupe,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -237,7 +237,7 @@ class _RequestCard extends StatelessWidget {
               Text(
                 'CSV Format',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.espresso,
+                      color: context.colors.espresso,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -247,8 +247,8 @@ class _RequestCard extends StatelessWidget {
           const SizedBox(height: 16),
           Material(
             color: requested
-                ? AppColors.taupe.withValues(alpha: 0.4)
-                : AppColors.espresso,
+                ? context.colors.taupe.withValues(alpha: 0.4)
+                : context.colors.espresso,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               onTap: onRequest,
@@ -260,7 +260,7 @@ class _RequestCard extends StatelessWidget {
                   child: Text(
                     requested ? 'Export Requested' : 'Request My Export',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: AppColors.white,
+                          color: context.colors.onAccent,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -282,18 +282,18 @@ class _PreparingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.sageDim.withValues(alpha: 0.5),
+        color: context.colors.sageDim.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 28,
             height: 28,
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              backgroundColor: AppColors.white,
-              valueColor: AlwaysStoppedAnimation(AppColors.sage),
+              backgroundColor: context.colors.white,
+              valueColor: AlwaysStoppedAnimation(context.colors.sage),
             ),
           ),
           const SizedBox(width: 12),
@@ -304,14 +304,14 @@ class _PreparingCard extends StatelessWidget {
                 Text(
                   'Preparing your export…',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 Text(
                   'Gathering your wardrobe, logs, and profile',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.sageContent,
+                        color: context.colors.sageContent,
                       ),
                 ),
               ],
@@ -332,12 +332,12 @@ class _ReadyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.sageDim.withValues(alpha: 0.7),
+        color: context.colors.sageDim.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: AppColors.sage, size: 28),
+          Icon(Icons.check_circle, color: context.colors.sage, size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -346,21 +346,21 @@ class _ReadyCard extends StatelessWidget {
                 Text(
                   'Ready to Download',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.sage,
+                        color: context.colors.sage,
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 Text(
                   'Your archive is prepared for download',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.sageContent,
+                        color: context.colors.sageContent,
                       ),
                 ),
               ],
             ),
           ),
           Material(
-            color: AppColors.sage,
+            color: context.colors.sage,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               onTap: onDownload,
@@ -371,13 +371,13 @@ class _ReadyCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.download,
-                        color: AppColors.white, size: 14),
+                    Icon(Icons.download,
+                        color: context.colors.onAccent, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       'download',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.white,
+                            color: context.colors.onAccent,
                             fontWeight: FontWeight.w700,
                           ),
                     ),
@@ -405,7 +405,7 @@ class _DeliveryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
@@ -414,17 +414,17 @@ class _DeliveryTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+            border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.espresso, size: 18),
+              Icon(icon, color: context.colors.espresso, size: 18),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(label,
                     style: Theme.of(context).textTheme.titleSmall),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.taupe),
+              Icon(Icons.chevron_right, color: context.colors.taupe),
             ],
           ),
         ),
@@ -444,13 +444,13 @@ class _IncludedTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.espresso, size: 18),
+          Icon(icon, color: context.colors.espresso, size: 18),
           const SizedBox(width: 12),
           Expanded(
             child: Text(label,

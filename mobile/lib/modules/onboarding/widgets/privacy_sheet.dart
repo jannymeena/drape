@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import 'blueprint_scaffold.dart';
 
 Future<void> showPrivacySheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.white,
+    backgroundColor: context.colors.white,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -34,18 +34,21 @@ class _PrivacySheet extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.tanFixed,
+                  color: context.colors.tanFixed,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             Row(
               children: [
-                const Icon(Icons.shield_outlined,
-                    color: AppColors.sage, size: 32),
+                Icon(
+                  Icons.shield_outlined,
+                  color: context.colors.sage,
+                  size: 32,
+                ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.inkSoft),
+                  icon: Icon(Icons.close, color: context.colors.inkSoft),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -55,17 +58,18 @@ class _PrivacySheet extends StatelessWidget {
               'How ZOURA Protects Your Profile',
               style: BlueprintText.question(context),
             ),
-            const Divider(height: 32, color: AppColors.taupeSoft),
+            Divider(height: 32, color: context.colors.taupeSoft),
             Text(
               'Your Privacy Matters',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.espresso,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: context.colors.espresso),
             ),
             const SizedBox(height: 16),
             const _Bullet(
               title: 'Stored on:',
-              body: 'Your device + encrypted cloud backup (AWS Canada ca-central-1)',
+              body:
+                  'Your device + encrypted cloud backup (AWS Canada ca-central-1)',
             ),
             const SizedBox(height: 12),
             const _Bullet(
@@ -81,8 +85,11 @@ class _PrivacySheet extends StatelessWidget {
             DrapeButton.outlined(
               label: 'Learn More',
               onPressed: () => debugPrint('privacy: learn more'),
-              leading: const Icon(Icons.file_download_outlined,
-                  size: 18, color: AppColors.ink),
+              leading: Icon(
+                Icons.file_download_outlined,
+                size: 18,
+                color: context.colors.ink,
+              ),
             ),
             const SizedBox(height: 12),
             DrapeButton(
@@ -106,17 +113,17 @@ class _Bullet extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 2),
-          child: Icon(Icons.check_circle, color: AppColors.sage, size: 18),
+          child: Icon(Icons.check_circle, color: context.colors.sage, size: 18),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text.rich(
             TextSpan(
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.ink,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: context.colors.ink),
               children: [
                 TextSpan(
                   text: '$title ',

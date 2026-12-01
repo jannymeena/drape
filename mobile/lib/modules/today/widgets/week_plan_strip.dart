@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../models/day_plan.dart';
 import 'outfit_card.dart';
@@ -81,7 +81,7 @@ class WeekPlanStrip extends StatelessWidget {
                 'Your next 7 days',
                 // Newsreader, like the greeting and the other Today titles;
                 // lining figures so the 7 doesn't sit low.
-                style: AppTypography.sectionTitle.copyWith(
+                style: AppTypography.sectionTitle(context).copyWith(
                   fontFeatures: const [FontFeature.liningFigures()],
                 ),
               ),
@@ -89,7 +89,7 @@ class WeekPlanStrip extends StatelessWidget {
             TextButton(
               onPressed: onPlanWeek,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.espressoDark,
+                foregroundColor: context.colors.espressoDark,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 minimumSize: const Size(48, 40),
               ),
@@ -99,7 +99,7 @@ class WeekPlanStrip extends StatelessWidget {
                   Text(
                     'PLAN WEEK',
                     style: text.labelMedium?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -114,7 +114,7 @@ class WeekPlanStrip extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: todayCardShadow,
           ),
@@ -154,7 +154,7 @@ class _DayCell extends StatelessWidget {
           '${day.status == WeekDayStatus.open ? 'needs a plan' : 'planned'}',
       excludeSemantics: true,
       child: Material(
-        color: isToday ? AppColors.ivoryWarm : Colors.transparent,
+        color: isToday ? context.colors.ivoryWarm : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -168,7 +168,7 @@ class _DayCell extends StatelessWidget {
                   style: text.labelSmall?.copyWith(
                     fontSize: 10,
                     letterSpacing: 0.4,
-                    color: isToday ? AppColors.espressoDark : AppColors.taupe,
+                    color: isToday ? context.colors.espressoDark : context.colors.taupe,
                     fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -180,7 +180,7 @@ class _DayCell extends StatelessWidget {
                     // Cormorant defaults to old-style figures ("10" reads
                     // as "IO").
                     fontFeatures: const [FontFeature.liningFigures()],
-                    color: isToday ? AppColors.espressoDark : AppColors.ink,
+                    color: isToday ? context.colors.espressoDark : context.colors.ink,
                     fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -206,19 +206,22 @@ class _DayMarker extends StatelessWidget {
         return Container(
           width: 24,
           height: 24,
-          decoration: const BoxDecoration(
-            color: AppColors.espressoDark,
+          decoration: BoxDecoration(
+            color: context.colors.espressoDark,
             shape: BoxShape.circle,
           ),
-          child: Icon(day.icon, size: 13, color: AppColors.white),
+          child: Icon(day.icon, size: 13, color: context.colors.onAccent),
         );
       case WeekDayStatus.open:
         return CustomPaint(
-          painter: const _DashedCirclePainter(color: AppColors.taupe),
-          child: const SizedBox(
+          painter: _DashedCirclePainter(
+            color: context.colors.taupe,
+            fill: context.colors.ivoryDim,
+          ),
+          child: SizedBox(
             width: 24,
             height: 24,
-            child: Icon(Icons.add, size: 13, color: AppColors.taupe),
+            child: Icon(Icons.add, size: 13, color: context.colors.taupe),
           ),
         );
     }
@@ -227,13 +230,14 @@ class _DayMarker extends StatelessWidget {
 
 class _DashedCirclePainter extends CustomPainter {
   final Color color;
-  const _DashedCirclePainter({required this.color});
+  final Color fill;
+  const _DashedCirclePainter({required this.color, required this.fill});
 
   @override
   void paint(Canvas canvas, Size size) {
     final radius = math.min(size.width, size.height) / 2 - 0.5;
     final center = size.center(Offset.zero);
-    canvas.drawCircle(center, radius, Paint()..color = AppColors.ivoryDim);
+    canvas.drawCircle(center, radius, Paint()..color = fill);
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -247,7 +251,8 @@ class _DashedCirclePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedCirclePainter old) => old.color != color;
+  bool shouldRepaint(_DashedCirclePainter old) =>
+      old.color != color || old.fill != fill;
 }
 
 class _TomorrowCard extends StatelessWidget {
@@ -261,7 +266,7 @@ class _TomorrowCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: todayCardShadow,
       ),
@@ -278,8 +283,8 @@ class _TomorrowCard extends StatelessWidget {
                       height: 8,
                       decoration: BoxDecoration(
                         color: summary.planned
-                            ? AppColors.sage
-                            : AppColors.taupeSoft,
+                            ? context.colors.sage
+                            : context.colors.taupeSoft,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -289,7 +294,7 @@ class _TomorrowCard extends StatelessWidget {
                         summary.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.labelMedium?.copyWith(color: AppColors.ink),
+                        style: text.labelMedium?.copyWith(color: context.colors.ink),
                       ),
                     ),
                   ],
@@ -299,14 +304,14 @@ class _TomorrowCard extends StatelessWidget {
                   summary.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: AppColors.taupe),
+                  style: text.bodySmall?.copyWith(color: context.colors.taupe),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
           Material(
-            color: AppColors.ivoryWarm,
+            color: context.colors.ivoryWarm,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               onTap: onAction,
@@ -319,7 +324,7 @@ class _TomorrowCard extends StatelessWidget {
                 child: Text(
                   summary.actionLabel,
                   style: text.labelMedium?.copyWith(
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                 ),
               ),

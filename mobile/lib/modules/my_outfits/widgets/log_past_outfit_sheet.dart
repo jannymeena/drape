@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../../today/models/day_plan.dart';
@@ -78,7 +78,7 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
         ..showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: AppColors.espressoDeep,
+            backgroundColor: context.colors.espressoDeep,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -98,7 +98,7 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
         child: FilledButton(
           onPressed: ready ? _save : null,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.espressoDark,
+            backgroundColor: context.colors.espressoDark,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -119,7 +119,7 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
             '${weekdayLong(widget.day)}, ${monthShort(widget.day)} '
             '${widget.day.day} · one piece per slot',
             textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            style: text.bodyMedium?.copyWith(color: context.colors.inkSoft),
           ),
           const SizedBox(height: 16),
           switch (pieces) {
@@ -155,10 +155,10 @@ class _LogPastOutfitSheetState extends ConsumerState<LogPastOutfitSheet> {
                 style: text.bodyMedium,
               ),
             ),
-            _ => const Padding(
+            _ => Padding(
               padding: EdgeInsets.all(32),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.espresso),
+                child: CircularProgressIndicator(color: context.colors.espresso),
               ),
             ),
           },
@@ -196,7 +196,7 @@ class _PieceTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: selected ? AppColors.espresso : Colors.transparent,
+                    color: selected ? context.colors.espresso : Colors.transparent,
                     width: 2,
                   ),
                 ),
@@ -216,16 +216,16 @@ class _PieceTile extends StatelessWidget {
                         thumbnail: true,
                       ),
                       if (selected)
-                        const Positioned(
+                        Positioned(
                           top: 6,
                           right: 6,
                           child: CircleAvatar(
                             radius: 11,
-                            backgroundColor: AppColors.espresso,
+                            backgroundColor: context.colors.espresso,
                             child: Icon(
                               Icons.check,
                               size: 14,
-                              color: AppColors.white,
+                              color: context.colors.onAccent,
                             ),
                           ),
                         ),

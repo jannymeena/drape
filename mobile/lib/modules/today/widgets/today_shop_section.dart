@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'outfit_card.dart';
@@ -67,7 +67,7 @@ class TodayShopSection extends StatelessWidget {
       children: [
         Text(
           'Shop the look',
-          style: AppTypography.sectionTitle,
+          style: AppTypography.sectionTitle(context),
         ),
         if (subtitle case final subtitle? when subtitle.isNotEmpty) ...[
           const SizedBox(height: 4),
@@ -75,7 +75,7 @@ class TodayShopSection extends StatelessWidget {
             subtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.taupe),
+            ).textTheme.bodyMedium?.copyWith(color: context.colors.taupe),
           ),
         ],
         if (shown.isNotEmpty) ...[
@@ -114,7 +114,7 @@ class _PickTile extends StatelessWidget {
     // when it doesn't load — never a drawn garment.
     const placeholder = BrokenImageTile();
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -136,7 +136,7 @@ class _PickTile extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(
-                        color: AppColors.ivoryWarm,
+                        color: context.colors.ivoryWarm,
                         child: pick.imageUrl == null || pick.imageUrl!.isEmpty
                             ? placeholder
                             : ThumbnailImage(
@@ -152,7 +152,7 @@ class _PickTile extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.ivory.withValues(alpha: 0.9),
+                            color: context.colors.ivory.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -161,7 +161,7 @@ class _PickTile extends StatelessWidget {
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
-                                  color: AppColors.ink,
+                                  color: context.colors.ink,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0,
@@ -179,7 +179,7 @@ class _PickTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.ink,
+                      color: context.colors.ink,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -203,7 +203,7 @@ class _GapCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.ivoryDim,
+        color: context.colors.ivoryDim,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -213,7 +213,7 @@ class _GapCard extends StatelessWidget {
             gap.title,
             style: text.headlineSmall?.copyWith(
               fontSize: 20,
-              color: AppColors.espressoDark,
+              color: context.colors.espressoDark,
               fontWeight: FontWeight.w700,
               height: 1.2,
             ),
@@ -226,8 +226,8 @@ class _GapCard extends StatelessWidget {
             child: FilledButton(
               onPressed: onView,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espresso,
-                foregroundColor: AppColors.white,
+                backgroundColor: context.colors.espresso,
+                foregroundColor: context.colors.onAccent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),

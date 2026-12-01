@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/body_shapes.dart';
 import '../models/measurements_draft.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -23,7 +23,7 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
 
   static const _background = Color(0xFF1A120D);
   static const _panel = Color(0xFF2A1D15);
-  static const _gold = AppColors.goldSoft;
+  static const _gold = Color(0xFFEBC07D); // a dark screen by design
   static const _muted = Color(0xFFB8A99C);
 
   @override
@@ -83,7 +83,7 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineLarge!
                               .copyWith(
-                                color: AppColors.white,
+                                color: context.colors.onAccent,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
@@ -144,9 +144,9 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
                                       children: [
                                         TextSpan(
                                           text: value,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.white,
+                                            color: context.colors.onAccent,
                                           ),
                                         ),
                                         TextSpan(text: '  $label'),
@@ -204,7 +204,7 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
                           ),
                           style: FilledButton.styleFrom(
                             backgroundColor: _gold,
-                            foregroundColor: AppColors.espressoDeep,
+                            foregroundColor: context.colors.espressoDeep,
                             shape: const StadiumBorder(),
                           ),
                           child: Row(
@@ -215,7 +215,7 @@ class ShapeAvatarRevealScreen extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleMedium!
                                     .copyWith(
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.espressoDeep,
+                                      color: context.colors.espressoDeep,
                                     ),
                               ),
                               const SizedBox(width: 8),

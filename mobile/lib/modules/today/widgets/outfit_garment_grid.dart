@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'outfit_collage.dart';
@@ -112,7 +112,7 @@ class _Tile extends StatelessWidget {
     Widget tile = ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: ColoredBox(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -129,7 +129,7 @@ class _Tile extends StatelessWidget {
                   alignment: Alignment.bottomLeft,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.88),
+                      color: context.colors.white.withValues(alpha: 0.88),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Padding(
@@ -142,7 +142,7 @@ class _Tile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.labelSmall?.copyWith(
-                          color: AppColors.ink,
+                          color: context.colors.ink,
                           fontSize: 11,
                           letterSpacing: 1.1,
                         ),
@@ -153,12 +153,12 @@ class _Tile extends StatelessWidget {
               ),
             if (more > 0)
               ColoredBox(
-                color: AppColors.espressoDeep.withValues(alpha: 0.45),
+                color: context.colors.espressoDeep.withValues(alpha: 0.45),
                 child: Center(
                   child: Text(
                     '+$more',
                     style: text.titleMedium?.copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

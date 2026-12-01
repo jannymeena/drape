@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
 
 /// The app's standard bottom-sheet modal (the "Plan a day" shell, made
@@ -98,7 +98,7 @@ class AppBottomSheet extends StatelessWidget {
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: Colors.transparent,
-      barrierColor: AppColors.espressoDeep.withValues(alpha: 0.55),
+      barrierColor: context.colors.espressoDeep.withValues(alpha: 0.55),
       builder: builder,
     );
   }
@@ -114,8 +114,8 @@ class AppBottomSheet extends StatelessWidget {
           maxHeight: media.size.height * heightFactor,
         ),
         clipBehavior: Clip.antiAlias,
-        decoration: const BoxDecoration(
-          color: AppColors.ivory,
+        decoration: BoxDecoration(
+          color: context.colors.ivory,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -139,9 +139,9 @@ class AppBottomSheet extends StatelessWidget {
             if (actions != null)
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.ivory.withValues(alpha: 0.95),
+                  color: context.colors.ivory.withValues(alpha: 0.95),
                   border: actionsBorder
-                      ? const Border(top: BorderSide(color: AppColors.sand))
+                      ? Border(top: BorderSide(color: context.colors.sand))
                       : null,
                 ),
                 padding: EdgeInsets.fromLTRB(
@@ -172,7 +172,7 @@ class _Title extends StatelessWidget {
         textAlign: TextAlign.center,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTypography.screenTitle,
+        style: AppTypography.screenTitle(context),
       ),
     );
   }
@@ -190,7 +190,7 @@ class _Grabber extends StatelessWidget {
           width: 40,
           height: 4,
           decoration: BoxDecoration(
-            color: AppColors.taupeSoft.withValues(alpha: 0.6),
+            color: context.colors.taupeSoft.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(999),
           ),
         ),

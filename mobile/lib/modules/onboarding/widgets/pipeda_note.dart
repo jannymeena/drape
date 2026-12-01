@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import 'blueprint_scaffold.dart';
 
 /// The one privacy line used across onboarding: a small lock and
@@ -18,7 +18,7 @@ class PipedaNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.taupe.withValues(alpha: 0.8);
+    final color = context.colors.taupe.withValues(alpha: 0.8);
     final note = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

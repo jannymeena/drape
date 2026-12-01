@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
@@ -82,7 +82,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
         ? null
         : allowanceLeft(h.chats, noun: 'chats', isPro: h.isPro);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         // The ask bar floats over the page: content scrolls behind it.
@@ -90,7 +90,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           children: [
             Positioned.fill(
               child: RefreshIndicator(
-                color: AppColors.espresso,
+                color: context.colors.espresso,
                 onRefresh: () => ref.refresh(stylistHomeProvider.future),
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: composerClearance),
@@ -111,7 +111,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: StylistPill(chatsLeft, dot: AppColors.sage),
+                          child: StylistPill(chatsLeft, dot: context.colors.sage),
                         ),
                       ),
                     Padding(
@@ -170,10 +170,10 @@ class _HomeBody extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 18),
-        const StylistSectionLabel(
+        StylistSectionLabel(
           'Stylist tools',
           trailing: 'SPECIALIZED AI',
-          trailingColor: AppColors.sage,
+          trailingColor: context.colors.sage,
         ),
         const SizedBox(height: 12),
         IntrinsicHeight(
@@ -224,11 +224,11 @@ class _Greeting extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.05),
+            color: context.colors.espressoDark.withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -243,13 +243,13 @@ class _Greeting extends StatelessWidget {
               Container(
                 width: 52,
                 height: 52,
-                decoration: const BoxDecoration(
-                  color: AppColors.sand,
+                decoration: BoxDecoration(
+                  color: context.colors.sand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_awesome,
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                 ),
               ),
               const SizedBox(width: 14),
@@ -261,13 +261,13 @@ class _Greeting extends StatelessWidget {
                       name == null
                           ? 'Hi, I’m your Zoura stylist.'
                           : 'Hi $name, I’m your Zoura stylist.',
-                      style: AppTypography.sectionTitle.copyWith(fontSize: 22),
+                      style: AppTypography.sectionTitle(context).copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'I know your wardrobe, measurements and personal style '
                       'palette. Ask me anything.',
-                      style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                      style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
                     ),
                   ],
                 ),
@@ -278,7 +278,7 @@ class _Greeting extends StatelessWidget {
           Text(
             'WHAT I USE',
             style: t.labelMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 1.6,
             ),
           ),
@@ -335,7 +335,7 @@ class _UseChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.ivoryWarm,
+    color: context.colors.ivoryWarm,
     borderRadius: BorderRadius.circular(999),
     child: InkWell(
       onTap: onTap,
@@ -345,12 +345,12 @@ class _UseChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: AppColors.espressoDark),
+            Icon(icon, size: 16, color: context.colors.espressoDark),
             const SizedBox(width: 6),
             Text(
               label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -376,7 +376,7 @@ class _PromptRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.white,
+    color: context.colors.white,
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -389,13 +389,13 @@ class _PromptRow extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.ivoryWarm,
+                color: context.colors.ivoryWarm,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 _icon(prompt.kind),
                 size: 20,
-                color: AppColors.espressoDark,
+                color: context.colors.espressoDark,
               ),
             ),
             const SizedBox(width: 14),
@@ -406,10 +406,10 @@ class _PromptRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(
                   context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.ink),
+                ).textTheme.bodyLarge?.copyWith(color: context.colors.ink),
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.taupe),
+            Icon(Icons.chevron_right, color: context.colors.taupe),
           ],
         ),
       ),
@@ -436,7 +436,7 @@ class _ToolCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Material(
-      color: AppColors.white,
+      color: context.colors.white,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
@@ -450,24 +450,24 @@ class _ToolCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.ivoryWarm,
+                  color: context.colors.ivoryWarm,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.espressoDark),
+                child: Icon(icon, color: context.colors.espressoDark),
               ),
               const SizedBox(height: 14),
               Text(
                 title,
-                style: AppTypography.sectionTitle.copyWith(fontSize: 20),
+                style: AppTypography.sectionTitle(context).copyWith(fontSize: 20),
               ),
               const SizedBox(height: 4),
               Text(
                 body,
-                style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
               ),
               const Spacer(),
               const SizedBox(height: 12),
-              StylistPill(pill, color: AppColors.sageDim, ink: AppColors.sage),
+              StylistPill(pill, color: context.colors.sageDim, ink: context.colors.sage),
             ],
           ),
         ),
@@ -487,7 +487,7 @@ class _TipCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.sand,
+        color: context.colors.sand,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -496,12 +496,12 @@ class _TipCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.ivory,
+              color: context.colors.ivory,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lightbulb_outline,
-              color: AppColors.espressoDark,
+              color: context.colors.espressoDark,
               size: 28,
             ),
           ),
@@ -513,19 +513,19 @@ class _TipCard extends StatelessWidget {
                 Text(
                   "TODAY'S MICRO-TIP",
                   style: t.labelSmall?.copyWith(
-                    color: AppColors.inkSoft,
+                    color: context.colors.inkSoft,
                     letterSpacing: 1.4,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   tip.title,
-                  style: AppTypography.sectionTitle.copyWith(fontSize: 19),
+                  style: AppTypography.sectionTitle(context).copyWith(fontSize: 19),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   tip.body,
-                  style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                  style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                 ),
               ],
             ),
@@ -579,7 +579,7 @@ class _HomeError extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 40),
     child: Column(
       children: [
-        const Icon(Icons.cloud_off_outlined, size: 36, color: AppColors.taupe),
+        Icon(Icons.cloud_off_outlined, size: 36, color: context.colors.taupe),
         const SizedBox(height: 12),
         Text(
           message ?? "Couldn't reach your stylist.",

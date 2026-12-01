@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../profile/screens/pro_upgrade_sheet.dart';
@@ -33,7 +33,7 @@ class GapAnalyzerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(gapAnalyzerProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -41,7 +41,7 @@ class GapAnalyzerScreen extends ConsumerWidget {
             const StylistHeader(),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.espresso,
+                color: context.colors.espresso,
                 onRefresh: () => ref.refresh(gapAnalyzerProvider.future),
                 child: async.when(
                   loading: () => const _Loading(),
@@ -84,13 +84,13 @@ class _TopRow extends StatelessWidget {
             decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
           )
         else ...[
-          Icon(icon, size: 18, color: AppColors.inkSoft),
+          Icon(icon, size: 18, color: context.colors.inkSoft),
           const SizedBox(width: 8),
         ],
         Text(
           label.toUpperCase(),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: dot ?? AppColors.inkSoft,
+            color: dot ?? context.colors.inkSoft,
             letterSpacing: 1.4,
           ),
         ),
@@ -126,7 +126,7 @@ class _Result extends ConsumerWidget {
         _TopRow(
           label: 'Diagnostic active',
           icon: Icons.insights,
-          dot: AppColors.sage,
+          dot: context.colors.sage,
           pill: g.hiddenGaps > 0 ? 'Top gap free' : null,
         ),
         _ScoreCard(analysis: g),
@@ -137,7 +137,7 @@ class _Result extends ConsumerWidget {
             Expanded(
               child: Text(
                 "What's missing",
-                style: AppTypography.sectionTitle.copyWith(fontSize: 28),
+                style: AppTypography.sectionTitle(context).copyWith(fontSize: 28),
               ),
             ),
             Text(
@@ -145,7 +145,7 @@ class _Result extends ConsumerWidget {
                   ? 'NO GAPS'
                   : '$count GAP${count == 1 ? '' : 'S'} IDENTIFIED',
               style: t.labelSmall?.copyWith(
-                color: AppColors.taupeSoft,
+                color: context.colors.taupeSoft,
                 letterSpacing: 1.2,
               ),
             ),
@@ -156,7 +156,7 @@ class _Result extends ConsumerWidget {
           count == 0
               ? 'Your wardrobe covers what most weeks need. Nice work.'
               : 'Bridge pieces that unlock more outfits from what you already own.',
-          style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+          style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
         ),
         const SizedBox(height: 16),
         for (final gap in g.gaps) ...[
@@ -179,16 +179,16 @@ class _Result extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.verified_user_outlined,
               size: 14,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 'Worked out from your wardrobe — no AI, nothing shared.',
-                style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                style: t.bodySmall?.copyWith(color: context.colors.taupe),
               ),
             ),
           ],
@@ -211,11 +211,11 @@ class _ScoreCard extends StatelessWidget {
     final after = g.scoreAfter ?? score;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.05),
+            color: context.colors.espressoDark.withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -232,21 +232,21 @@ class _ScoreCard extends StatelessWidget {
                   width: 100,
                   height: 100,
                   child: CustomPaint(
-                    painter: _Ring(score / 100),
+                    painter: _Ring(score / 100, context.colors),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             '$score',
-                            style: AppTypography.greeting.copyWith(
+                            style: AppTypography.greeting(context).copyWith(
                               fontSize: 34,
                             ),
                           ),
                           Text(
                             '/100',
                             style: t.labelSmall?.copyWith(
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                             ),
                           ),
                         ],
@@ -262,21 +262,21 @@ class _ScoreCard extends StatelessWidget {
                       Text(
                         'CAPSULE EFFICIENCY',
                         style: t.labelSmall?.copyWith(
-                          color: AppColors.sage,
+                          color: context.colors.sage,
                           letterSpacing: 1.4,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Wardrobe versatility',
-                        style: AppTypography.sectionTitle.copyWith(
+                        style: AppTypography.sectionTitle(context).copyWith(
                           fontSize: 21,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Based on the ${g.itemCount} pieces in your wardrobe.',
-                        style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                        style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                       ),
                     ],
                   ),
@@ -286,20 +286,20 @@ class _ScoreCard extends StatelessWidget {
           ),
           if (g.keyPieces > 0 && after > score)
             Container(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.trending_up,
                     size: 18,
-                    color: AppColors.sage,
+                    color: context.colors.sage,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text.rich(
                       TextSpan(
-                        style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                        style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                         children: [
                           const TextSpan(text: 'Adding '),
                           TextSpan(
@@ -310,9 +310,9 @@ class _ScoreCard extends StatelessWidget {
                           const TextSpan(text: ' lifts versatility to '),
                           TextSpan(
                             text: '$after%',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                             ),
                           ),
                           const TextSpan(text: '.'),
@@ -330,20 +330,21 @@ class _ScoreCard extends StatelessWidget {
 }
 
 class _Ring extends CustomPainter {
-  _Ring(this.value);
+  _Ring(this.value, this.p);
 
   final double value;
+  final AppPalette p;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final stroke = size.width * 0.075;
     final track = Paint()
-      ..color = AppColors.sand
+      ..color = p.sand
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     final arc = Paint()
-      ..color = AppColors.espressoDark
+      ..color = p.espressoDark
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = stroke;
@@ -359,7 +360,7 @@ class _Ring extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ring old) => old.value != value;
+  bool shouldRepaint(_Ring old) => old.value != value || old.p != p;
 }
 
 class _GapCard extends StatelessWidget {
@@ -375,7 +376,7 @@ class _GapCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -385,14 +386,14 @@ class _GapCard extends StatelessWidget {
             children: [
               StylistPill(
                 high ? 'HIGH PRIORITY' : 'MEDIUM PRIORITY',
-                color: high ? AppColors.tanFixed : AppColors.ivoryWarm,
-                ink: high ? AppColors.espresso : AppColors.inkSoft,
+                color: high ? context.colors.tanFixed : context.colors.ivoryWarm,
+                ink: high ? context.colors.espresso : context.colors.inkSoft,
               ),
               const Spacer(),
               Text(
                 gap.label.toUpperCase(),
                 style: t.labelSmall?.copyWith(
-                  color: AppColors.inkSoft,
+                  color: context.colors.inkSoft,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -408,18 +409,18 @@ class _GapCard extends StatelessWidget {
                   width: 72,
                   height: 80,
                   child: ColoredBox(
-                    color: AppColors.ivoryWarm,
+                    color: context.colors.ivoryWarm,
                     child: gap.imageUrl == null
-                        ? const Icon(
+                        ? Icon(
                             Icons.checkroom_outlined,
-                            color: AppColors.taupe,
+                            color: context.colors.taupe,
                           )
                         : ThumbnailImage(
                             imageUrl: gap.imageUrl!,
                             fit: BoxFit.cover,
-                            errorWidget: (_, _, _) => const Icon(
+                            errorWidget: (_, _, _) => Icon(
                               Icons.checkroom_outlined,
-                              color: AppColors.taupe,
+                              color: context.colors.taupe,
                             ),
                           ),
                   ),
@@ -432,12 +433,12 @@ class _GapCard extends StatelessWidget {
                   children: [
                     Text(
                       gap.title,
-                      style: AppTypography.sectionTitle.copyWith(fontSize: 19),
+                      style: AppTypography.sectionTitle(context).copyWith(fontSize: 19),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       gap.reason,
-                      style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                      style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                     ),
                   ],
                 ),
@@ -449,7 +450,7 @@ class _GapCard extends StatelessWidget {
             StylistPill(
               '+${gap.outfitsUnlocked} potential outfits',
               icon: Icons.bolt,
-              color: AppColors.ivoryWarm,
+              color: context.colors.ivoryWarm,
             ),
           ],
           const SizedBox(height: 12),
@@ -458,11 +459,11 @@ class _GapCard extends StatelessWidget {
             height: 46,
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.ivoryHigh),
+                side: BorderSide(color: context.colors.ivoryHigh),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                foregroundColor: AppColors.espressoDark,
+                foregroundColor: context.colors.espressoDark,
               ),
               onPressed: onFind,
               child: const Row(
@@ -493,17 +494,17 @@ class _LockedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.tanFixed.withValues(alpha: 0.45),
+        color: context.colors.tanFixed.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
         children: [
-          const Icon(Icons.lock_outline, color: AppColors.espresso),
+          Icon(Icons.lock_outline, color: context.colors.espresso),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               '$count more gap${count == 1 ? '' : 's'} found. Zoura Pro shows the full analysis.',
-              style: t.bodyMedium?.copyWith(color: AppColors.espressoDark),
+              style: t.bodyMedium?.copyWith(color: context.colors.espressoDark),
             ),
           ),
           TextButton(onPressed: onUnlock, child: const Text('Unlock')),
@@ -523,7 +524,7 @@ class _PlentyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -531,15 +532,15 @@ class _PlentyCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_outline,
-                color: AppColors.sage,
+                color: context.colors.sage,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 'You already have plenty of',
-                style: AppTypography.sectionTitle.copyWith(fontSize: 18),
+                style: AppTypography.sectionTitle(context).copyWith(fontSize: 18),
               ),
             ],
           ),
@@ -551,8 +552,8 @@ class _PlentyCard extends StatelessWidget {
               for (final (label, n) in plenty)
                 StylistPill(
                   '$label ($n)',
-                  color: AppColors.sand,
-                  ink: AppColors.espressoDark,
+                  color: context.colors.sand,
+                  ink: context.colors.espressoDark,
                 ),
             ],
           ),
@@ -583,14 +584,14 @@ class _NotEnough extends ConsumerWidget {
           child: Container(
             width: 150,
             height: 150,
-            decoration: const BoxDecoration(
-              color: AppColors.sand,
+            decoration: BoxDecoration(
+              color: context.colors.sand,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.checkroom_outlined,
               size: 56,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
           ),
         ),
@@ -598,7 +599,7 @@ class _NotEnough extends ConsumerWidget {
         Text(
           'Add ${g.minItems} items so I can find your gaps',
           textAlign: TextAlign.center,
-          style: AppTypography.greeting.copyWith(fontSize: 28),
+          style: AppTypography.greeting(context).copyWith(fontSize: 28),
         ),
         const SizedBox(height: 12),
         Text(
@@ -606,13 +607,13 @@ class _NotEnough extends ConsumerWidget {
           'the bridge pieces worth adding. It needs at least ${g.minItems} of '
           'your own pieces to find meaningful gaps.',
           textAlign: TextAlign.center,
-          style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
+          style: t.bodyLarge?.copyWith(color: context.colors.inkSoft),
         ),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -625,7 +626,7 @@ class _NotEnough extends ConsumerWidget {
                   ),
                   Text(
                     '${g.itemCount} of ${g.minItems} items',
-                    style: t.titleMedium?.copyWith(color: AppColors.espresso),
+                    style: t.titleMedium?.copyWith(color: context.colors.espresso),
                   ),
                 ],
               ),
@@ -635,25 +636,25 @@ class _NotEnough extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: (g.itemCount / g.minItems).clamp(0, 1),
                   minHeight: 10,
-                  backgroundColor: AppColors.ivoryWarm,
-                  color: AppColors.espressoDark,
+                  backgroundColor: context.colors.ivoryWarm,
+                  color: context.colors.espressoDark,
                 ),
               ),
               const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline,
                     size: 16,
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       '$more more piece${more == 1 ? '' : 's'} needed'
                       '${(g.neededHint ?? '').isEmpty ? '' : ' (${g.neededHint})'}',
-                      style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                      style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                     ),
                   ),
                 ],
@@ -674,11 +675,11 @@ class _NotEnough extends ConsumerWidget {
                                 fit: StackFit.expand,
                                 children: [
                                   ColoredBox(
-                                    color: AppColors.ivoryWarm,
+                                    color: context.colors.ivoryWarm,
                                     child: s.imageUrl == null
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.checkroom_outlined,
-                                            color: AppColors.taupe,
+                                            color: context.colors.taupe,
                                           )
                                         : ThumbnailImage(
                                             imageUrl: s.imageUrl!,
@@ -690,7 +691,7 @@ class _NotEnough extends ConsumerWidget {
                                     bottom: 4,
                                     child: StylistPill(
                                       s.label,
-                                      color: AppColors.white,
+                                      color: context.colors.white,
                                     ),
                                   ),
                                 ],
@@ -709,19 +710,19 @@ class _NotEnough extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.ivoryDim,
+            color: context.colors.ivoryDim,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.auto_awesome, color: AppColors.espresso),
+              Icon(Icons.auto_awesome, color: context.colors.espresso),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   "Once unlocked, you'll see your wardrobe versatility score and "
                   'the missing staples that fit what you already own.',
-                  style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                  style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
                 ),
               ),
             ],
@@ -732,7 +733,7 @@ class _NotEnough extends ConsumerWidget {
           height: 54,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.espressoDark,
+              backgroundColor: context.colors.espressoDark,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -765,17 +766,17 @@ class _Loading extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 22,
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.espresso,
+                  color: context.colors.espresso,
                 ),
               ),
               const SizedBox(width: 12),
@@ -786,7 +787,7 @@ class _Loading extends StatelessWidget {
                     Text('Spotting layering bottlenecks…', style: t.titleSmall),
                     Text(
                       'Checking pairings and category coverage',
-                      style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                      style: t.bodySmall?.copyWith(color: context.colors.taupe),
                     ),
                   ],
                 ),
@@ -824,10 +825,10 @@ class _Recovery extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
       children: [
-        const _TopRow(
+        _TopRow(
           label: 'Session recovery',
           icon: Icons.restore,
-          dot: AppColors.gold,
+          dot: context.colors.gold,
         ),
         const SizedBox(height: 12),
         Center(
@@ -835,13 +836,13 @@ class _Recovery extends StatelessWidget {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: AppColors.tanFixed.withValues(alpha: 0.6),
+              color: context.colors.tanFixed.withValues(alpha: 0.6),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.sync_problem_rounded,
               size: 48,
-              color: AppColors.gold,
+              color: context.colors.gold,
             ),
           ),
         ),
@@ -849,7 +850,7 @@ class _Recovery extends StatelessWidget {
         Text(
           "Couldn't finish the analysis",
           textAlign: TextAlign.center,
-          style: AppTypography.greeting.copyWith(fontSize: 28),
+          style: AppTypography.greeting(context).copyWith(fontSize: 28),
         ),
         const SizedBox(height: 10),
         Text(
@@ -859,14 +860,14 @@ class _Recovery extends StatelessWidget {
               : 'Something interrupted the analysis. Your wardrobe is safe — '
                     'try again in a moment.',
           textAlign: TextAlign.center,
-          style: t.bodyLarge?.copyWith(color: AppColors.inkSoft),
+          style: t.bodyLarge?.copyWith(color: context.colors.inkSoft),
         ),
         const SizedBox(height: 28),
         SizedBox(
           height: 54,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.espressoDark,
+              backgroundColor: context.colors.espressoDark,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -881,8 +882,8 @@ class _Recovery extends StatelessWidget {
           height: 54,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.ivoryWarm,
-              foregroundColor: AppColors.espressoDark,
+              backgroundColor: context.colors.ivoryWarm,
+              foregroundColor: context.colors.espressoDark,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

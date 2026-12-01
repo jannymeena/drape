@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_text_field.dart';
 
 /// Password field with a 4-segment strength meter underneath.
@@ -72,10 +72,10 @@ class _StrengthMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = switch (score) {
-      0 => AppColors.taupeSoft,
-      1 => AppColors.error,
-      2 => AppColors.gold,
-      _ => AppColors.sage,
+      0 => context.colors.taupeSoft,
+      1 => context.colors.error,
+      2 => context.colors.gold,
+      _ => context.colors.sage,
     };
     return Row(
       children: List.generate(4, (i) {
@@ -85,7 +85,7 @@ class _StrengthMeter extends StatelessWidget {
             margin: EdgeInsets.only(right: i < 3 ? 6 : 0),
             height: 4,
             decoration: BoxDecoration(
-              color: filled ? fill : AppColors.taupeSoft.withValues(alpha: 0.4),
+              color: filled ? fill : context.colors.taupeSoft.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(2),
             ),
           ),

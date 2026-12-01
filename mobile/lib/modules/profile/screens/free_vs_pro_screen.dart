@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../pro/pro_store.dart';
 import '../widgets/hub_widgets.dart';
 import 'pro_upgrade_sheet.dart';
@@ -29,7 +29,7 @@ class FreeVsProScreen extends ConsumerWidget {
     final limits = ref.watch(planLimitsProvider);
     final store = ref.watch(proStoreProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       appBar: const SubPageAppBar(title: 'Free vs Pro'),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -39,7 +39,7 @@ class FreeVsProScreen extends ConsumerWidget {
             child: FilledButton(
               onPressed: () => showProUpgradeSheet(context, ref),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
+                backgroundColor: context.colors.espressoDark,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -84,10 +84,10 @@ class FreeVsProScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           limits.when(
-            loading: () => const Padding(
+            loading: () => Padding(
               padding: EdgeInsets.all(24),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.espresso),
+                child: CircularProgressIndicator(color: context.colors.espresso),
               ),
             ),
             error: (_, _) => TextButton(
@@ -96,7 +96,7 @@ class FreeVsProScreen extends ConsumerWidget {
             ),
             data: (rows) => Container(
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.colors.white,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -160,7 +160,7 @@ class _PlanHead extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: pro ? AppColors.espressoDark : AppColors.white,
+      color: pro ? context.colors.espressoDark : context.colors.white,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
@@ -170,20 +170,20 @@ class _PlanHead extends StatelessWidget {
           title,
           style: HubText.title(
             context,
-          ).copyWith(color: pro ? AppColors.white : AppColors.ink),
+          ).copyWith(color: pro ? context.colors.onAccent : context.colors.ink),
         ),
         const SizedBox(height: 6),
         Text(
           price,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: pro ? AppColors.white : AppColors.ink,
+            color: pro ? context.colors.onAccent : context.colors.ink,
           ),
         ),
         Text(
           note,
           style: HubText.subtitle(
             context,
-          ).copyWith(color: pro ? AppColors.brandText : AppColors.inkSoft),
+          ).copyWith(color: pro ? context.colors.brandText : context.colors.inkSoft),
         ),
       ],
     ),
@@ -239,7 +239,7 @@ class _Row extends StatelessWidget {
               pro,
               textAlign: TextAlign.center,
               style: style.copyWith(
-                color: header ? null : AppColors.sage,
+                color: header ? null : context.colors.sage,
                 fontWeight: FontWeight.w700,
               ),
             ),

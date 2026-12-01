@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 
 /// Session-scoped dismissal for [LowCountWarningBanner] — the mockup's close X
 /// hides it until the next app launch (no backend persistence, unlike the
@@ -39,7 +39,7 @@ class LowCountWarningBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8EC),
+        color: context.colors.cream,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _amber),
       ),
@@ -104,7 +104,7 @@ class LowCountWarningBanner extends StatelessWidget {
                   'SCAN MORE ITEMS',
                   textAlign: TextAlign.center,
                   style: textTheme.titleSmall?.copyWith(
-                    color: AppColors.white,
+                    color: context.colors.onAccent,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),

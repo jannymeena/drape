@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import '../../../shared/widgets/thumbnail_image.dart';
 
@@ -132,23 +132,25 @@ class _Sized extends StatelessWidget {
 /// it, so the grid shows where each photo goes before it arrives. (From a
 /// thumbnail on the phone it's gone before the eye notices.)
 class WardrobePictureLoading extends StatelessWidget {
-  const WardrobePictureLoading({super.key, this.surface = AppColors.ivoryWarm});
+  const WardrobePictureLoading({super.key, this.surface});
 
-  final Color surface;
+  /// The placeholder's fill; the theme's warm ivory when null.
+  final Color? surface;
 
   @override
   Widget build(BuildContext context) {
+    final surface = this.surface ?? context.colors.ivoryWarm;
     return Semantics(
       label: 'Loading the picture',
       child: ColoredBox(
         color: surface,
-        child: const Center(
+        child: Center(
           child: SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.taupe,
+              color: context.colors.taupe,
             ),
           ),
         ),
@@ -166,14 +168,14 @@ class WardrobePictureProcessing extends StatelessWidget {
     return Semantics(
       label: 'Preparing the picture',
       child: ColoredBox(
-        color: AppColors.ivory.withValues(alpha: 0.45),
-        child: const Center(
+        color: context.colors.ivory.withValues(alpha: 0.45),
+        child: Center(
           child: SizedBox(
             width: 28,
             height: 28,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: AppColors.espresso,
+              color: context.colors.espresso,
             ),
           ),
         ),

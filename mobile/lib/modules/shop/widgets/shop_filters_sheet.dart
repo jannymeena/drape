@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../profile/widgets/hub_widgets.dart';
 import '../../profile/widgets/profile_edit_sheet.dart' show SheetHeading;
@@ -185,8 +185,8 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                   ? null
                   : () => Navigator.of(context).pop(_f),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.espressoDark,
-                disabledBackgroundColor: AppColors.taupeSoft,
+                backgroundColor: context.colors.espressoDark,
+                disabledBackgroundColor: context.colors.taupeSoft,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -258,12 +258,12 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: shopSwatches[c] ?? AppColors.sand,
+                          color: shopSwatches[c] ?? context.colors.sand,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _f.colours.contains(c)
-                                ? AppColors.espressoDark
-                                : AppColors.taupeSoft,
+                                ? context.colors.espressoDark
+                                : context.colors.taupeSoft,
                             width: _f.colours.contains(c) ? 3 : 1,
                           ),
                         ),
@@ -274,8 +274,8 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                                 color:
                                     (shopSwatches[c]?.computeLuminance() ?? 1) >
                                         0.5
-                                    ? AppColors.ink
-                                    : AppColors.white,
+                                    ? context.colors.ink
+                                    : context.colors.onAccent,
                               )
                             : null,
                       ),
@@ -301,8 +301,8 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
             min: 0,
             max: ShopFilters.priceCeiling,
             divisions: 50,
-            activeColor: AppColors.espressoDark,
-            inactiveColor: AppColors.sand,
+            activeColor: context.colors.espressoDark,
+            inactiveColor: context.colors.sand,
             onChanged: (r) => _set(
               _f.copyWith(
                 priceMin: () => r.start <= 0 ? null : r.start,
@@ -336,7 +336,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
+              color: context.colors.ivoryDim,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -346,7 +346,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                       ? Icons.info_outline
                       : Icons.verified_outlined,
                   size: 18,
-                  color: AppColors.sage,
+                  color: context.colors.sage,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -373,7 +373,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.colors.white,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -421,8 +421,8 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                           ? Icons.radio_button_checked
                           : Icons.radio_button_off,
                       color: _f.sort == value
-                          ? AppColors.espressoDark
-                          : AppColors.taupe,
+                          ? context.colors.espressoDark
+                          : context.colors.taupe,
                     ),
                   ],
                 ),
@@ -458,15 +458,15 @@ class _Chips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: selected.contains(value)
-                  ? AppColors.espressoDark
-                  : AppColors.ivoryWarm,
+                  ? context.colors.espressoDark
+                  : context.colors.ivoryWarm,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (selected.contains(value)) ...[
-                  const Icon(Icons.check, size: 16, color: AppColors.white),
+                  Icon(Icons.check, size: 16, color: context.colors.onAccent),
                   const SizedBox(width: 6),
                 ],
                 Text(
@@ -474,8 +474,8 @@ class _Chips extends StatelessWidget {
                   style: HubText.title(context).copyWith(
                     fontSize: 14,
                     color: selected.contains(value)
-                        ? AppColors.white
-                        : AppColors.ink,
+                        ? context.colors.onAccent
+                        : context.colors.ink,
                   ),
                 ),
               ],

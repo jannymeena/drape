@@ -197,13 +197,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       Text.rich(
                         TextSpan(
                           style: AuthText.legal(context),
-                          children: const [
+                          children: [
                             TextSpan(text: 'By continuing, you agree to our '),
-                            TextSpan(text: 'Terms', style: AuthText.link),
+                            TextSpan(text: 'Terms', style: AuthText.link(context)),
                             TextSpan(text: ' and '),
                             TextSpan(
                               text: 'Privacy Policy',
-                              style: AuthText.link,
+                              style: AuthText.link(context),
                             ),
                             TextSpan(text: '.'),
                           ],
@@ -224,9 +224,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           child: Text.rich(
                             TextSpan(
                               style: AuthText.footer(context),
-                              children: const [
+                              children: [
                                 TextSpan(text: 'Already have an account?  '),
-                                TextSpan(text: 'Sign In', style: AuthText.link),
+                                TextSpan(text: 'Sign In', style: AuthText.link(context)),
                               ],
                             ),
                           ),

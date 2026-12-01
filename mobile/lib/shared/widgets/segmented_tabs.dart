@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// One option in a [SegmentedTabs]; [count] (optional) shows beside it — in
 /// an espresso badge when selected, plain grey otherwise.
@@ -30,7 +30,7 @@ class SegmentedTabs extends StatelessWidget {
       height: 52,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -72,7 +72,7 @@ class _Segment extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: selected ? AppColors.white : Colors.transparent,
+            color: selected ? context.colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             boxShadow: selected
                 ? const [
@@ -94,7 +94,7 @@ class _Segment extends StatelessWidget {
                 style: text.bodyLarge?.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: selected ? AppColors.espresso : AppColors.inkSoft,
+                  color: selected ? context.colors.espresso : context.colors.inkSoft,
                 ),
               ),
               if (count != null) ...[
@@ -106,13 +106,13 @@ class _Segment extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           '$count',
                           style: text.labelSmall?.copyWith(
-                            color: AppColors.white,
+                            color: context.colors.onAccent,
                             letterSpacing: 0,
                           ),
                         ),
@@ -120,7 +120,7 @@ class _Segment extends StatelessWidget {
                     : Text(
                         '$count',
                         style: text.labelMedium?.copyWith(
-                          color: AppColors.taupe,
+                          color: context.colors.taupe,
                         ),
                       ),
               ],

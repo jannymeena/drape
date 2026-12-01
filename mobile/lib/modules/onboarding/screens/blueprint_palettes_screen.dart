@@ -3,7 +3,7 @@ import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_chip.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -49,7 +49,7 @@ class _BlueprintPalettesScreenState
     final picked = await showModalBottomSheet<Set<String>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -178,11 +178,11 @@ class _PaletteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Material(
-      color: selected ? const Color(0xFFFDF5EE) : AppColors.white,
+      color: selected ? const Color(0xFFFDF5EE) : context.colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: selected ? AppColors.espresso : Colors.transparent,
+          color: selected ? context.colors.espresso : Colors.transparent,
           width: 2,
         ),
       ),
@@ -210,8 +210,8 @@ class _PaletteCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: dots[i],
                             shape: BoxShape.circle,
-                            border: dots[i] == AppColors.white
-                                ? Border.all(color: AppColors.taupeSoft)
+                            border: dots[i] == context.colors.white
+                                ? Border.all(color: context.colors.taupeSoft)
                                 : null,
                             boxShadow: const [
                               BoxShadow(
@@ -234,7 +234,7 @@ class _PaletteCard extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.55,
-                  color: selected ? AppColors.espresso : _cardInk,
+                  color: selected ? context.colors.espresso : _cardInk,
                 ),
               ),
             ],
@@ -296,7 +296,7 @@ class _AvoidRow extends StatelessWidget {
           height: 56,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: BorderRadius.circular(12),
             boxShadow: _cardShadow,
           ),
@@ -317,7 +317,7 @@ class _AvoidRow extends StatelessWidget {
                         style: body.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.taglineGrey,
+                          color: context.colors.taglineGrey,
                         ),
                       ),
                     ],
@@ -328,7 +328,7 @@ class _AvoidRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Material(
-                color: AppColors.sand,
+                color: context.colors.sand,
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -339,10 +339,10 @@ class _AvoidRow extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.add,
                           size: 14,
-                          color: AppColors.espresso,
+                          color: context.colors.espresso,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -350,7 +350,7 @@ class _AvoidRow extends StatelessWidget {
                           style: body.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.espresso,
+                            color: context.colors.espresso,
                           ),
                         ),
                       ],
@@ -370,7 +370,7 @@ class _AvoidRow extends StatelessWidget {
                   style: body.copyWith(
                     fontSize: 11,
                     fontStyle: FontStyle.italic,
-                    color: AppColors.taglineGrey,
+                    color: context.colors.taglineGrey,
                   ),
                 )
               : Wrap(
@@ -408,7 +408,7 @@ class _AvoidChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
       decoration: BoxDecoration(
-        color: AppColors.ivoryWarm,
+        color: context.colors.ivoryWarm,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -431,9 +431,9 @@ class _AvoidChip extends StatelessWidget {
             child: InkResponse(
               onTap: onRemove,
               radius: 14,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(2),
-                child: Icon(Icons.close, size: 14, color: AppColors.inkSoft),
+                child: Icon(Icons.close, size: 14, color: context.colors.inkSoft),
               ),
             ),
           ),
@@ -457,7 +457,7 @@ class _ColourDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.6)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.6)),
       ),
     );
   }
@@ -492,7 +492,7 @@ class _AvoidSheetState extends State<_AvoidSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.taupeSoft,
+                  color: context.colors.taupeSoft,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -530,7 +530,7 @@ class _AvoidSheetState extends State<_AvoidSheet> {
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(_picked),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.espresso,
+                  backgroundColor: context.colors.espresso,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -540,7 +540,7 @@ class _AvoidSheetState extends State<_AvoidSheet> {
                   style: body.copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.white,
+                    color: context.colors.onAccent,
                   ),
                 ),
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/shimmer_skeleton.dart';
@@ -16,14 +16,14 @@ class StylistMark extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 36,
     height: 36,
-    decoration: const BoxDecoration(
-      color: AppColors.sand,
+    decoration: BoxDecoration(
+      color: context.colors.sand,
       shape: BoxShape.circle,
     ),
-    child: const Icon(
+    child: Icon(
       Icons.auto_awesome,
       size: 18,
-      color: AppColors.espressoDark,
+      color: context.colors.espressoDark,
     ),
   );
 }
@@ -53,8 +53,8 @@ class UserBubble extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(maxWidth: 300),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: const BoxDecoration(
-              color: AppColors.espresso,
+            decoration: BoxDecoration(
+              color: context.colors.espresso,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(22),
                 topRight: Radius.circular(22),
@@ -72,16 +72,16 @@ class UserBubble extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.photo_outlined,
                           size: 16,
-                          color: AppColors.brandText,
+                          color: context.colors.brandText,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Photo attached',
                           style: t.labelMedium?.copyWith(
-                            color: AppColors.brandText,
+                            color: context.colors.brandText,
                           ),
                         ),
                       ],
@@ -89,7 +89,7 @@ class UserBubble extends StatelessWidget {
                   ),
                 Text(
                   text,
-                  style: t.bodyLarge?.copyWith(color: AppColors.white),
+                  style: t.bodyLarge?.copyWith(color: context.colors.onAccent),
                 ),
               ],
             ),
@@ -100,7 +100,7 @@ class UserBubble extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6, right: 4),
             child: Text(
               status!,
-              style: t.labelSmall?.copyWith(color: AppColors.taupe),
+              style: t.labelSmall?.copyWith(color: context.colors.taupe),
             ),
           ),
       ],
@@ -124,7 +124,7 @@ class StylistBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.colors.white,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(6),
               topRight: Radius.circular(22),
@@ -133,7 +133,7 @@ class StylistBubble extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.espressoDark.withValues(alpha: 0.04),
+                color: context.colors.espressoDark.withValues(alpha: 0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -150,17 +150,21 @@ class StylistBubble extends StatelessWidget {
 String weatherCaption(WeatherContext w) =>
     '${w.tempC.round()}°C ${w.condition.toLowerCase()} · curated'.toUpperCase();
 
-Widget _photo(String? url, {BoxFit fit = BoxFit.cover}) => ColoredBox(
-  color: AppColors.ivoryWarm,
+Widget _photo(
+  BuildContext context,
+  String? url, {
+  BoxFit fit = BoxFit.cover,
+}) => ColoredBox(
+  color: context.colors.ivoryWarm,
   child: url == null || url.isEmpty
-      ? const Center(
-          child: Icon(Icons.checkroom_outlined, color: AppColors.taupe),
+      ? Center(
+          child: Icon(Icons.checkroom_outlined, color: context.colors.taupe),
         )
       : ThumbnailImage(
           imageUrl: url,
           fit: fit,
-          errorWidget: (_, _, _) => const Center(
-            child: Icon(Icons.checkroom_outlined, color: AppColors.taupe),
+          errorWidget: (_, _, _) => Center(
+            child: Icon(Icons.checkroom_outlined, color: context.colors.taupe),
           ),
         ),
 );
@@ -189,11 +193,11 @@ class ChatOutfitCard extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.06),
+            color: context.colors.espressoDark.withValues(alpha: 0.06),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -205,7 +209,7 @@ class ChatOutfitCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            color: AppColors.ivoryDim,
+            color: context.colors.ivoryDim,
             padding: const EdgeInsets.all(10),
             child: GridView.count(
               crossAxisCount: 2,
@@ -221,7 +225,7 @@ class ChatOutfitCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        _photo(it.imageUrl, fit: BoxFit.cover),
+                        _photo(context, it.imageUrl, fit: BoxFit.cover),
                         Positioned(
                           left: 6,
                           bottom: 6,
@@ -231,13 +235,13 @@ class ChatOutfitCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.white.withValues(alpha: 0.94),
+                              color: context.colors.white.withValues(alpha: 0.94),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               it.label,
                               style: t.labelSmall?.copyWith(
-                                color: AppColors.espressoDark,
+                                color: context.colors.espressoDark,
                                 letterSpacing: 0.8,
                                 fontSize: 10,
                               ),
@@ -267,13 +271,13 @@ class ChatOutfitCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.ivoryWarm,
+                          color: context.colors.ivoryWarm,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           outfit.tag!.toUpperCase(),
                           style: t.labelSmall?.copyWith(
-                            color: AppColors.inkSoft,
+                            color: context.colors.inkSoft,
                             letterSpacing: 1,
                           ),
                         ),
@@ -282,16 +286,16 @@ class ChatOutfitCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.thermostat,
                             size: 14,
-                            color: AppColors.sage,
+                            color: context.colors.sage,
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '${weather!.tempC.round()}°C Match',
                             style: t.labelSmall?.copyWith(
-                              color: AppColors.sage,
+                              color: context.colors.sage,
                             ),
                           ),
                         ],
@@ -303,7 +307,7 @@ class ChatOutfitCard extends StatelessWidget {
                   outfit.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sectionTitle.copyWith(fontSize: 21),
+                  style: AppTypography.sectionTitle(context).copyWith(fontSize: 21),
                 ),
                 if (outfit.note.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -311,7 +315,7 @@ class ChatOutfitCard extends StatelessWidget {
                     outfit.note,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                    style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -321,11 +325,11 @@ class ChatOutfitCard extends StatelessWidget {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: outfit.worn
-                          ? AppColors.sageDim
-                          : AppColors.espressoDark,
+                          ? context.colors.sageDim
+                          : context.colors.espressoDark,
                       foregroundColor: outfit.worn
-                          ? AppColors.sage
-                          : AppColors.white,
+                          ? context.colors.sage
+                          : context.colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -359,11 +363,11 @@ class ChatLookCard extends StatelessWidget {
       width: width,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espressoDark.withValues(alpha: 0.06),
+            color: context.colors.espressoDark.withValues(alpha: 0.06),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -381,13 +385,13 @@ class ChatLookCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.tanFixed.withValues(alpha: 0.6),
+                  color: context.colors.tanFixed.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   'TO BUY',
                   style: t.labelSmall?.copyWith(
-                    color: AppColors.espresso,
+                    color: context.colors.espresso,
                     letterSpacing: 1,
                   ),
                 ),
@@ -396,7 +400,7 @@ class ChatLookCard extends StatelessWidget {
               Text(
                 look.totalLabel,
                 style: t.labelLarge?.copyWith(
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -405,13 +409,13 @@ class ChatLookCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             look.name,
-            style: AppTypography.sectionTitle.copyWith(fontSize: 21),
+            style: AppTypography.sectionTitle(context).copyWith(fontSize: 21),
           ),
           if (look.note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               look.note,
-              style: t.bodyMedium?.copyWith(color: AppColors.inkSoft),
+              style: t.bodyMedium?.copyWith(color: context.colors.inkSoft),
             ),
           ],
           const SizedBox(height: 12),
@@ -423,7 +427,7 @@ class ChatLookCard extends StatelessWidget {
                   child: SizedBox(
                     width: 52,
                     height: 52,
-                    child: _photo(item.imageUrl),
+                    child: _photo(context, item.imageUrl),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -441,7 +445,7 @@ class ChatLookCard extends StatelessWidget {
                         '${item.brand} · ${item.priceLabel}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                        style: t.bodySmall?.copyWith(color: context.colors.taupe),
                       ),
                     ],
                   ),
@@ -525,13 +529,13 @@ class _ThinkingCardState extends State<ThinkingCard> {
                       child: Text(
                         steps[_step % steps.length],
                         key: ValueKey(_step % steps.length),
-                        style: t.titleMedium?.copyWith(color: AppColors.ink),
+                        style: t.titleMedium?.copyWith(color: context.colors.ink),
                       ),
                     ),
                     if (pieces > 0)
                       Text(
                         'Scanning $pieces catalogued piece${pieces == 1 ? '' : 's'}',
-                        style: t.bodySmall?.copyWith(color: AppColors.taupe),
+                        style: t.bodySmall?.copyWith(color: context.colors.taupe),
                       ),
                   ],
                 ),
@@ -545,7 +549,7 @@ class _ThinkingCardState extends State<ThinkingCard> {
           child: Text(
             'DRAFTING ENSEMBLES',
             style: t.labelMedium?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.colors.inkSoft,
               letterSpacing: 1.6,
             ),
           ),
@@ -577,7 +581,7 @@ class _SkeletonCard extends StatelessWidget {
     width: 240,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: AppColors.ivoryDim,
+      color: context.colors.ivoryDim,
       borderRadius: BorderRadius.circular(24),
     ),
     child: const Column(
@@ -634,8 +638,8 @@ class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
               child: Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.espressoDark,
+                decoration: BoxDecoration(
+                  color: context.colors.espressoDark,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -672,14 +676,14 @@ class InterruptedCard extends StatelessWidget {
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: context.colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: const Border(
-                top: BorderSide(color: AppColors.tanFixed, width: 3),
+              border: Border(
+                top: BorderSide(color: context.colors.tanFixed, width: 3),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.espressoDark.withValues(alpha: 0.05),
+                  color: context.colors.espressoDark.withValues(alpha: 0.05),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -695,13 +699,13 @@ class InterruptedCard extends StatelessWidget {
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
-                        color: AppColors.errorContainer,
+                      decoration: BoxDecoration(
+                        color: context.colors.errorContainer,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         offline ? Icons.wifi_off_rounded : Icons.error_outline,
-                        color: AppColors.error,
+                        color: context.colors.error,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -713,7 +717,7 @@ class InterruptedCard extends StatelessWidget {
                             offline
                                 ? 'Connection interrupted'
                                 : "Couldn't answer just now",
-                            style: AppTypography.sectionTitle.copyWith(
+                            style: AppTypography.sectionTitle(context).copyWith(
                               fontSize: 20,
                             ),
                           ),
@@ -724,7 +728,7 @@ class InterruptedCard extends StatelessWidget {
                                 : (message ??
                                       'Something went wrong. Your message is saved.'),
                             style: t.bodyMedium?.copyWith(
-                              color: AppColors.inkSoft,
+                              color: context.colors.inkSoft,
                             ),
                           ),
                         ],
@@ -736,13 +740,13 @@ class InterruptedCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.ivoryDim,
+                    color: context.colors.ivoryDim,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     "Try again when you're ready — this week's chat allowance "
                     "hasn't been used.",
-                    style: t.bodySmall?.copyWith(color: AppColors.inkSoft),
+                    style: t.bodySmall?.copyWith(color: context.colors.inkSoft),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -750,8 +754,8 @@ class InterruptedCard extends StatelessWidget {
                   height: 48,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.sand,
-                      foregroundColor: AppColors.espressoDark,
+                      backgroundColor: context.colors.sand,
+                      foregroundColor: context.colors.espressoDark,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -766,7 +770,7 @@ class InterruptedCard extends StatelessWidget {
                   child: Text(
                     'Browse Wardrobe →',
                     style: t.labelLarge?.copyWith(
-                      color: AppColors.espressoDark,
+                      color: context.colors.espressoDark,
                     ),
                   ),
                 ),

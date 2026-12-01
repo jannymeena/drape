@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/app_settings.dart';
 import '../profile_hub_service.dart';
 import '../settings_service.dart';
@@ -88,7 +88,7 @@ class _NotificationsPreferencesScreenState
   Widget build(BuildContext context) {
     final async = ref.watch(settingsProvider);
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -98,8 +98,8 @@ class _NotificationsPreferencesScreenState
               title: 'Notifications', onBack: () => context.pop()),
             Expanded(
               child: async.when(
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: AppColors.espresso),
+                loading: () => Center(
+                  child: CircularProgressIndicator(color: context.colors.espresso),
                 ),
                 error: (e, _) => _ErrorState(
                   message: e is ApiException
@@ -155,7 +155,7 @@ class _NotificationsPreferencesScreenState
                                         .textTheme
                                         .labelSmall
                                         ?.copyWith(
-                                          color: AppColors.taupe,
+                                          color: context.colors.taupe,
                                           letterSpacing: 1.2,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -173,11 +173,11 @@ class _NotificationsPreferencesScreenState
                                         .textTheme
                                         .labelSmall
                                         ?.copyWith(
-                                          color: AppColors.gold,
+                                          color: context.colors.gold,
                                           letterSpacing: 1.2,
                                           fontWeight: FontWeight.w700,
                                           decoration: TextDecoration.underline,
-                                          decorationColor: AppColors.gold,
+                                          decorationColor: context.colors.gold,
                                         ),
                                   ),
                                 ],
@@ -234,7 +234,7 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       label,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: AppColors.taupe,
+            color: context.colors.taupe,
             letterSpacing: 1.4,
             fontWeight: FontWeight.w700,
           ),
@@ -264,9 +264,9 @@ class _ToggleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.4)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.4)),
       ),
       child: Column(
         children: [
@@ -275,12 +275,12 @@ class _ToggleCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.ivoryWarm,
+                decoration: BoxDecoration(
+                  color: context.colors.ivoryWarm,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, color: AppColors.espresso, size: 18),
+                child: Icon(icon, color: context.colors.espresso, size: 18),
               ),
               const SizedBox(width: 12),
               Expanded(

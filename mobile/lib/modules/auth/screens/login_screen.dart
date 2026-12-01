@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../../../shared/widgets/drape_text_field.dart';
@@ -199,7 +199,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: Text(
                             'Forgot password?',
                             style: AuthText.legal(context).copyWith(
-                              color: AppColors.espresso,
+                              color: context.colors.espresso,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -220,11 +220,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: Text.rich(
                             TextSpan(
                               style: AuthText.footer(context),
-                              children: const [
+                              children: [
                                 TextSpan(text: 'No account?  '),
                                 TextSpan(
                                   text: 'Create one free',
-                                  style: AuthText.link,
+                                  style: AuthText.link(context),
                                 ),
                               ],
                             ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../models/today_dashboard.dart';
 
 /// Backend vocabulary: clear | cloudy | fog | rain | snow | thunderstorm |
@@ -54,9 +54,9 @@ class TodayContextChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final weather = tone == TodayChipTone.weather;
-    final bg = weather ? AppColors.mist : AppColors.ivoryWarm;
-    final fg = weather ? AppColors.mistInk : AppColors.ink;
-    final iconColor = weather ? AppColors.mistInk : AppColors.espressoDark;
+    final bg = weather ? context.colors.mist : context.colors.ivoryWarm;
+    final fg = weather ? context.colors.mistInk : context.colors.ink;
+    final iconColor = weather ? context.colors.mistInk : context.colors.espressoDark;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -111,7 +111,7 @@ class WeatherAttributionLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: AppColors.taupe,
+      color: context.colors.taupe,
       letterSpacing: 0.2,
     );
     return Semantics(

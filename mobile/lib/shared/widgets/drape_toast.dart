@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Styled confirmation toast — the floating sage pill from the
 /// `item_added_success_toast` mockup: leading icon, bold white message,
@@ -12,7 +12,7 @@ void showDrapeToast(
   String message, {
   IconData icon = Icons.check_circle,
   String? trailing,
-  Color background = AppColors.sage,
+  Color? background,
   Duration duration = const Duration(seconds: 2),
 }) => showDrapeToastOn(
   ScaffoldMessenger.of(context),
@@ -31,28 +31,29 @@ void showDrapeToastOn(
   String message, {
   IconData icon = Icons.check_circle,
   String? trailing,
-  Color background = AppColors.sage,
+  Color? background,
   Duration duration = const Duration(seconds: 2),
 }) {
+  final c = messenger.context.colors;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: background,
+        backgroundColor: background ?? c.sage,
         duration: duration,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         content: Row(
           children: [
-            Icon(icon, color: AppColors.white, size: 18),
+            Icon(icon, color: c.onAccent, size: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  color: AppColors.white,
+                style: TextStyle(
+                  color: c.onAccent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -62,7 +63,7 @@ void showDrapeToastOn(
               Text(
                 trailing,
                 style: TextStyle(
-                  color: AppColors.white.withValues(alpha: 0.85),
+                  color: c.onAccent.withValues(alpha: 0.85),
                   fontSize: 12,
                 ),
               ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import '../widgets/faq_accordion.dart';
 import 'contact_us_screen.dart';
@@ -227,7 +227,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
       for (final (key, label, _) in faqTopics) (key, label),
     ];
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: context.colors.ivory,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -291,9 +291,9 @@ class _FaqsScreenState extends State<FaqsScreen> {
                   DrapeButton(
                     label: 'Contact Support',
                     onPressed: () => context.goNamed(ContactUsScreen.name),
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.mail_outline,
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       size: 18,
                     ),
                   ),
@@ -313,7 +313,7 @@ class _HeroBanner extends StatelessWidget {
     return Container(
       height: 100,
       decoration: BoxDecoration(
-        color: AppColors.espressoDeep,
+        color: context.colors.espressoDeep,
         borderRadius: BorderRadius.circular(14),
       ),
       alignment: Alignment.bottomLeft,
@@ -321,7 +321,7 @@ class _HeroBanner extends StatelessWidget {
       child: Text(
         'Atelier Assistance',
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.brandText,
+              color: context.colors.brandText,
               fontStyle: FontStyle.italic,
             ),
       ),
@@ -341,13 +341,13 @@ class _SearchField extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft.withValues(alpha: 0.5)),
+        border: Border.all(color: context.colors.taupeSoft.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppColors.taupe, size: 20),
+          Icon(Icons.search, color: context.colors.taupe, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -360,7 +360,7 @@ class _SearchField extends StatelessWidget {
                 hintText: 'Search FAQs...',
                 hintStyle: Theme.of(
                   context,
-                ).textTheme.bodyMedium?.copyWith(color: AppColors.taupe),
+                ).textTheme.bodyMedium?.copyWith(color: context.colors.taupe),
               ),
             ),
           ),
@@ -383,7 +383,7 @@ class _CategoryPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.espresso : AppColors.tanFixed,
+      color: selected ? context.colors.espresso : context.colors.tanFixed,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -394,7 +394,7 @@ class _CategoryPill extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: selected ? AppColors.white : AppColors.inkSoft,
+                    color: selected ? context.colors.onAccent : context.colors.inkSoft,
                     fontWeight: FontWeight.w600,
                   ),
             ),

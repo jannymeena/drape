@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/config/feature_flags.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_button.dart';
 import 'auth_text.dart';
 
@@ -60,12 +60,12 @@ class _OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: AppColors.taupeSoft, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.taupeSoft, thickness: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text('or', style: AuthText.divider(context)),
         ),
-        const Expanded(child: Divider(color: AppColors.taupeSoft, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.taupeSoft, thickness: 1)),
       ],
     );
   }

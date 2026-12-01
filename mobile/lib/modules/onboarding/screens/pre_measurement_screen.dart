@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/analytics_screen_view.dart';
 import '../../../shared/widgets/drape_app_bar.dart';
 import '../../../shared/widgets/drape_button.dart';
@@ -50,13 +50,13 @@ class PreMeasurementScreen extends ConsumerWidget {
               margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.tanFixed,
+                color: context.colors.tanFixed,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 'STEP 2 OF 3',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.espressoDark,
+                  color: context.colors.espressoDark,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -77,7 +77,7 @@ class PreMeasurementScreen extends ConsumerWidget {
                 TextSpan(
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppColors.ink),
+                  ).textTheme.bodyMedium?.copyWith(color: context.colors.ink),
                   children: const [
                     TextSpan(
                       text:
@@ -99,11 +99,11 @@ class PreMeasurementScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
                   height: 200,
-                  color: AppColors.espressoDark.withValues(alpha: 0.9),
+                  color: context.colors.espressoDark.withValues(alpha: 0.9),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.accessibility_new,
-                    color: AppColors.tan,
+                    color: context.colors.tan,
                     size: 80,
                   ),
                 ),
@@ -135,9 +135,9 @@ class PreMeasurementScreen extends ConsumerWidget {
                       .capture(AnalyticsEvents.measurementsStarted);
                   context.pushNamed(HeightInputScreen.name);
                 },
-                leading: const Icon(
+                leading: Icon(
                   Icons.arrow_forward,
-                  color: AppColors.white,
+                  color: context.colors.onAccent,
                   size: 18,
                 ),
               ),
@@ -150,7 +150,7 @@ class PreMeasurementScreen extends ConsumerWidget {
                       Text(
                         'Skip for now',
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.inkSoft,
+                          color: context.colors.inkSoft,
                         ),
                       ),
                       Text(
@@ -186,21 +186,21 @@ class _ValueProp extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.taupeSoft),
+        border: Border.all(color: context.colors.taupeSoft),
       ),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(icon, color: AppColors.espresso, size: 18),
+            child: Icon(icon, color: context.colors.espresso, size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(

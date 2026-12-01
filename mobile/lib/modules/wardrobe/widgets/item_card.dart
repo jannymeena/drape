@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/garment_placeholder.dart';
 import 'wardrobe_picture.dart';
 
@@ -92,14 +92,14 @@ class ItemCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.tanFixed,
+                          color: context.colors.tanFixed,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           'STARTER',
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: AppColors.espressoDark,
+                                    color: context.colors.espressoDark,
                                     letterSpacing: 1.2,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -114,14 +114,14 @@ class ItemCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.white.withValues(alpha: 0.85),
+                          color: context.colors.white.withValues(alpha: 0.85),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           item.favorited ? Icons.star : Icons.star_border,
                           color: item.favorited
-                              ? AppColors.gold
-                              : AppColors.espresso,
+                              ? context.colors.gold
+                              : context.colors.espresso,
                           size: 18,
                         ),
                       ),
@@ -134,7 +134,7 @@ class ItemCard extends StatelessWidget {
             Text(
               item.category.toUpperCase(),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.taupe,
+                    color: context.colors.taupe,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w700,
                   ),

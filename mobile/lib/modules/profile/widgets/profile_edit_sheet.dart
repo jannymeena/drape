@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../../today/today_controller.dart';
@@ -148,18 +148,18 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
               child: FilledButton(
                 onPressed: _saving || !widget.canSave ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.espresso,
+                  backgroundColor: context.colors.espresso,
                   disabledBackgroundColor: _saving
-                      ? AppColors.espresso
-                      : AppColors.taupeSoft,
-                  foregroundColor: AppColors.white,
-                  disabledForegroundColor: AppColors.white,
+                      ? context.colors.espresso
+                      : context.colors.taupeSoft,
+                  foregroundColor: context.colors.onAccent,
+                  disabledForegroundColor: context.colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: _saving
-                    ? const Row(
+                    ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SizedBox(
@@ -167,7 +167,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: AppColors.white,
+                              color: context.colors.onAccent,
                             ),
                           ),
                           SizedBox(width: 10),
@@ -189,7 +189,7 @@ class _ProfileEditSheetState extends State<ProfileEditSheet> {
                 'Cancel',
                 style: HubText.title(
                   context,
-                ).copyWith(fontSize: 14, color: AppColors.inkSoft),
+                ).copyWith(fontSize: 14, color: context.colors.inkSoft),
               ),
             ),
             ?widget.footnote,
@@ -235,15 +235,15 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       decoration: BoxDecoration(
-        color: AppColors.errorContainer,
+        color: context.colors.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline,
             size: 18,
-            color: AppColors.onErrorContainer,
+            color: context.colors.onErrorContainer,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -251,7 +251,7 @@ class _ErrorBanner extends StatelessWidget {
               message,
               style: HubText.subtitle(
                 context,
-              ).copyWith(color: AppColors.onErrorContainer),
+              ).copyWith(color: context.colors.onErrorContainer),
             ),
           ),
           TextButton(
@@ -260,7 +260,7 @@ class _ErrorBanner extends StatelessWidget {
               'Try again',
               style: HubText.title(
                 context,
-              ).copyWith(color: AppColors.onErrorContainer),
+              ).copyWith(color: context.colors.onErrorContainer),
             ),
           ),
         ],
@@ -298,11 +298,11 @@ class OptionCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: selected ? const Color(0xFFFFF4EE) : AppColors.white,
+        color: selected ? const Color(0xFFFFF4EE) : context.colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: selected ? AppColors.espresso : AppColors.taupeSoft,
+            color: selected ? context.colors.espresso : context.colors.taupeSoft,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -361,7 +361,7 @@ class _CurrentTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: AppColors.sand,
+      color: context.colors.sand,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Text(
@@ -388,21 +388,21 @@ class _Mark extends StatelessWidget {
       decoration: BoxDecoration(
         shape: shape,
         borderRadius: multi ? BorderRadius.circular(6) : null,
-        color: selected ? AppColors.espresso : Colors.transparent,
+        color: selected ? context.colors.espresso : Colors.transparent,
         border: Border.all(
-          color: selected ? AppColors.espresso : AppColors.taupe,
+          color: selected ? context.colors.espresso : context.colors.taupe,
           width: 1.5,
         ),
       ),
       alignment: Alignment.center,
       child: selected
           ? (multi
-                ? const Icon(Icons.check, size: 15, color: AppColors.white)
+                ? Icon(Icons.check, size: 15, color: context.colors.onAccent)
                 : Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.white,
+                    decoration: BoxDecoration(
+                      color: context.colors.white,
                       shape: BoxShape.circle,
                     ),
                   ))

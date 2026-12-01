@@ -3,7 +3,7 @@ import '../models/blueprint_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../onboarding_controller.dart';
 import '../widgets/blueprint_choice_card.dart';
 import '../widgets/blueprint_scaffold.dart';
@@ -149,19 +149,19 @@ class _BlueprintShoppingScreenState
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: _cream,
+            color: BlueprintChoiceCard.radioFill(context),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _line),
+            border: Border.all(color: BlueprintChoiceCard.line(context)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(
                   Icons.info_outline,
                   size: 18,
-                  color: AppColors.espresso,
+                  color: context.colors.espresso,
                 ),
               ),
               const SizedBox(width: 10),
@@ -171,7 +171,7 @@ class _BlueprintShoppingScreenState
                   'each category. We can’t list them all. Pick the option '
                   'closest to how you shop. Not seeing your favourites is '
                   'fine.',
-                  style: body.copyWith(fontSize: 12, height: 1.6, color: _soft),
+                  style: body.copyWith(fontSize: 12, height: 1.6, color: BlueprintChoiceCard.soft(context)),
                 ),
               ),
             ],
@@ -192,18 +192,13 @@ class _BlueprintShoppingScreenState
         ],
         Text(
           'Price ranges are a guide only.',
-          style: body.copyWith(fontSize: 11, color: AppColors.taglineGrey),
+          style: body.copyWith(fontSize: 11, color: context.colors.taglineGrey),
         ),
       ],
     );
   }
 }
 
-// The mockup's own warm tones.
-const _soft = BlueprintChoiceCard.soft;
-const _line = BlueprintChoiceCard.line;
-const _cream = BlueprintChoiceCard.radioFill;
-const _sand = BlueprintChoiceCard.checkedFill;
 
 /// An accessories answer's badge: its icons and a word for the look.
 class _AccessoryBadge extends StatelessWidget {
@@ -223,8 +218,8 @@ class _AccessoryBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: selected
-            ? AppColors.tanFixed.withValues(alpha: 0.6)
-            : AppColors.sand.withValues(alpha: 0.7),
+            ? context.colors.tanFixed.withValues(alpha: 0.6)
+            : context.colors.sand.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -234,7 +229,7 @@ class _AccessoryBadge extends StatelessWidget {
             Icon(
               icon,
               size: 15,
-              color: selected ? AppColors.espresso : AppColors.taupe,
+              color: selected ? context.colors.espresso : context.colors.taupe,
             ),
           const SizedBox(width: 6),
           Text(
@@ -242,7 +237,7 @@ class _AccessoryBadge extends StatelessWidget {
             style: BlueprintText.optionSupport(context).copyWith(
               fontSize: 11,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? AppColors.espresso : AppColors.inkSoft,
+              color: selected ? context.colors.espresso : context.colors.inkSoft,
             ),
           ),
         ],
@@ -262,7 +257,7 @@ class _BrandExamples extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = BlueprintText.optionSupport(context);
     if (examples.isEmpty) {
-      return Text(note ?? '', style: body.copyWith(fontSize: 12, color: _soft));
+      return Text(note ?? '', style: body.copyWith(fontSize: 12, color: BlueprintChoiceCard.soft(context)));
     }
     return Wrap(
       spacing: 6,
@@ -271,13 +266,13 @@ class _BrandExamples extends StatelessWidget {
       children: [
         Text(
           'e.g.',
-          style: body.copyWith(fontSize: 11, color: AppColors.taglineGrey),
+          style: body.copyWith(fontSize: 11, color: context.colors.taglineGrey),
         ),
         for (final name in examples)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: _sand,
+              color: BlueprintChoiceCard.checkedFill(context),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -286,7 +281,7 @@ class _BrandExamples extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.3,
-                color: AppColors.espresso,
+                color: context.colors.espresso,
               ),
             ),
           ),
@@ -305,7 +300,7 @@ class _InsightCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.ivoryHigh,
+        color: context.colors.ivoryHigh,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -341,7 +336,7 @@ class _InsightCard extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
-                    color: AppColors.espressoDark,
+                    color: context.colors.espressoDark,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -360,7 +355,7 @@ class _InsightCard extends StatelessWidget {
                   style: body.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.inkSoft,
+                    color: context.colors.inkSoft,
                   ),
                 ),
               ],

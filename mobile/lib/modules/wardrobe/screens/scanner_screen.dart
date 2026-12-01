@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
 import '../../../shared/services/analytics/analytics_events.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/widgets/drape_toast.dart';
 import '../image_pick.dart';
 import '../models/scan_detection.dart';
@@ -224,7 +224,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: context.colors.black,
       body: SafeArea(
         child: Column(
           children: [
@@ -288,7 +288,7 @@ class _TopBar extends StatelessWidget {
           Text(
             'SCAN ITEM',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.brandText,
+                  color: context.colors.brandText,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -315,10 +315,10 @@ class _CircleIconButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.black.withValues(alpha: 0.35),
+          color: context.colors.black.withValues(alpha: 0.35),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: AppColors.brandText, size: 20),
+        child: Icon(icon, color: context.colors.brandText, size: 20),
       ),
     );
   }
@@ -335,8 +335,8 @@ class _Preview extends StatelessWidget {
       color: const Color(0xFF1A130C),
       alignment: Alignment.center,
       child: bytes == null
-          ? const Icon(Icons.checkroom_outlined,
-              color: AppColors.taupeSoft, size: 72)
+          ? Icon(Icons.checkroom_outlined,
+              color: context.colors.taupeSoft, size: 72)
           : Image.memory(bytes!, fit: BoxFit.contain),
     );
   }
@@ -355,14 +355,14 @@ class _CapturePrompt extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add_a_photo_outlined,
-                color: AppColors.brandText, size: 48),
+            Icon(Icons.add_a_photo_outlined,
+                color: context.colors.brandText, size: 48),
             const SizedBox(height: 16),
             Text(
               'Capture or choose a photo of one item',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppColors.brandText,
+                    color: context.colors.brandText,
                   ),
             ),
             const SizedBox(height: 24),
@@ -373,7 +373,7 @@ class _CapturePrompt extends StatelessWidget {
               child: Text(
                 'Enter details manually',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.brandText.withValues(alpha: 0.7),
+                      color: context.colors.brandText.withValues(alpha: 0.7),
                     ),
               ),
             ),
@@ -392,11 +392,11 @@ class _Analyzing extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const SizedBox(
+        SizedBox(
           width: 18,
           height: 18,
           child: CircularProgressIndicator(
-              strokeWidth: 2, color: AppColors.brandText),
+              strokeWidth: 2, color: context.colors.brandText),
         ),
         const SizedBox(width: 12),
         Text(
@@ -404,7 +404,7 @@ class _Analyzing extends StatelessWidget {
           style: Theme.of(context)
               .textTheme
               .titleSmall
-              ?.copyWith(color: AppColors.brandText),
+              ?.copyWith(color: context.colors.brandText),
         ),
       ],
     );
@@ -441,7 +441,7 @@ class _ResultPanel extends StatelessWidget {
     final hint = Theme.of(context)
         .textTheme
         .bodySmall
-        ?.copyWith(color: AppColors.brandText.withValues(alpha: 0.7));
+        ?.copyWith(color: context.colors.brandText.withValues(alpha: 0.7));
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -456,20 +456,20 @@ class _ResultPanel extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
-                  ?.copyWith(color: AppColors.brandText.withValues(alpha: 0.7)),
+                  ?.copyWith(color: context.colors.brandText.withValues(alpha: 0.7)),
             ),
           ),
         TextField(
           controller: nameController,
-          style: const TextStyle(color: AppColors.white),
+          style: TextStyle(color: context.colors.onAccent),
           decoration: InputDecoration(
             labelText: 'Item name',
-            labelStyle: TextStyle(color: AppColors.brandText.withValues(alpha: 0.7)),
-            enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.taupe),
+            labelStyle: TextStyle(color: context.colors.brandText.withValues(alpha: 0.7)),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: context.colors.taupe),
             ),
-            focusedBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.brandText),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: context.colors.brandText),
             ),
           ),
         ),
@@ -502,13 +502,13 @@ class _ResultPanel extends StatelessWidget {
             TextButton(
               onPressed: onRetake,
               child: Text('Retake',
-                  style: TextStyle(color: AppColors.brandText.withValues(alpha: 0.8))),
+                  style: TextStyle(color: context.colors.brandText.withValues(alpha: 0.8))),
             ),
             const SizedBox(width: 8),
             TextButton(
               onPressed: onManual,
               child: Text('Enter manually',
-                  style: TextStyle(color: AppColors.brandText.withValues(alpha: 0.8))),
+                  style: TextStyle(color: context.colors.brandText.withValues(alpha: 0.8))),
             ),
           ],
         ),
@@ -543,7 +543,7 @@ class _ScanError extends StatelessWidget {
           style: Theme.of(context)
               .textTheme
               .bodyMedium
-              ?.copyWith(color: AppColors.brandText),
+              ?.copyWith(color: context.colors.brandText),
         ),
         const SizedBox(height: 16),
         _PrimaryButton(label: 'Retake', onTap: onRetake),
@@ -551,7 +551,7 @@ class _ScanError extends StatelessWidget {
         TextButton(
           onPressed: onManual,
           child: Text('Enter details manually',
-              style: TextStyle(color: AppColors.brandText.withValues(alpha: 0.8))),
+              style: TextStyle(color: context.colors.brandText.withValues(alpha: 0.8))),
         ),
       ],
     );
@@ -566,7 +566,7 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: onTap == null ? AppColors.taupe : AppColors.espresso,
+      color: onTap == null ? context.colors.taupe : context.colors.espresso,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -578,7 +578,7 @@ class _PrimaryButton extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.white,
+                    color: context.colors.onAccent,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
@@ -600,7 +600,7 @@ class _ConfidenceChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: (warn ? const Color(0xFFC8901C) : AppColors.sage)
+        color: (warn ? context.colors.goldDeep : context.colors.sage)
             .withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(999),
       ),
@@ -608,12 +608,12 @@ class _ConfidenceChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(warn ? Icons.info_outline : Icons.check_circle,
-              color: AppColors.white, size: 16),
+              color: context.colors.onAccent, size: 16),
           const SizedBox(width: 8),
           Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.white,
+                  color: context.colors.onAccent,
                   fontWeight: FontWeight.w700,
                 ),
           ),
@@ -637,11 +637,11 @@ class _AttributePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white.withValues(alpha: 0.08),
+      color: context.colors.white.withValues(alpha: 0.08),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: edited ? AppColors.brandText : AppColors.taupe,
+          color: edited ? context.colors.brandText : context.colors.taupe,
         ),
       ),
       child: InkWell(
@@ -655,7 +655,7 @@ class _AttributePill extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.white,
+                      color: context.colors.onAccent,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -663,7 +663,7 @@ class _AttributePill extends StatelessWidget {
               Icon(
                 edited ? Icons.check : Icons.edit_outlined,
                 size: 14,
-                color: AppColors.brandText,
+                color: context.colors.brandText,
               ),
             ],
           ),
@@ -767,7 +767,7 @@ class _ScanFieldSheetState extends State<_ScanFieldSheet> {
           Text(
             field.title.toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.brandText,
+                  color: context.colors.brandText,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -789,17 +789,17 @@ class _ScanFieldSheetState extends State<_ScanFieldSheet> {
             const SizedBox(height: 16),
             TextField(
               controller: _custom,
-              style: const TextStyle(color: AppColors.white),
+              style: TextStyle(color: context.colors.onAccent),
               textInputAction: TextInputAction.done,
               decoration: InputDecoration(
                 labelText: 'Other colour',
                 labelStyle: TextStyle(
-                    color: AppColors.brandText.withValues(alpha: 0.7)),
-                enabledBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.taupe),
+                    color: context.colors.brandText.withValues(alpha: 0.7)),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: context.colors.taupe),
                 ),
-                focusedBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.brandText),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: context.colors.brandText),
                 ),
               ),
               onSubmitted: (value) {

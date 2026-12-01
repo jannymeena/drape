@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/network_provider.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/units.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/app_switch.dart';
@@ -305,10 +305,10 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
       canSave: !_loading && _loadError == null && !invalid,
       onSave: _save,
       child: _loading
-          ? const Padding(
+          ? Padding(
               padding: EdgeInsets.all(32),
               child: Center(
-                child: CircularProgressIndicator(color: AppColors.espresso),
+                child: CircularProgressIndicator(color: context.colors.espresso),
               ),
             )
           : _loadError != null
@@ -377,9 +377,9 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.taupeSoft),
+        border: Border.all(color: context.colors.taupeSoft),
       ),
       child: Row(
         children: [
@@ -422,7 +422,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
       ),
       suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
       filled: true,
-      fillColor: AppColors.ivoryDim,
+      fillColor: context.colors.ivoryDim,
       contentPadding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -431,12 +431,12 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(
-          color: bad ? AppColors.error : Colors.transparent,
+          color: bad ? context.colors.error : Colors.transparent,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: bad ? AppColors.error : AppColors.sage),
+        borderSide: BorderSide(color: bad ? context.colors.error : context.colors.sage),
       ),
     );
     Widget field(TextEditingController c, String suffix) => SizedBox(
@@ -459,10 +459,10 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: AppColors.white,
+        color: context.colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.taupeSoft),
+          side: BorderSide(color: context.colors.taupeSoft),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -495,7 +495,7 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                       'That doesn’t look right — check the value and unit.',
                       style: HubText.subtitle(
                         context,
-                      ).copyWith(color: AppColors.error),
+                      ).copyWith(color: context.colors.error),
                     ),
                   ),
               ],

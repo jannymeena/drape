@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Centred empty / error message: icon in a warm circle, title, body, and an
 /// optional outlined action ("Try again").
@@ -30,17 +30,17 @@ class StatusMessage extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: AppColors.ivoryWarm,
+            decoration: BoxDecoration(
+              color: context.colors.ivoryWarm,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 28, color: AppColors.espresso),
+            child: Icon(icon, size: 28, color: context.colors.espresso),
           ),
           const SizedBox(height: 16),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: text.titleMedium?.copyWith(color: AppColors.ink),
+            style: text.titleMedium?.copyWith(color: context.colors.ink),
           ),
           const SizedBox(height: 4),
           Text(body, textAlign: TextAlign.center, style: text.bodySmall),
