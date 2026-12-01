@@ -246,7 +246,7 @@ class HubPill extends StatelessWidget {
   }
 }
 
-/// A row with a segmented control under it (Theme: System / Light / Dark).
+/// A row with a full-width segmented picker under its title (Theme).
 class HubSegmentedRow extends StatelessWidget {
   const HubSegmentedRow({
     super.key,
@@ -261,7 +261,9 @@ class HubSegmentedRow extends StatelessWidget {
   final String title;
   final List<(String, String)> options; // (value, label)
   final String selected;
-  final ValueChanged<String> onSelected;
+
+  /// Saves the choice; false slides the picker back.
+  final Future<bool> Function(String value) onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -278,50 +280,13 @@ class HubSegmentedRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Container(
+          HubSlidingSegments(
+            options: options,
+            selected: selected,
+            onSelected: onSelected,
             height: 40,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AppColors.ivoryDim,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                for (final (value, label) in options)
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => onSelected(value),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: value == selected
-                              ? AppColors.white
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: value == selected
-                              ? const [
-                                  BoxShadow(
-                                    color: Color(0x14512F1B),
-                                    blurRadius: 4,
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Text(
-                          label,
-                          style: HubText.title(context).copyWith(
-                            fontSize: 12,
-                            color: value == selected
-                                ? AppColors.ink
-                                : AppColors.inkSoft,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            inset: 4,
+            radius: 12,
           ),
         ],
       ),
@@ -329,7 +294,7 @@ class HubSegmentedRow extends StatelessWidget {
   }
 }
 
-/// A compact two-option toggle at the end of a row (Units: in / cm).
+/// A compact two-way picker at the end of a row (Units: in / cm).
 class HubMiniToggle extends StatelessWidget {
   const HubMiniToggle({
     super.key,
@@ -340,46 +305,148 @@ class HubMiniToggle extends StatelessWidget {
 
   final List<(String, String)> options;
   final String selected;
-  final ValueChanged<String> onSelected;
+
+  /// Saves the choice; false slides the picker back.
+  final Future<bool> Function(String value) onSelected;
+
+  @override
+  Widget build(BuildContext context) => HubSlidingSegments(
+    options: options,
+    selected: selected,
+    onSelected: onSelected,
+    segmentWidth: 46,
+    height: 32,
+    inset: 3,
+    radius: 10,
+  );
+}
+
+/// The segmented picker behind [HubSegmentedRow] and [HubMiniToggle]: one
+/// white thumb that slides to the picked option while the labels cross-fade
+/// — instead of the old per-option snap. It moves on tap, before the save
+/// returns; [onSelected] answering false (the save failed) slides it back.
+class HubSlidingSegments extends StatefulWidget {
+  const HubSlidingSegments({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+    required this.height,
+    required this.inset,
+    required this.radius,
+    this.segmentWidth,
+  });
+
+  final List<(String, String)> options;
+  final String selected;
+  final Future<bool> Function(String value) onSelected;
+  final double height;
+
+  /// Track padding around the thumb.
+  final double inset;
+  final double radius;
+
+  /// Fixed width per option; null shares the available width equally.
+  final double? segmentWidth;
+
+  static const duration = Duration(milliseconds: 260);
+
+  @override
+  State<HubSlidingSegments> createState() => _HubSlidingSegmentsState();
+}
+
+class _HubSlidingSegmentsState extends State<HubSlidingSegments> {
+  late String _value = widget.selected;
+
+  @override
+  void didUpdateWidget(HubSlidingSegments old) {
+    super.didUpdateWidget(old);
+    // The saved value is the truth once it arrives.
+    if (widget.selected != old.selected) _value = widget.selected;
+  }
+
+  Future<void> _pick(String value) async {
+    if (value == _value) return;
+    final before = _value;
+    setState(() => _value = value);
+    final saved = await widget.onSelected(value);
+    if (!saved && mounted && _value == value) {
+      setState(() => _value = before);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
+    final options = widget.options;
+    final index = options.indexWhere((o) => o.$1 == _value);
+    final inner = widget.radius - widget.inset + 1;
+
+    Widget track(double segment) => Container(
+      height: widget.height,
+      padding: EdgeInsets.all(widget.inset),
       decoration: BoxDecoration(
         color: AppColors.ivoryDim,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(widget.radius),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          for (final (value, label) in options)
-            GestureDetector(
-              onTap: () => onSelected(value),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
+          if (index >= 0)
+            AnimatedPositioned(
+              duration: HubSlidingSegments.duration,
+              curve: Curves.easeOutCubic,
+              left: index * segment,
+              top: 0,
+              bottom: 0,
+              width: segment,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: value == selected
-                      ? AppColors.white
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  label,
-                  style: HubText.title(context).copyWith(
-                    fontSize: 12,
-                    color: value == selected
-                        ? AppColors.ink
-                        : AppColors.inkSoft,
-                  ),
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(inner),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x14512F1B), blurRadius: 4),
+                  ],
                 ),
               ),
             ),
+          Row(
+            children: [
+              for (final (value, label) in options)
+                SizedBox(
+                  width: segment,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _pick(value),
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: HubSlidingSegments.duration,
+                        curve: Curves.easeOutCubic,
+                        style: HubText.title(context).copyWith(
+                          fontSize: 12,
+                          color: value == _value
+                              ? AppColors.ink
+                              : AppColors.inkSoft,
+                        ),
+                        child: Text(label),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
+    );
+
+    final fixed = widget.segmentWidth;
+    if (fixed != null) {
+      return SizedBox(
+        width: fixed * options.length + widget.inset * 2,
+        child: track(fixed),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, c) =>
+          track((c.maxWidth - widget.inset * 2) / options.length),
     );
   }
 }

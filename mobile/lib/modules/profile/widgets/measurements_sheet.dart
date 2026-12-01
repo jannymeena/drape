@@ -327,7 +327,10 @@ class _MeasurementsSheetState extends ConsumerState<_MeasurementsSheet> {
                     HubMiniToggle(
                       options: const [('metric', 'cm'), ('imperial', 'in')],
                       selected: _imperial ? 'imperial' : 'metric',
-                      onSelected: (v) => _setUnits(v == 'imperial'),
+                      onSelected: (v) async {
+                        _setUnits(v == 'imperial');
+                        return true; // a local switch: nothing to save
+                      },
                     ),
                   ],
                 ),

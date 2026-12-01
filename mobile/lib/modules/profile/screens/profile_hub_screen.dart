@@ -105,12 +105,15 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
   ).showSnackBar(SnackBar(content: Text(message)));
 
   /// PATCH /settings, then refresh the hub; failures surface as a snackbar.
-  Future<void> _setting(Map<String, dynamic> changes) async {
+  /// True when saved (the sliding toggles slide back on false).
+  Future<bool> _setting(Map<String, dynamic> changes) async {
     try {
       await ref.read(settingsServiceProvider).updateSettings(changes);
       ref.invalidate(profileHubProvider);
+      return true;
     } on ApiException catch (e) {
       if (mounted) _toast(e.message);
+      return false;
     }
   }
 
