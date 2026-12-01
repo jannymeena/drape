@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../shared/models/api_error.dart';
 import '../../../shared/providers/analytics_provider.dart';
@@ -12,7 +11,7 @@ import '../../../shared/widgets/shimmer_skeleton.dart';
 import '../../../shared/widgets/status_message.dart';
 import '../../profile/profile_service.dart';
 import '../../today/models/outfit_history.dart';
-import '../../today/screens/ai_reasoning_detail_screen.dart';
+import '../../today/widgets/outfit_reasoning_sheet.dart';
 import '../../today/today_service.dart';
 import '../../today/widgets/outfit_card.dart';
 import '../../today/widgets/outfit_collage.dart';
@@ -117,10 +116,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
 
   void _open(HistoryEntry e) {
     ref.read(analyticsProvider).capture(AnalyticsEvents.outfitHistoryRowTapped);
-    context.pushNamed(
-      AiReasoningDetailScreen.name,
-      pathParameters: {'id': e.outfitId},
-    );
+    showOutfitReasoningSheet(context, e.outfitId);
   }
 
   @override

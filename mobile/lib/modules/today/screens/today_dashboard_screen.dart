@@ -57,9 +57,9 @@ import '../widgets/resume_banner.dart';
 import '../widgets/shop_the_look_sheet.dart';
 import '../widgets/today_shop_section.dart';
 import '../widgets/usage_meter.dart';
+import '../widgets/outfit_reasoning_sheet.dart';
 import '../widgets/weather_chip.dart';
 import '../widgets/week_plan_strip.dart';
-import 'ai_reasoning_detail_screen.dart';
 import 'plan_week_screen.dart';
 
 /// Page gutter (Stitch `px-4`).
@@ -420,16 +420,13 @@ class _TodayDashboardScreenState extends ConsumerState<TodayDashboardScreen>
       expand: true,
       regenerating: state.regeneratingIds.contains(outfit.id),
       logging: state.loggingIds.contains(outfit.id),
-      onRegenerate: () => _onRegenerate(outfit.id),
       onLogWorn: () => _onLogWorn(outfit.id),
       onShopTheLook: () => ShopTheLookSheet.show(context, outfit),
       onMix: () => MixMatchSheet.show(context, outfit),
       onChange: () => _onChange(outfit),
       onFavorite: () => _onFavorite(outfit.id),
-      onLearnMore: () => context.goNamed(
-        AiReasoningDetailScreen.name,
-        pathParameters: {'id': outfit.id},
-      ),
+      onLearnMore: () => showOutfitReasoningSheet(context, outfit.id),
+      onPieces: () => showOutfitPiecesSheet(context, outfit.id),
     );
   }
 

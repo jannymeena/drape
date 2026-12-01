@@ -62,7 +62,6 @@ import '../../modules/profile/screens/profile_hub_screen.dart';
 import '../../modules/profile/screens/report_bug_screen.dart';
 import '../../modules/shop/screens/shop_feed_screen.dart';
 import '../../modules/shop/screens/wishlist_screen.dart';
-import '../../modules/today/screens/ai_reasoning_detail_screen.dart';
 import '../../modules/stylist/models/stylist.dart' show BuyCheck;
 import '../../modules/stylist/screens/buy_check_link_screen.dart';
 import '../../modules/stylist/screens/buy_check_verdict_screen.dart';
@@ -413,34 +412,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: PlanWeekScreen.name,
                     parentNavigatorKey: _rootNavKey,
                     builder: (_, _) => const PlanWeekScreen(),
-                  ),
-                  GoRoute(
-                    path: 'outfit/:id/reasoning',
-                    name: AiReasoningDetailScreen.name,
-                    parentNavigatorKey: _rootNavKey,
-                    pageBuilder: (_, state) => CustomTransitionPage(
-                      opaque: false,
-                      barrierDismissible: true,
-                      fullscreenDialog: true,
-                      transitionsBuilder: (_, animation, _, child) {
-                        return SlideTransition(
-                          position:
-                              Tween<Offset>(
-                                begin: const Offset(0, 1),
-                                end: Offset.zero,
-                              ).animate(
-                                CurvedAnimation(
-                                  parent: animation,
-                                  curve: Curves.easeOutCubic,
-                                ),
-                              ),
-                          child: child,
-                        );
-                      },
-                      child: AiReasoningDetailScreen(
-                        outfitId: state.pathParameters['id']!,
-                      ),
-                    ),
                   ),
                 ],
               ),

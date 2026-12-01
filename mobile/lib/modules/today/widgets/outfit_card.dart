@@ -132,20 +132,23 @@ class OutfitCardData {
 /// The Today carousel card (Stitch "Zoura Today"): hero collage with the dress
 /// level, heart and weather badge; title + match; "Built from N items"; the
 /// stylist's one-line reason; piece chips; the wear CTA; and the
-/// Mix & match / Change it / Regenerate row.
+/// Mix & match / Change it row (a new look is "Change it" → Regenerate).
 class OutfitCard extends StatelessWidget {
   final OutfitCardData outfit;
 
   /// The lead look gets the filled "Wear this" CTA; the alternates a tonal
   /// "Wear this instead".
   final bool featured;
-  final VoidCallback? onRegenerate;
   final VoidCallback? onMix;
   final VoidCallback? onChange;
   final VoidCallback? onLogWorn;
   final VoidCallback? onShopTheLook;
   final VoidCallback? onFavorite;
   final VoidCallback? onLearnMore;
+
+  /// Tapping anywhere on the outfit's picture (wardrobe-mode looks; starter
+  /// looks keep their per-piece Buy links): the pieces, item by item.
+  final VoidCallback? onPieces;
 
   /// AI is generating a replacement — overlays the image and disables actions.
   final bool regenerating;
@@ -161,13 +164,13 @@ class OutfitCard extends StatelessWidget {
     super.key,
     required this.outfit,
     this.featured = true,
-    this.onRegenerate,
     this.onMix,
     this.onChange,
     this.onLogWorn,
     this.onShopTheLook,
     this.onFavorite,
     this.onLearnMore,
+    this.onPieces,
     this.regenerating = false,
     this.logging = false,
     this.expand = false,
@@ -190,169 +193,189 @@ class OutfitCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            children: [
-              // The flat-lay needs every piece cut out (and owned); starter
-              // looks and pieces still being cut out show as photos.
-              if (OutfitGarmentGrid.suits(outfit.items))
-                OutfitGarmentGrid(cells: outfit.items)
-              else
-                OutfitCollage(cells: outfit.items, seed: outfit.id),
-              if (regenerating)
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      color: AppColors.white.withValues(alpha: 0.72),
-                      alignment: Alignment.center,
-                      child: const Column(
+          _picture(
+            Stack(
+              children: [
+                // The flat-lay needs every piece cut out (and owned); starter
+                // looks and pieces still being cut out show as photos.
+                if (OutfitGarmentGrid.suits(outfit.items))
+                  OutfitGarmentGrid(cells: outfit.items)
+                else
+                  OutfitCollage(cells: outfit.items, seed: outfit.id),
+                if (regenerating)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        color: AppColors.white.withValues(alpha: 0.72),
+                        alignment: Alignment.center,
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(
+                              color: AppColors.espresso,
+                              strokeWidth: 2.5,
+                            ),
+                            SizedBox(height: 12),
+                            Text(
+                              'Restyling…',
+                              style: TextStyle(
+                                color: AppColors.espresso,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: _ImagePill(
+                    child: Text(
+                      outfit.occasion.toUpperCase(),
+                      style: text.labelSmall?.copyWith(
+                        color: AppColors.ink,
+                        fontSize: 11,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: _FavoriteButton(
+                    filled: outfit.favorited,
+                    onTap: onFavorite,
+                  ),
+                ),
+                if (outfit.weatherBadge != null)
+                  Positioned(
+                    bottom: 12,
+                    right: 12,
+                    child: _ImagePill(
+                      color: AppColors.ivoryDim.withValues(alpha: 0.95),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(
-                              color: AppColors.espresso, strokeWidth: 2.5),
-                          SizedBox(height: 12),
-                          Text('Restyling…',
-                              style: TextStyle(
-                                  color: AppColors.espresso,
-                                  fontWeight: FontWeight.w600)),
+                          Icon(
+                            outfit.weatherBadge!.icon,
+                            size: 14,
+                            color: AppColors.sage,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            outfit.weatherBadge!.label,
+                            style: text.labelSmall?.copyWith(
+                              color: AppColors.ink,
+                              fontSize: 11,
+                              letterSpacing: 0,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: _ImagePill(
-                  child: Text(
-                    outfit.occasion.toUpperCase(),
-                    style: text.labelSmall?.copyWith(
-                      color: AppColors.ink,
-                      fontSize: 11,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: _FavoriteButton(
-                  filled: outfit.favorited,
-                  onTap: onFavorite,
-                ),
-              ),
-              if (outfit.weatherBadge != null)
-                Positioned(
-                  bottom: 12,
-                  right: 12,
-                  child: _ImagePill(
-                    color: AppColors.ivoryDim.withValues(alpha: 0.95),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(outfit.weatherBadge!.icon,
-                            size: 14, color: AppColors.sage),
-                        const SizedBox(width: 4),
-                        Text(
-                          outfit.weatherBadge!.label,
-                          style: text.labelSmall?.copyWith(
-                            color: AppColors.ink,
-                            fontSize: 11,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          _maybeExpanded(Padding(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        outfit.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.sectionTitle,
-                      ),
-                    ),
-                    if (outfit.matchScore != null) ...[
-                      const SizedBox(width: 8),
-                      _MatchPill(score: outfit.matchScore!),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  toShop == 0
-                      ? 'Built from ${_items(owned)} in your wardrobe'
-                      : owned == 0
-                          ? 'Styled from ${_pieces(toShop)} to shop'
-                          : 'Built from ${_items(owned)} you own + $toShop to shop',
-                  style: text.bodySmall?.copyWith(
-                    color: AppColors.taupe,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                if (outfit.reasoning.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _ReasonRow(reasoning: outfit.reasoning, onTap: onLearnMore),
-                ],
-                if (outfit.itemNames.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final name in outfit.itemNames) _ItemChip(name),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 12),
-                // Equal-height cards in the carousel: alternates with fewer
-                // chips keep their buttons on the same baseline.
-                if (expand) const Spacer(),
-                _cta(),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SecondaryAction(
-                        icon: Icons.shuffle,
-                        label: 'Mix & match',
-                        onPressed: _busy ? null : onMix,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _SecondaryAction(
-                        icon: Icons.tune,
-                        label: 'Change it',
-                        onPressed: _busy ? null : onChange,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _SecondaryAction(
-                        icon: Icons.sync,
-                        label: 'Regenerate',
-                        onPressed: _busy ? null : onRegenerate,
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
-          )),
+          ),
+          _maybeExpanded(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          outfit.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sectionTitle,
+                        ),
+                      ),
+                      if (outfit.matchScore != null) ...[
+                        const SizedBox(width: 8),
+                        _MatchPill(score: outfit.matchScore!),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    toShop == 0
+                        ? 'Built from ${_items(owned)} in your wardrobe'
+                        : owned == 0
+                        ? 'Styled from ${_pieces(toShop)} to shop'
+                        : 'Built from ${_items(owned)} you own + $toShop to shop',
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.taupe,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (outfit.reasoning.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _ReasonRow(reasoning: outfit.reasoning, onTap: onLearnMore),
+                  ],
+                  if (outfit.itemNames.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final name in outfit.itemNames) _ItemChip(name),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  // Equal-height cards in the carousel: alternates with fewer
+                  // chips keep their buttons on the same baseline.
+                  if (expand) const Spacer(),
+                  _cta(),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SecondaryAction(
+                          icon: Icons.shuffle,
+                          label: 'Mix & match',
+                          onPressed: _busy ? null : onMix,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _SecondaryAction(
+                          icon: Icons.tune,
+                          label: 'Change it',
+                          onPressed: _busy ? null : onChange,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// The hero picture, tappable for the pieces when [onPieces] is set (the
+  /// heart keeps its own tap).
+  Widget _picture(Widget picture) {
+    final onTap = outfit.shopTheLook ? null : onPieces;
+    if (onTap == null) return picture;
+    return Semantics(
+      button: true,
+      label: 'See the pieces',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: picture,
       ),
     );
   }
@@ -400,7 +423,11 @@ class _ImagePill extends StatelessWidget {
         color: color ?? AppColors.ivory.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(999),
         boxShadow: const [
-          BoxShadow(color: Color(0x142A1810), blurRadius: 4, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x142A1810),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: child,
@@ -423,11 +450,11 @@ class _MatchPill extends StatelessWidget {
       child: Text(
         '$score% match',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.sage,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0,
-            ),
+          color: AppColors.sage,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0,
+        ),
       ),
     );
   }
@@ -454,8 +481,11 @@ class _ReasonRow extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 1),
-                child: Icon(Icons.auto_awesome_outlined,
-                    size: 15, color: AppColors.espressoDark),
+                child: Icon(
+                  Icons.auto_awesome_outlined,
+                  size: 15,
+                  color: AppColors.espressoDark,
+                ),
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -463,14 +493,17 @@ class _ReasonRow extends StatelessWidget {
                   reasoning,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        height: 1.55,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(height: 1.55),
                 ),
               ),
               if (onTap != null)
-                const Icon(Icons.chevron_right,
-                    size: 16, color: AppColors.taupe),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: AppColors.taupe,
+                ),
             ],
           ),
         ),
@@ -494,11 +527,11 @@ class _ItemChip extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.ink,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0,
-            ),
+          color: AppColors.ink,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
+        ),
       ),
     );
   }
@@ -562,10 +595,9 @@ class _PrimaryAction extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           label,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(color: fg),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelLarge?.copyWith(color: fg),
                         ),
                       ],
                     ),
@@ -612,11 +644,11 @@ class _SecondaryAction extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: fg,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0,
-                        ),
+                      color: fg,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ),
               ],

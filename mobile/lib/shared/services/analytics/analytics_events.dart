@@ -40,6 +40,7 @@ abstract final class AnalyticsEvents {
   static const mixAndMatchSaved = 'mix_and_match_saved';
   static const outfitItemSwapped = 'outfit_item_swapped';
   static const aiReasoningViewed = 'ai_reasoning_viewed';
+  static const outfitPiecesViewed = 'outfit_pieces_viewed';
   static const outfitHistoryViewed = 'outfit_history_viewed';
   static const outfitHistoryRowTapped = 'outfit_history_row_tapped';
   static const starterWardrobeBannerShown = 'starter_wardrobe_banner_shown';
