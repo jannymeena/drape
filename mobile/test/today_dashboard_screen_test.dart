@@ -878,6 +878,14 @@ void main() {
     await _settle(tester);
 
     expect(find.text('7°C, feels 4° · Rain'), findsOneWidget);
+    // Plain text and icon, no pill behind the weather.
+    expect(
+      find.ancestor(
+        of: find.text('7°C, feels 4° · Rain'),
+        matching: find.byType(Material),
+      ),
+      findsOneWidget, // just the app's own
+    );
     // The date beside the "Today" title, on its baseline row; one line above
     // the name: "GOOD …" on the left, the weather on the right.
     final title = tester.getRect(find.text('Today'));
@@ -893,10 +901,7 @@ void main() {
     expect((pill.center.dy - hello.center.dy).abs(), lessThan(4));
     expect(pill.left, greaterThan(hello.right));
     expect(pill.bottom, lessThanOrEqualTo(name.top));
-    expect(
-      pill.right,
-      closeTo(1200 - 16 - 12, 2),
-    ); // pill's padding inside the gutter
+    expect(pill.right, closeTo(1200 - 16, 2)); // no pill: flush with the gutter
     final credit = tester.getTopLeft(find.text('Data sources')).dy;
     expect(
       credit,

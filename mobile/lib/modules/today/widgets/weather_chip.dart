@@ -14,7 +14,9 @@ String? weatherConditionLabel(String condition) {
 
 IconData weatherConditionIcon(String condition) {
   final c = condition.toLowerCase();
-  if (c.contains('rain') || c.contains('drizzle')) return Icons.umbrella_outlined;
+  if (c.contains('rain') || c.contains('drizzle')) {
+    return Icons.umbrella_outlined;
+  }
   if (c.contains('snow')) return Icons.ac_unit;
   if (c.contains('clear') || c.contains('sun')) return Icons.wb_sunny_outlined;
   if (c.contains('cloud')) return Icons.wb_cloudy_outlined;
@@ -25,14 +27,16 @@ IconData weatherConditionIcon(String condition) {
 }
 
 enum TodayChipTone {
-  /// Mist-blue — weather facts ("8°C, feels 5° · Rain").
+  /// Weather facts ("8°C, feels 5° · Rain"): plain mist-ink text and icon,
+  /// no pill behind them.
   weather,
 
   /// Warm neutral — the day's plan ("Parents' meeting · Smart casual").
   plan,
 }
 
-/// One of the context pills under the Today greeting.
+/// A context line beside the Today greeting: the weather (plain icon + text)
+/// or the day's plan (a pill).
 class TodayContextChip extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -53,6 +57,27 @@ class TodayContextChip extends StatelessWidget {
     final bg = weather ? AppColors.mist : AppColors.ivoryWarm;
     final fg = weather ? AppColors.mistInk : AppColors.ink;
     final iconColor = weather ? AppColors.mistInk : AppColors.espressoDark;
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: iconColor),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: fg,
+              fontWeight: weather ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+    // The weather sits bare on the page, flush with the gutter; the plan
+    // stays a (tappable) pill.
+    if (weather && onTap == null) return content;
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(999),
@@ -61,24 +86,7 @@ class TodayContextChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: iconColor),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: fg,
-                        fontWeight: weather ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                ),
-              ),
-            ],
-          ),
+          child: content,
         ),
       ),
     );
@@ -103,9 +111,9 @@ class WeatherAttributionLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: AppColors.taupe,
-          letterSpacing: 0.2,
-        );
+      color: AppColors.taupe,
+      letterSpacing: 0.2,
+    );
     return Semantics(
       button: true,
       label: 'Weather data from ${attribution.serviceName}. View data sources.',
