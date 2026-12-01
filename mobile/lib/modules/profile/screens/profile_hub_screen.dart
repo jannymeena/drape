@@ -14,7 +14,6 @@ import '../../../shared/widgets/drape_toast.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/screens/welcome_screen.dart';
 import '../../my_outfits/screens/my_outfits_screen.dart';
-import '../../notifications/screens/notifications_screen.dart';
 import '../../wardrobe/screens/weekly_recap_screen.dart';
 import '../models/profile_hub.dart';
 import '../profile_hub_service.dart';
@@ -38,7 +37,7 @@ import '../../../shared/widgets/app_switch.dart';
 
 /// The Profile tab (`handoff/Profile_Settings/profile_settings_hub_zoura`):
 /// one scrolling page for the style profile and every setting — header,
-/// About You, Your Style, Invite & Earn, My Zoura, Account, Notifications,
+/// Invite & Earn, About You, Your Style, My Zoura, Account, Notifications,
 /// Preferences, Privacy and Data, Help and About, Sign Out. The search icon
 /// filters rows by their text.
 class ProfileHubScreen extends ConsumerStatefulWidget {
@@ -531,6 +530,13 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
           onComplete: () => _completeNext(hub),
         ),
         const SizedBox(height: 24),
+        // Right under the user's own card.
+        _InviteCard(
+          activated: hub.referralInCycle,
+          goal: hub.referralGoal,
+          onTap: () => context.pushNamed(InviteEarnScreen.name),
+        ),
+        const SizedBox(height: 24),
       ],
       if (nothing)
         Padding(
@@ -549,14 +555,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
       if (about.isNotEmpty) const SizedBox(height: 24),
       HubSection(title: 'Your style', children: style),
       if (style.isNotEmpty) const SizedBox(height: 24),
-      if (query.isEmpty) ...[
-        _InviteCard(
-          activated: hub.referralInCycle,
-          goal: hub.referralGoal,
-          onTap: () => context.pushNamed(InviteEarnScreen.name),
-        ),
-        const SizedBox(height: 24),
-      ],
       HubSection(title: 'My Zoura', children: myZoura),
       if (myZoura.isNotEmpty) const SizedBox(height: 24),
       HubSection(title: 'Account', children: account),
@@ -610,11 +608,6 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
         TabTopBar(
           title: 'Profile',
           actions: [
-            TabTopBarAction(
-              icon: Icons.notifications_none,
-              tooltip: 'Notifications',
-              onPressed: () => context.pushNamed(NotificationsScreen.name),
-            ),
             TabTopBarAction(
               icon: _searching ? Icons.close : Icons.search,
               tooltip: _searching ? 'Close search' : 'Search settings',

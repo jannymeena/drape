@@ -22,6 +22,7 @@ import '../widgets/starter_seed_card.dart';
 import '../widgets/wardrobe_empty_state.dart';
 import 'item_detail_screen.dart';
 import 'scanner_screen.dart';
+import '../../../shared/widgets/scroll_to_top_button.dart';
 import '../../../shared/widgets/slide_down_reveal.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 
@@ -37,6 +38,9 @@ class WardrobeScreen extends ConsumerStatefulWidget {
 
 class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   final _search = TextEditingController();
+
+  /// The tab's list — drives the "back to top" button.
+  final _scroll = ScrollController();
   bool _searching = false;
 
   /// Search icon: shows the search bar; the close icon hides it and clears
@@ -52,6 +56,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -71,6 +76,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.ivory,
+      floatingActionButton: ScrollToTopButton(controller: _scroll),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -82,6 +88,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   return controller.load();
                 },
                 child: ListView(
+                  controller: _scroll,
                   padding: EdgeInsets.zero,
                   children: [
                     TabTopBar(

@@ -9,6 +9,7 @@ import '../../../shared/models/api_error.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/buy_pill.dart';
 import '../../../shared/widgets/pill_chip.dart';
+import '../../../shared/widgets/scroll_to_top_button.dart';
 import '../../../shared/widgets/slide_down_reveal.dart';
 import '../../../shared/widgets/tab_top_bar.dart';
 import '../models/browse.dart';
@@ -34,12 +35,16 @@ class ShopFeedScreen extends ConsumerStatefulWidget {
 
 class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
   final _search = TextEditingController();
+
+  /// The feed — drives the "back to top" button.
+  final _scroll = ScrollController();
   bool _searching = false;
   Timer? _debounce;
 
   @override
   void dispose() {
     _search.dispose();
+    _scroll.dispose();
     _debounce?.cancel();
     super.dispose();
   }
@@ -90,6 +95,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
     final rows3 = _rowExtent(MediaQuery.sizeOf(context).width) * 3;
     return Scaffold(
       backgroundColor: AppColors.ivory,
+      floatingActionButton: ScrollToTopButton(controller: _scroll),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -106,6 +112,7 @@ class _ShopFeedScreenState extends ConsumerState<ShopFeedScreen> {
               return false;
             },
             child: CustomScrollView(
+              controller: _scroll,
               // Build (and start loading photos for) 3 rows past the screen.
               scrollCacheExtent: ScrollCacheExtent.pixels(rows3),
               slivers: [
